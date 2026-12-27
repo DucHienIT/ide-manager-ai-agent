@@ -1,47 +1,47 @@
-name: Báo lỗi
-description: Bảng hiển thị sai, không chạy được, hoặc thông báo không đúng
+name: Bug report
+description: The dashboard shows something wrong, does not start, or notifies at the wrong time
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Issue là công khai. Hãy che prompt, đường dẫn và mã xác nhận trong ảnh chụp hoặc log trước khi gửi.
+        Issues are public. Please hide prompts, paths and access codes in screenshots and logs before posting.
   - type: textarea
     id: what
     attributes:
-      label: Chuyện gì xảy ra?
-      description: Bạn thấy gì, và bạn mong đợi điều gì?
+      label: What happened?
+      description: What did you see, and what did you expect?
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Cách tái hiện
+      label: Steps to reproduce
       placeholder: |
-        1. Mở Claude Code trong thư mục…
+        1. Open Claude Code in a folder…
         2. …
     validations:
       required: true
   - type: dropdown
     id: agent
     attributes:
-      label: AI liên quan
+      label: Which agent is involved?
       multiple: true
-      options: [Claude Code, Codex, Gemini CLI, Không liên quan tới AI nào]
+      options: [Claude Code, Codex, Gemini CLI, Not related to an agent]
     validations:
       required: true
   - type: dropdown
     id: run
     attributes:
-      label: Bạn chạy bằng cách nào?
-      options: [File exe, Mã nguồn (npm start)]
+      label: How do you run the app?
+      options: [Executable, Source (npm start)]
     validations:
       required: true
   - type: textarea
     id: versions
     attributes:
-      label: Phiên bản
-      description: Các lệnh `node --version`, `claude --version`, `codex --version`, `gemini --version` cho biết phiên bản.
+      label: Versions
+      description: Run `node --version`, `claude --version`, `codex --version` or `gemini --version` to find them.
       placeholder: |
         IDE Manager 0.1.0
         Windows 11
@@ -51,5 +51,5 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Nội dung cửa sổ console
+      label: Console window output
       render: text

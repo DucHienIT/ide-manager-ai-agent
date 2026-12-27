@@ -1,24 +1,24 @@
-# Cấu hình
+# Configuration
 
-Ứng dụng chạy được ngay mà không cần cấu hình. Khi một giá trị được đặt ở nhiều nơi, thứ tự ưu tiên là: tham số dòng lệnh, biến môi trường `PORT`, `monitor.config.json`, giá trị mặc định.
+The app works without any configuration. When a value is set in more than one place, the order of precedence is: command-line options, the `PORT` environment variable, `monitor.config.json`, the default.
 
-## Tham số dòng lệnh
+## Command-line options
 
-Dùng được cho cả `IDE-Manager.exe` lẫn `npm start -- ...`:
+These work with both `IDE-Manager.exe` and `npm start -- ...`:
 
-| Tham số | Tác dụng |
+| Option | Effect |
 |---|---|
-| `--port 4681` | Đổi cổng |
-| `--local` | Chỉ máy này mở được bảng |
-| `--lan` | Cho máy cùng mạng mở bảng, kể cả khi file cấu hình đặt `lan` là `false` |
-| `--no-open` | Không tự mở trình duyệt |
-| `--open` | Tự mở trình duyệt. Đã bật sẵn cho exe và `npm start` |
+| `--port 4681` | Use another port |
+| `--local` | Only this machine can open the dashboard |
+| `--lan` | Let devices on the same network open it, even if the config file sets `lan` to `false` |
+| `--no-open` | Do not open the browser |
+| `--open` | Open the browser. Already on for the executable and `npm start` |
 
-`npm run serve` giống `npm start` nhưng không mở trình duyệt.
+`npm run serve` is the same as `npm start`, without opening the browser.
 
 ## monitor.config.json
 
-Tạo file này ở thư mục gốc của mã nguồn, hoặc cạnh file exe. Mọi khoá đều tuỳ chọn; dưới đây là giá trị mặc định. Khởi động lại ứng dụng sau khi sửa.
+Create this file in the root of the source tree, or next to the executable. Every key is optional; the defaults are shown below. Restart the app after changing it.
 
 ```json
 {
@@ -33,27 +33,27 @@ Tạo file này ở thư mục gốc của mã nguồn, hoặc cạnh file exe. 
 }
 ```
 
-| Khoá | Ý nghĩa |
+| Key | Meaning |
 |---|---|
-| `lan` | Đặt `false` để chỉ máy này mở được bảng. |
-| `port` | Cổng của bảng. |
-| `agents` | Những AI cần theo dõi. AI chưa từng dùng trên máy thì tự bỏ qua, nên chỉ cần sửa khi muốn ẩn bớt. |
-| `claudeCommand` | Lệnh gọi Claude Code. Dùng được đường dẫn đầy đủ. |
-| `listIntervalMs` | Khoảng cách giữa hai lần hỏi lại danh sách session, tối thiểu 500. Phần lớn thay đổi trạng thái được phát hiện ngay, không phải đợi khoảng này. |
-| `quotaIntervalSec` | Khoảng cách giữa hai lần kiểm tra hạn mức. Đặt `0` để chỉ kiểm tra khi bấm "Làm mới". |
-| `geminiQuietMinutes` | Session Gemini im lặng bao lâu thì rời bảng. Chỉ Gemini cần mục này, vì nó không cho biết session nào đã đóng. |
-| `notify.minBusySeconds` | Lượt chạy ngắn hơn mức này kết thúc mà không báo. |
-| `notify.settleMs` | Session phải rảnh liên tục chừng này mới báo "xong", để không báo nhầm khi nó nhận ngay việc đang chờ trong hàng đợi. |
+| `lan` | Set to `false` so that only this machine can open the dashboard. |
+| `port` | The dashboard's port. |
+| `agents` | Which agents to watch. One that was never used on this machine is skipped anyway, so change this only to hide some. |
+| `claudeCommand` | How to run Claude Code. A full path works too. |
+| `listIntervalMs` | Time between two checks of the session list, at least 500. Most status changes are picked up at once, without waiting for this. |
+| `quotaIntervalSec` | Time between two checks of the usage limits. Set to `0` to check only when you click **Làm mới** (refresh). |
+| `geminiQuietMinutes` | How long a Gemini session can be silent before it leaves the dashboard. Only Gemini needs this, because it does not say when a session is closed. |
+| `notify.minBusySeconds` | A turn shorter than this ends without a notification. |
+| `notify.settleMs` | How long a session must stay idle before it is reported as finished. This avoids a false report when it goes straight on to queued work. |
 
-## Biến môi trường
+## Environment variables
 
-| Biến | Tác dụng |
+| Variable | Effect |
 |---|---|
-| `PORT` | Đổi cổng |
-| `CLAUDE_CONFIG_DIR` | Thư mục dữ liệu của Claude Code, mặc định `~/.claude` |
-| `CODEX_HOME` | Thư mục dữ liệu của Codex, mặc định `~/.codex` |
-| `GEMINI_CLI_HOME` | Thư mục chứa `.gemini`, mặc định là thư mục người dùng |
+| `PORT` | Use another port |
+| `CLAUDE_CONFIG_DIR` | Claude Code's data folder, `~/.claude` by default |
+| `CODEX_HOME` | Codex's data folder, `~/.codex` by default |
+| `GEMINI_CLI_HOME` | The folder that contains `.gemini`, your home folder by default |
 
-## Dữ liệu ứng dụng tự lưu
+## What the app saves
 
-Ứng dụng lưu lựa chọn bật tắt thông báo và khoá ghi nhớ các máy đã nhập mã vào `settings.json`, trong `data/` khi chạy từ mã nguồn, hoặc `%LOCALAPPDATA%\IDE-Manager` khi chạy exe. Xoá file này thì mọi máy phải nhập mã lại.
+The app saves the notification setting and the key that remembers signed-in devices in `settings.json`. That file is in `data/` when running from source, and in `%LOCALAPPDATA%\IDE-Manager` when running the executable. If you delete it, every device has to enter the code again.

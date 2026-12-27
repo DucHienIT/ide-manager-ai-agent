@@ -1,6 +1,6 @@
-# Kiến trúc
+# Architecture
 
-IDE Manager là một server HTTP nhỏ viết bằng TypeScript, chạy thẳng bằng Node.js và không có thư viện ngoài khi chạy. Mỗi AI có một *nguồn* (`AgentSource`) lo việc tìm và đọc session. `Monitor` gộp các nguồn lại, phát hiện chuyển trạng thái, rồi đẩy ảnh chụp mới nhất tới trình duyệt qua server-sent events (SSE).
+IDE Manager is a small HTTP server written in TypeScript. It runs directly on Node.js and has no runtime dependencies. Each agent has a *source* (`AgentSource`) that finds and reads its sessions. The `Monitor` combines the sources, detects status changes, and pushes the latest snapshot to the browser over server-sent events (SSE).
 
 ```mermaid
 flowchart LR
@@ -12,48 +12,48 @@ flowchart LR
   GS --> M
   M --> S[server.ts]
   M --> A[alerts.ts]
-  S -->|SSE| B[Trình duyệt]
-  A --> N[Thông báo Windows]
+  S -->|SSE| B[Browser]
+  A --> N[Windows notification]
 ```
 
-## Dữ liệu lấy từ đâu
+## Where the data comes from
 
-| Thông tin | Nguồn | Ghi chú |
+| Data | Source | Notes |
 |---|---|---|
-| Claude: danh sách, trạng thái | `claude agents --json --all` | Cách được tài liệu Claude Code hướng dẫn. Gọi lại mỗi 5 giây, và ngay khi thư mục `~/.claude/sessions` thay đổi, nên trạng thái đổi trên bảng sau khoảng 0,3 giây. |
-| Claude: token, context, việc đang làm | `~/.claude/projects/<project>/<session>.jsonl` | Định dạng nội bộ của Claude Code, có thể đổi theo bản phát hành. Chỉ đọc phần mới ghi thêm. |
-| Claude: hạn mức | `claude -p /usage --safe-mode ...` | Không tốn token của model. Chạy trong `%TEMP%\ide-manager-quota-probe`. |
-| Codex: session đang mở | `~/.codex/thread-writer-locks/` | Trên Windows, Codex khoá một file ở đây suốt thời gian session còn mở. Ứng dụng chỉ thử đọc xem file có đang bị khoá không. |
-| Codex: trạng thái, token, context, hạn mức, câu hỏi | `~/.codex/sessions/<năm>/<tháng>/<ngày>/rollout-*.jsonl` | Định dạng nội bộ, đã kiểm tra với bản 0.180. |
-| Gemini: mọi thông tin | `~/.gemini/tmp/<project>/chats/session-*.jsonl` | Định dạng nội bộ, đã kiểm tra với bản 0.50. Trạng thái được suy ra từ nội dung file. |
-| Cửa sổ context của model | `src/pricing.ts` | Đọc ngày 2026-12-26. File này cũng quy đổi token ra giá API, nhưng bảng không hiện giá. |
+| Claude: list, status | `claude agents --json --all` | The way documented by Claude Code. Called every 5 seconds, and at once when the `~/.claude/sessions` folder changes, so a status change shows up after about 0.3 seconds. |
+| Claude: tokens, context, current activity | `~/.claude/projects/<project>/<session>.jsonl` | Internal format of Claude Code; may change between releases. Only newly added lines are read. |
+| Claude: usage limits | `claude -p /usage --safe-mode ...` | Spends no model tokens. Runs in `%TEMP%\ide-manager-quota-probe`. |
+| Codex: open sessions | `~/.codex/thread-writer-locks/` | On Windows, Codex keeps a file here locked for as long as a session is open. The app only tries to read it to see whether it is locked. |
+| Codex: status, tokens, context, usage limits, questions | `~/.codex/sessions/<year>/<month>/<day>/rollout-*.jsonl` | Internal format, checked with version 0.180. |
+| Gemini: everything | `~/.gemini/tmp/<project>/chats/session-*.jsonl` | Internal format, checked with version 0.50. The status is inferred from the file's contents. |
+| Context window per model | `src/pricing.ts` | Read on 2026-12-26. This file also converts tokens to API prices, but the dashboard does not show prices. |
 
-## Cấu trúc mã
+## Code layout
 
 ```
-src/server.ts            HTTP, luồng cập nhật trực tiếp (SSE), nối các phần lại
-src/config.ts            cấu hình và các giá trị ứng dụng tự lưu
-src/network.ts           địa chỉ trong mạng LAN, kiểm tra Host, nhận ra chính máy này
-src/access.ts            mã xác nhận cho máy khác, khoá khi nhập sai nhiều lần
-src/assets.ts            đọc file giao diện từ public/ hoặc từ trong exe
-src/agent.ts             giao diện chung mà mỗi AI phải đáp ứng (AgentSource)
-src/monitor.ts           theo dõi session của mọi nguồn, phát hiện chuyển trạng thái
-src/alerts.ts            quyết định khi nào báo
-src/notify.ts            thông báo Windows
-src/pricing.ts           bảng giá và cửa sổ context theo model
-src/jsonl.ts             đọc nối tiếp một file JSONL đang được ghi thêm
-src/usage.ts             cộng token, bỏ bản ghi trùng
-src/claude/              nguồn Claude Code: lệnh `claude`, transcript, subagent
-src/codex/               nguồn Codex: tìm session đang mở, đọc rollout, hạn mức
-src/gemini/              nguồn Gemini CLI: tìm và đọc file chat
-public/                  giao diện (HTML, CSS, JavaScript thuần) và font
-scripts/build-exe.ts     đóng gói thành một file exe (Node SEA)
-test/                    test đơn vị, chạy bằng node --test
+src/server.ts            HTTP, live updates (SSE), wires everything together
+src/config.ts            configuration, and the values the app saves itself
+src/network.ts           LAN addresses, Host check, telling this machine from others
+src/access.ts            access code for other devices, lock after wrong tries
+src/assets.ts            reads dashboard files from public/ or from inside the exe
+src/agent.ts             the interface every agent implements (AgentSource)
+src/monitor.ts           follows the sessions of all sources, detects status changes
+src/alerts.ts            decides when to notify
+src/notify.ts            Windows notifications
+src/pricing.ts           prices and context window per model
+src/jsonl.ts             incremental reader for a growing JSONL file
+src/usage.ts             adds up tokens, drops duplicate records
+src/claude/              Claude Code source: `claude` command, transcripts, subagents
+src/codex/               Codex source: open sessions, rollout reader, usage limits
+src/gemini/              Gemini CLI source: finds and reads chat files
+public/                  dashboard (plain HTML, CSS and JavaScript) and font
+scripts/build-exe.ts     packs everything into one exe (Node SEA)
+test/                    unit tests, run with node --test
 ```
 
-## Thêm một AI khác
+## Adding another agent
 
-1. Viết một lớp theo `AgentSource` trong `src/agent.ts`: liệt kê session, trạng thái, chi tiết và hạn mức nếu có. Xem `src/gemini/source.ts` làm mẫu ngắn nhất.
-2. Thêm mã của AI đó vào `AGENT_IDS` trong `src/types.ts`; `npm run typecheck` sẽ chỉ ra tên hiển thị trong `src/labels.ts` và dòng tạo nguồn trong `src/server.ts` còn thiếu.
-3. Thêm một dòng vào `AGENTS` ở đầu `public/app.js`.
-4. Viết test với file session mẫu đã bỏ hết nội dung riêng tư. Xem `test/gemini.test.ts`.
+1. Write a class that implements `AgentSource` from `src/agent.ts`: list the sessions, their status and details, and usage limits if there are any. `src/gemini/source.ts` is the shortest example.
+2. Add the agent's id to `AGENT_IDS` in `src/types.ts`. `npm run typecheck` then points out the missing display name in `src/labels.ts` and the missing line in `src/server.ts` that creates the source.
+3. Add a line to `AGENTS` near the top of `public/app.js`.
+4. Write tests with sample session files stripped of anything private. See `test/gemini.test.ts`.

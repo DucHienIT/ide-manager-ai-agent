@@ -1,10 +1,10 @@
 node_modules/
 
-# Kết quả của npm run build:exe
+# Output of npm run build:exe
 build/
 dist/
 
-# Dữ liệu và cấu hình riêng của từng máy
+# Data and configuration of each machine
 data/
 monitor.config.json
 

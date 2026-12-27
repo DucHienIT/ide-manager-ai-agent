@@ -1,22 +1,22 @@
-# Chính sách bảo mật
+# Security policy
 
-## Báo lỗ hổng
+## Reporting a vulnerability
 
-Đừng mở issue công khai. Hãy [gửi báo cáo riêng qua GitHub](https://github.com/DucHienIT/ide-manager-ai-agent/security/advisories/new); chỉ người duy trì đọc được. Reports in English are welcome.
+Please do not open a public issue. [Send a private report through GitHub](https://github.com/DucHienIT/ide-manager-ai-agent/security/advisories/new) instead; only the maintainers can read it.
 
-Hãy ghi rõ phiên bản, cách tái hiện và ảnh hưởng. Bản vá chỉ được làm cho phiên bản mới nhất.
+Include the version, the steps to reproduce and the impact. Only the latest version gets fixes.
 
-## Ứng dụng bảo vệ những gì
+## What the app protects
 
-Bảng hiển thị prompt, câu trả lời và đường dẫn trong các session của bạn, nên ai mở được bảng là đọc được những thứ đó.
+The dashboard shows prompts, replies and paths from your sessions, so anyone who can open it can read them.
 
-- **Máy đang chạy** mở bảng qua `127.0.0.1` không cần mã. Mọi tài khoản và chương trình trên máy đó đều mở được.
-- **Máy khác cùng mạng** phải nhập mã 6 số. Mã đổi mỗi lần khởi động; nhập sai nhiều lần thì bị khoá tạm, tối đa 1 giờ. Máy đã nhập đúng được nhớ 30 ngày, hoặc tới khi bạn bấm **Đổi mã và ngắt các máy đã vào**.
-- **Trang web lạ** không đọc được bảng: ứng dụng từ chối yêu cầu có `Host` hoặc `Origin` không phải của nó.
-- **Dữ liệu của các AI** chỉ được đọc, không bị sửa. Ứng dụng không đọc file đăng nhập của chúng, không thu thập số liệu sử dụng và không gửi dữ liệu đi nơi khác.
+- **The machine running the app** opens the dashboard at `127.0.0.1` without a code. Every account and program on that machine can do so.
+- **Other devices on the network** must enter a 6-digit code. It changes on every start, and wrong tries lead to a temporary lock of up to 1 hour. A device that has entered the code is remembered for 30 days, or until you click **Đổi mã và ngắt các máy đã vào** (change the code and disconnect all devices).
+- **Other websites** cannot read the dashboard: the app refuses requests whose `Host` or `Origin` is not its own.
+- **The agents' data** is only read, never changed. The app does not read their credential files, collects no telemetry and sends no data elsewhere.
 
-## Những gì nằm ngoài phạm vi
+## Out of scope
 
-- Bảng chạy qua `http`, không mã hoá. Người nghe lén được mạng có thể đọc nội dung và cookie. Trên mạng không tin cậy, hãy chạy với `--local`.
-- Đừng mở cổng của ứng dụng ra Internet. Mã 6 số được thiết kế cho mạng nội bộ.
-- File exe chưa có chữ ký số. Chỉ tải ở trang [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) của repo này.
+- The dashboard uses unencrypted `http`. Someone who can listen in on the network can read its contents and the cookie. On a network you do not trust, run with `--local`.
+- Do not expose the app's port to the internet. The 6-digit code is meant for local networks.
+- The executable is not code-signed. Only download it from this repo's [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) page.

@@ -2,7 +2,7 @@
   "name": "ide-manager-ai-agent",
   "version": "0.1.0",
   "private": true,
-  "description": "Bảng theo dõi các session AI agent (Claude Code, Codex, Gemini CLI) đang chạy trên máy: trạng thái, token, context, hạn mức và thông báo khi xong việc.",
+  "description": "Local dashboard for AI coding agent sessions (Claude Code, Codex, Gemini CLI): status, tokens, context, usage limits and notifications.",
   "keywords": [
     "claude-code",
     "codex",

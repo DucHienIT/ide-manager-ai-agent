@@ -1,48 +1,48 @@
-[Tiếng Việt] | [[English](README.en.md)]
-
 # IDE Manager
 
-### Một bảng để theo dõi mọi AI agent đang chạy trên máy bạn: Claude Code, Codex và Gemini CLI
+### One dashboard for every AI coding agent running on your machine: Claude Code, Codex and Gemini CLI
 
 [![CI](https://github.com/DucHienIT/ide-manager-ai-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/DucHienIT/ide-manager-ai-agent/actions/workflows/ci.yml)
-[![Bản phát hành](https://img.shields.io/github/v/release/DucHienIT/ide-manager-ai-agent?label=release)](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest)
-[![Giấy phép MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/DucHienIT/ide-manager-ai-agent?label=release)](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
-  <img alt="Bảng IDE Manager: một session đang chờ duyệt quyền, hai session đang chạy, cùng hạn mức và chi tiết của session được chọn" src="docs/images/dashboard-light.png">
+  <img alt="The IDE Manager dashboard: one session waiting for permission, two running, with usage limits and details of the selected session" src="docs/images/dashboard-light.png">
 </picture>
 
 <table>
 <tr>
-<td align="center" width="25%"><h3>3</h3>AI trên cùng một bảng<br><sub>Claude Code, Codex, Gemini CLI</sub></td>
-<td align="center" width="25%"><h3>1 file</h3>tải về, nhấp đúp là chạy<br><sub>không cần cài đặt</sub></td>
-<td align="center" width="25%"><h3>~0,3 giây</h3>để bảng đổi theo trạng thái<br><sub>với Claude Code</sub></td>
-<td align="center" width="25%"><h3>0</h3>quảng cáo, thu thập dữ liệu<br><sub>mọi thứ nằm trên máy bạn</sub></td>
+<td align="center" width="25%"><h3>3</h3>agents on one dashboard<br><sub>Claude Code, Codex, Gemini CLI</sub></td>
+<td align="center" width="25%"><h3>1 file</h3>download and double-click<br><sub>nothing to install</sub></td>
+<td align="center" width="25%"><h3>~0.3 s</h3>for a status change to show up<br><sub>with Claude Code</sub></td>
+<td align="center" width="25%"><h3>0</h3>ads or telemetry<br><sub>everything stays on your machine</sub></td>
 </tr>
 </table>
 
-Mở vài AI agent cùng lúc thì rất dễ quên: cái nào đã xong, cái nào đang đứng chờ bạn bấm duyệt? IDE Manager gom hết về một chỗ và báo khi đến lượt bạn.
+Run a few agents at once and it is easy to lose track: which one is done, and which one is sitting there waiting for you to approve something? IDE Manager puts them all in one place and tells you when it is your turn.
 
-- 🟡 **Biết ngay session nào cần bạn.** Dải màu lớn trên cùng: vàng là có session chờ bạn, xanh dương là đang chạy, xanh lá là tất cả đang rảnh.
-- 🔔 **Thông báo Windows** khi một session xong việc hoặc chờ bạn. Bấm vào là mở đúng session đó.
-- 📊 **Token, context và hạn mức gói thuê bao**, có cảnh báo khi context gần đầy.
-- 📱 **Xem từ điện thoại** cùng mạng Wi-Fi, bảo vệ bằng mã 6 số.
-- 🔒 **Chỉ đọc.** Không ghi gì vào session hay cấu hình của các AI, không đọc file đăng nhập của chúng.
+- 🟡 **See at once which session needs you.** The large band on top is yellow when a session is waiting, blue when sessions are running, green when all are idle.
+- 🔔 **Windows notifications** when a session finishes or waits for you. Click one to open that session.
+- 📊 **Tokens, context and subscription usage limits**, with a warning when the context is nearly full.
+- 📱 **Open it on your phone** over the same Wi-Fi, protected by a 6-digit code.
+- 🔒 **Read-only.** It never writes to the agents' sessions or settings, and never reads their credential files.
 
-## 🚀 Tải về
+The app's interface is in Vietnamese only for now.
 
-| | Dành cho | Cách dùng |
+## 🚀 Download
+
+| | For | How |
 |---|---|---|
-| 📦 **File exe** | Muốn dùng ngay trên Windows | [⬇ **Tải IDE-Manager.exe**](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest/download/IDE-Manager.exe) (khoảng 85 MB), rồi nhấp đúp |
-| 💻 **Mã nguồn** | Muốn đọc hoặc sửa mã | Xem ngay bên dưới |
+| 📦 **Executable** | Using it right away on Windows | [⬇ **Download IDE-Manager.exe**](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest/download/IDE-Manager.exe) (about 85 MB) and double-click it |
+| 💻 **Source** | Reading or changing the code | See below |
 
-Trình duyệt tự mở bảng, và AI nào đã dùng trên máy thì tự hiện. Đóng cửa sổ console để dừng. Riêng Claude Code cần có lệnh `claude` trong PATH.
+Your browser opens the dashboard, and any agent already used on the machine shows up by itself. Close the console window to stop. Claude Code also needs the `claude` command on your PATH.
 
 > [!NOTE]
-> File exe chưa có chữ ký số, nên Windows có thể hiện "Windows protected your PC". Bấm **More info** ▸ **Run anyway** để chạy. Chỉ tải ở trang [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) của repo này.
+> The executable is not code-signed, so Windows may show "Windows protected your PC". Choose **More info** ▸ **Run anyway**. Only download it from this repo's [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) page.
 
-**Chạy từ mã nguồn.** Cần [Node.js](https://nodejs.org) 22.18 trở lên. Không cần `npm install`, vì ứng dụng không dùng thư viện ngoài khi chạy.
+**From source.** You need [Node.js](https://nodejs.org) 22.18 or later. There is no `npm install` step, because the app has no runtime dependencies.
 
 ```
 git clone https://github.com/DucHienIT/ide-manager-ai-agent.git
@@ -50,93 +50,93 @@ cd ide-manager-ai-agent
 npm start
 ```
 
-## 🤖 Hỗ trợ từng AI tới đâu
+## 🤖 What works with each agent
 
 | | Claude Code | Codex | Gemini CLI |
 |---|---|---|---|
-| **Đang chạy / xong lượt** | ✅ | ✅ | ✅ trễ khoảng 8 giây |
-| **Báo khi chờ duyệt quyền** | ✅ | ⚠️ chỉ phỏng đoán, không thông báo | ❌ |
-| **Token và context** | ✅ | ✅ | ✅ |
-| **Hạn mức** | ✅ | ✅ | ❌ |
-| **Đã kiểm tra với bản** | 2.1.358 | 0.180 | 0.50 |
+| **Running / finished** | ✅ | ✅ | ✅ about 8 seconds late |
+| **Tells you about permission prompts** | ✅ | ⚠️ a guess only, no notification | ❌ |
+| **Tokens and context** | ✅ | ✅ | ✅ |
+| **Usage limits** | ✅ | ✅ | ❌ |
+| **Checked with version** | 2.1.358 | 0.180 | 0.50 |
 
-Codex và Gemini CLI không cho biết hết trạng thái của chúng, nên có chỗ ứng dụng phải suy ra. Chi tiết ở phần [giới hạn đã biết](docs/usage.md#giới-hạn-đã-biết).
+Codex and Gemini CLI do not reveal everything about their state, so the app has to infer some of it. See the [known limits](docs/usage.md#known-limits).
 
-## ❓ Hỏi đáp
+## ❓ FAQ
 
 <details>
-<summary>Dữ liệu của tôi có bị gửi đi đâu không?</summary>
+<summary>Is my data sent anywhere?</summary>
 
-Không. Ứng dụng đọc file session và gọi lệnh `claude` ngay trên máy bạn, rồi hiện lên một trang web cũng chạy trên máy bạn. Không có máy chủ, tài khoản hay thu thập số liệu.
+No. The app reads session files and calls the `claude` command on your machine, then shows the result on a web page served from your machine. There is no remote server, account or telemetry.
 
 </details>
 
 <details>
-<summary>Nó có tốn token hay hạn mức của tôi không?</summary>
+<summary>Does it use up my tokens or limits?</summary>
 
-Không. Ứng dụng không gửi yêu cầu nào tới model. Hạn mức của Claude lấy bằng lệnh `/usage` có sẵn của Claude Code; hạn mức của Codex đọc từ file session.
+No. It sends no requests to any model. Claude's limits come from Claude Code's own `/usage` command, and Codex's are read from its session files.
 
 </details>
 
 <details>
-<summary>Người khác cùng Wi-Fi có xem được bảng của tôi không?</summary>
+<summary>Can other people on my Wi-Fi see the dashboard?</summary>
 
-Chỉ khi họ có mã 6 số đang hiện trên máy bạn. Bảng chạy qua `http` không mã hoá, nên trên mạng công cộng hãy tắt hẳn việc mở từ máy khác bằng `--local`:
+Only with the 6-digit code shown on your machine. The dashboard uses unencrypted `http`, so on a public network turn off access from other devices with `--local`:
 
 ```
 IDE-Manager.exe --local
 npm start -- --local
 ```
 
-Xem thêm [chính sách bảo mật](SECURITY.md).
+See also the [security policy](SECURITY.md).
 
 </details>
 
 <details>
-<summary>Làm sao mở bảng trên điện thoại?</summary>
+<summary>How do I open it on my phone?</summary>
 
-Bấm **Mở từ máy khác** trên bảng, mở địa chỉ hiện ra trên điện thoại rồi nhập mã. Nếu không vào được, xem [xử lý sự cố](docs/usage.md#xử-lý-sự-cố).
-
-</details>
-
-<details>
-<summary>Có chạy được trên macOS hay Linux không?</summary>
-
-Chưa kiểm tra. Ứng dụng được làm và thử trên Windows 11. Mã nguồn có thể chạy trên macOS và Linux, nhưng thông báo và cách nhận biết session Codex đang mở chỉ hoạt động đúng trên Windows.
+Click **Mở từ máy khác** ("Open from another device") on the dashboard, open the address it shows on your phone, and enter the code. If it does not load, see [troubleshooting](docs/usage.md#troubleshooting).
 
 </details>
 
 <details>
-<summary>Có giao việc cho AI từ bảng được không?</summary>
+<summary>Does it run on macOS or Linux?</summary>
 
-Chưa. Bản hiện tại chỉ theo dõi. Lộ trình:
-
-1. ✅ Theo dõi chỉ đọc
-2. Hàng đợi việc, và giao việc cho các session do ứng dụng tự mở
-3. Vỏ IDE: terminal nhúng, xem diff
+Untested. The app is built and tried on Windows 11. The source may run on macOS and Linux, but notifications and the detection of open Codex sessions only work properly on Windows.
 
 </details>
 
 <details>
-<summary>Tôi muốn thêm một AI khác thì làm thế nào?</summary>
+<summary>Can I hand out work to the agents from the dashboard?</summary>
 
-Mỗi AI là một lớp riêng theo cùng một giao diện. [Tài liệu kiến trúc](docs/architecture.md#thêm-một-ai-khác) có hướng dẫn từng bước, và pull request luôn được hoan nghênh.
+Not yet. This version only watches. The roadmap:
+
+1. ✅ Read-only monitoring
+2. A task queue, and handing out work to sessions the app starts itself
+3. An IDE shell: embedded terminal and diff view
 
 </details>
 
-## 📚 Tài liệu
+<details>
+<summary>How do I add another agent?</summary>
 
-- [Hướng dẫn sử dụng](docs/usage.md): ý nghĩa từng mục trên bảng, mở từ máy khác, xử lý sự cố
-- [Cấu hình](docs/configuration.md): đổi cổng, ẩn bớt AI, chỉnh thông báo
-- [Kiến trúc](docs/architecture.md): dữ liệu lấy từ đâu, cấu trúc mã
-- [Nhật ký thay đổi](CHANGELOG.md)
+Each agent is a class of its own behind one shared interface. The [architecture page](docs/architecture.md#adding-another-agent) walks through it, and pull requests are welcome.
 
-## 🙌 Đóng góp
+</details>
 
-Gặp lỗi hay có ý tưởng? [Mở issue](https://github.com/DucHienIT/ide-manager-ai-agent/issues/new/choose). Muốn sửa mã thì đọc [CONTRIBUTING.md](CONTRIBUTING.md) trước. Nếu thấy ứng dụng có ích, một ⭐ giúp nhiều người biết tới nó hơn.
+## 📚 Documentation
 
-## Giấy phép
+- [User guide](docs/usage.md): what everything on the dashboard means, opening it from other devices, troubleshooting
+- [Configuration](docs/configuration.md): change the port, hide agents, tune notifications
+- [Architecture](docs/architecture.md): where the data comes from, how the code is laid out
+- [Changelog](CHANGELOG.md)
 
-[MIT](LICENSE). Font Be Vietnam Pro đi kèm dùng [SIL Open Font License 1.1](public/fonts/LICENSE.txt).
+## 🙌 Contributing
 
-IDE Manager là dự án độc lập, không thuộc và không được bảo trợ bởi Anthropic, OpenAI hay Google. Claude, Codex và Gemini là nhãn hiệu của các chủ sở hữu tương ứng.
+Found a bug or have an idea? [Open an issue](https://github.com/DucHienIT/ide-manager-ai-agent/issues/new/choose). To change the code, read [CONTRIBUTING.md](CONTRIBUTING.md) first. If the app is useful to you, a ⭐ helps more people find it.
+
+## License
+
+[MIT](LICENSE). The bundled Be Vietnam Pro font is under the [SIL Open Font License 1.1](public/fonts/LICENSE.txt).
+
+IDE Manager is an independent project, not affiliated with or endorsed by Anthropic, OpenAI or Google. Claude, Codex and Gemini are trademarks of their respective owners.

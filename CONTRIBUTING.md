@@ -1,50 +1,48 @@
-# Đóng góp cho IDE Manager
+# Contributing to IDE Manager
 
-Cảm ơn bạn đã quan tâm! Issues and pull requests in English are welcome too.
+Thanks for your interest! By taking part, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Please report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
-Khi tham gia, bạn đồng ý tuân theo [Quy tắc ứng xử](CODE_OF_CONDUCT.md). Lỗ hổng bảo mật thì báo riêng theo [SECURITY.md](SECURITY.md), đừng mở issue công khai.
+## Bugs and ideas
 
-## Báo lỗi và đề xuất
+[Open an issue](https://github.com/DucHienIT/ide-manager-ai-agent/issues/new/choose) and fill in the form. For a larger change, please open an issue to discuss it before writing code.
 
-[Mở issue](https://github.com/DucHienIT/ide-manager-ai-agent/issues/new/choose) và điền theo mẫu. Với thay đổi lớn, hãy mở issue trao đổi trước khi viết mã.
+Screenshots of the dashboard, logs and session files usually contain your prompts, paths and source code. Hide those parts or replace them with made-up data before posting.
 
-Ảnh chụp bảng, log và file session thường chứa prompt, đường dẫn và mã nguồn của bạn. Hãy che hoặc thay bằng dữ liệu giả trước khi gửi.
+## Setting up
 
-## Chuẩn bị môi trường
-
-Cần Node.js 22.18 trở lên.
+You need Node.js 22.18 or later.
 
 ```
 git clone https://github.com/DucHienIT/ide-manager-ai-agent.git
 cd ide-manager-ai-agent
-npm ci               # công cụ phát triển: TypeScript, esbuild
-npm run serve        # chạy, không mở trình duyệt
-npm test             # test đơn vị
-npm run typecheck    # kiểm tra kiểu
+npm ci               # development tools: TypeScript, esbuild
+npm run serve        # run without opening the browser
+npm test             # unit tests
+npm run typecheck    # type check
 ```
 
-Node chạy thẳng file TypeScript nên không có bước build. Sửa trong `src/` thì khởi động lại; sửa trong `public/` thì chỉ cần tải lại trang. Xem [kiến trúc](docs/architecture.md) để biết phần nào nằm ở đâu và cách thêm một AI mới.
+Node runs the TypeScript files directly, so there is no build step. After a change in `src/`, restart the app; after a change in `public/`, reload the page. See the [architecture page](docs/architecture.md) for where things are and how to add an agent.
 
-## Quy ước
+## Conventions
 
-- Mã và chú thích viết bằng tiếng Anh; chữ trên giao diện viết bằng tiếng Việt.
-- Không thêm thư viện chạy kèm (`dependencies`). Ứng dụng phải chạy được ngay sau khi clone.
-- Chỉ đọc dữ liệu của các AI, không ghi vào thư mục của chúng và không đọc file đăng nhập.
-- Tên session, prompt và câu trả lời là văn bản không tin cậy: đưa lên trang bằng `textContent`, không dùng `innerHTML`.
-- Sửa lỗi thì kèm một test tái hiện lỗi đó.
+- Code, comments and documentation are in English. The app's interface is in Vietnamese.
+- Do not add runtime `dependencies`. The app must run right after cloning.
+- Only read the agents' data. Never write to their folders or read their credential files.
+- Session names, prompts and replies are untrusted text: put them on the page with `textContent`, never `innerHTML`.
+- A bug fix comes with a test that reproduces the bug.
 
-## Gửi pull request
+## Pull requests
 
-1. Fork repo và tạo nhánh từ `main`.
-2. Giữ mỗi pull request cho một thay đổi.
-3. Chạy `npm run typecheck` và `npm test`. CI chạy lại hai lệnh này trên Windows.
-4. Nếu người dùng thấy được thay đổi, ghi vào mục "Chưa phát hành" của `CHANGELOG.md`.
+1. Fork the repo and create a branch from `main`.
+2. Keep each pull request to one change.
+3. Run `npm run typecheck` and `npm test`. CI runs both again on Windows.
+4. If users will notice the change, add it under "Unreleased" in `CHANGELOG.md`.
 
-## Phát hành (dành cho người duy trì)
+## Releasing (maintainers)
 
-1. Đổi `version` bằng `npm version <bản mới> --no-git-tag-version`, và chuyển mục "Chưa phát hành" trong `CHANGELOG.md` thành bản mới.
-2. Commit, rồi chạy `npm run build:exe` để tạo `dist/IDE-Manager.exe` từ đúng commit đó.
-3. Chạy thử file exe.
-4. Tạo bản phát hành trên GitHub với tag `v<bản mới>`, đính kèm file exe và giấy phép của bản Node.js đã đóng gói.
+1. Set the version with `npm version <new version> --no-git-tag-version`, and turn "Unreleased" in `CHANGELOG.md` into the new version.
+2. Commit, then run `npm run build:exe` to build `dist/IDE-Manager.exe` from exactly that commit.
+3. Try the executable.
+4. Create a GitHub release with the tag `v<new version>`, and attach the executable, its SHA-256 checksum and the license of the bundled Node.js.
 
-Không commit file exe vào repo.
+Do not commit the executable to the repo.

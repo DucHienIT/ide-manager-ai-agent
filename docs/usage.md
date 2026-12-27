@@ -1,69 +1,71 @@
-# Hướng dẫn sử dụng
+# User guide
 
-## Chạy và dừng
+The app's interface is in Vietnamese. This guide gives each label as it appears on screen, followed by its meaning in English.
 
-| | File exe | Mã nguồn |
+## Starting and stopping
+
+| | Executable | Source |
 |---|---|---|
-| Chạy | Nhấp đúp `IDE-Manager.exe` | `npm start` |
-| Dừng | Đóng cửa sổ console | `Ctrl+C` |
-| Chỉ mở cho máy này | `IDE-Manager.exe --local` | `npm start -- --local` |
+| Start | Double-click `IDE-Manager.exe` | `npm start` |
+| Stop | Close the console window | `Ctrl+C` |
+| Allow this machine only | `IDE-Manager.exe --local` | `npm start -- --local` |
 
-Cửa sổ console hiện địa chỉ truy cập và mã xác nhận. Chạy lần nữa khi ứng dụng đang chạy thì chỉ mở lại bảng.
+The console window shows the address and the access code. Starting the app again while it is running just reopens the dashboard.
 
-## Bảng hiển thị gì
+## What the dashboard shows
 
-Dải màu trên cùng cho biết tình trạng chung: **vàng** là có session chờ bạn, **xanh dương** là đang chạy, **xanh lá** là tất cả đang rảnh. Biểu tượng của tab trình duyệt đổi màu theo.
+The colored band on top gives the overall state: **yellow** means a session is waiting for you, **blue** means sessions are running, **green** means all are idle. The browser tab's icon changes color with it.
 
-| Mục | Ý nghĩa |
+| Item | Meaning |
 |---|---|
-| Hạn mức | Phần trăm đã dùng của từng hạn mức gói thuê bao và giờ đặt lại, tách theo từng AI. Của Claude cập nhật mỗi 3 phút; của Codex là số ở lần Codex trả lời gần nhất. Gemini CLI không lưu hạn mức nên không có. |
-| Nhãn AI | Claude, Codex hay Gemini. Nhãn và hàng nút lọc theo AI chỉ hiện khi trên bảng có từ hai AI trở lên. |
-| Trạng thái | **Chờ bạn** (đang chờ duyệt quyền hoặc trả lời), **Đang chạy**, **Xong lượt** (rảnh, nhận được việc tiếp). Kèm thời gian đã ở trạng thái đó. |
-| Thứ tự | Session chờ bạn nằm trên cùng, rồi tới session đang chạy, rồi các session còn lại. Session đã đóng rời bảng ngay, trừ Gemini (xem [giới hạn](#giới-hạn-đã-biết)). |
-| Nội dung mỗi dòng | Yêu cầu gần nhất. Bên dưới là tool đang chạy (khi bận) hoặc dòng đầu của câu trả lời cuối (khi xong). |
-| Context | Số token model phải đọc lại ở mỗi lượt gọi, so với cửa sổ của model. Từ 70% có cảnh báo, từ 90% là gần đầy. |
-| Token ra / Token vào | Cộng dồn cả session, gồm subagent. Token vào phần lớn là đọc từ cache. |
+| **Hạn mức** (usage limits) | How much of each subscription limit is used and when it resets, per agent. Claude's figures update every 3 minutes; Codex's are from its latest reply. Gemini CLI does not record its limits, so it has none here. |
+| Agent label | Claude, Codex or Gemini. The labels and the agent filter only appear when sessions from at least two agents are open. |
+| Status | **Chờ bạn** (waiting for you: a permission prompt or a question), **Đang chạy** (running), **Xong lượt** (turn finished, ready for more work), each with how long it has been that way. |
+| Order | Sessions waiting for you come first, then running ones, then the rest. A closed session leaves the dashboard at once, except with Gemini (see [known limits](#known-limits)). |
+| Text in each row | The latest prompt. Below it, the tool in use (while running) or the first line of the last reply (when finished). |
+| Context | The tokens the model re-reads on every call, compared to the model's window. There is a warning from 70%, and from 90% it counts as nearly full. |
+| **Token ra** / **Token vào** (tokens out / in) | Totals for the whole session, subagents included. Most input tokens are cache reads. |
 
-Bấm vào một session để xem chi tiết: yêu cầu và câu trả lời gần nhất, subagent, token theo từng loại, PID, đường dẫn transcript. Trên điện thoại, phần chi tiết mở toàn màn hình.
+Click a session for details: the latest prompt and reply, subagents, tokens by type, PID and transcript path. On a phone, the details open full screen.
 
-## Thông báo
+## Notifications
 
-Thông báo Windows hiện ra khi một session chuyển sang **Chờ bạn**, hoặc khi một lượt chạy từ 20 giây trở lên kết thúc. Bấm vào thông báo để mở bảng ở đúng session đó. Bật, tắt, thử thông báo và đổi giao diện sáng/tối trong **Cài đặt**.
+A Windows notification appears when a session changes to **Chờ bạn** (waiting for you), or when a turn that ran for at least 20 seconds ends. Click it to open the dashboard at that session. Under **Cài đặt** (settings) you can turn notifications on or off, send a test one, and switch between light and dark themes.
 
-Thông báo hiện dưới tên "Windows PowerShell". Nếu bấm **Gửi thông báo thử** mà không thấy gì, kiểm tra chế độ Không làm phiền (Do not disturb) và quyền thông báo của Windows PowerShell trong phần cài đặt của Windows.
+Notifications appear under the name "Windows PowerShell". If **Gửi thông báo thử** (send a test notification) shows nothing, check Do not disturb and the notification permission for Windows PowerShell in Windows settings.
 
-## Mở từ máy khác cùng mạng
+## Opening it from other devices
 
-Điện thoại và máy tính cùng mạng mở được bảng ở địa chỉ dạng `http://192.168.1.12:4680`. Địa chỉ đúng hiện trong cửa sổ console và ở nút **Mở từ máy khác** trên bảng.
+Phones and computers on the same network can open the dashboard at an address like `http://192.168.1.12:4680`. The exact address is in the console window and behind the **Mở từ máy khác** (open from another device) button.
 
-- **Mã xác nhận.** Máy khác phải nhập mã 6 số mới xem được bảng. Mã hiện ở cùng hai chỗ đó, và chỉ hiện trên máy đang chạy; máy này mở `http://127.0.0.1:4680` thì không cần mã.
-- **Nhập một lần.** Máy đã nhập đúng được nhớ 30 ngày, kể cả khi IDE Manager khởi động lại. Mã thì đổi mỗi lần khởi động, nên máy mới phải xem mã hiện tại.
-- **Ngắt các máy đã vào.** Bấm **Mở từ máy khác** ▸ **Đổi mã và ngắt các máy đã vào**. Máy đang xem bảng bị đưa về trang nhập mã ngay.
-- **Nhập sai.** Sai 5 lần thì tạm khoá nhập mã 1 phút, mỗi lần sai tiếp theo khoá lâu gấp đôi, tối đa 1 giờ. Khoá này chung cho mọi máy; máy đã vào không bị ảnh hưởng. Đổi mã thì hết khoá.
-- **Mã không mã hoá đường truyền.** Bảng chạy qua `http`, nên người nghe lén được mạng vẫn có thể đọc nội dung. Khi dùng Wi-Fi công cộng hãy chạy với `--local`.
+- **Access code.** Other devices must enter a 6-digit code. It is shown in the same two places, and only on the machine running the app. That machine itself opens `http://127.0.0.1:4680` without a code.
+- **Enter it once.** A device that has entered the code is remembered for 30 days, even when IDE Manager restarts. The code itself changes on every start, so a new device needs the current one.
+- **Signing devices out.** Click **Mở từ máy khác** ▸ **Đổi mã và ngắt các máy đã vào** (change the code and disconnect all devices). Any device with the dashboard open goes back to the code page at once.
+- **Wrong codes.** After 5 wrong tries, entering codes is locked for 1 minute. Each further miss doubles the wait, up to 1 hour. The lock applies to all devices together; those already signed in are not affected. Changing the code lifts it.
+- **The code does not encrypt the connection.** The dashboard uses `http`, so someone who can listen in on the network can still read it. On public Wi-Fi, run with `--local`.
 
-## Xử lý sự cố
+## Troubleshooting
 
-**Windows chặn file exe ("Windows protected your PC").** File chưa có chữ ký số. Bấm **More info** ▸ **Run anyway**, hoặc chạy từ mã nguồn.
+**Windows blocks the executable ("Windows protected your PC").** The file is not code-signed. Choose **More info** ▸ **Run anyway**, or run from source.
 
-**Máy khác không vào được bảng.**
-- Lần đầu chạy, Windows hỏi có cho phép truy cập mạng không: chọn **Allow access** (Cho phép). Nếu lỡ bấm Cancel, mở "Allow an app through Windows Firewall" và đánh dấu lại cho `IDE-Manager.exe` (có thể hiện dưới tên "Node.js JavaScript Runtime").
-- Kiểm tra hai máy có cùng Wi-Fi không. Mạng khách (guest) thường chặn các máy thấy nhau.
+**Another device cannot open the dashboard.**
+- On first start, Windows asks whether to allow network access: choose **Allow access**. If you clicked Cancel, open "Allow an app through Windows Firewall" and tick `IDE-Manager.exe` (it may be listed as "Node.js JavaScript Runtime").
+- Check that both devices are on the same Wi-Fi. Guest networks usually keep devices from seeing each other.
 
-**Cổng 4680 đang bị chương trình khác dùng.** Đổi cổng bằng `--port 4681`, hoặc đặt `port` trong [`monitor.config.json`](configuration.md).
+**Port 4680 is in use by another program.** Change it with `--port 4681`, or set `port` in [`monitor.config.json`](configuration.md).
 
-**Không thấy session Claude Code nào.** Chạy `claude agents --json` trong terminal. Nếu báo không tìm thấy lệnh, thêm `claude` vào PATH hoặc đặt đường dẫn đầy đủ vào `claudeCommand` trong [cấu hình](configuration.md).
+**No Claude Code sessions show up.** Run `claude agents --json` in a terminal. If the command is not found, add `claude` to your PATH or set its full path as `claudeCommand` in the [configuration](configuration.md).
 
-**`npm start` báo lỗi ngay khi chạy.** Kiểm tra `node --version`; cần từ 22.18 trở lên.
+**`npm start` fails right away.** Check `node --version`; it must be 22.18 or later.
 
-## Giới hạn đã biết
+## Known limits
 
-- Chưa giao việc cho session được; đó là bước tiếp theo trong lộ trình.
-- Phần đọc file session của các AI dựa vào định dạng nội bộ, có thể hỏng khi chúng ra bản mới. Với Claude Code, chỉ số token và nội dung bị ảnh hưởng, trạng thái thì không. Với Codex và Gemini, trạng thái cũng bị ảnh hưởng.
-- Phần Codex và Gemini mới được kiểm tra bằng cách phát lại file session thật, chưa kiểm tra kỹ với session đang mở. Nếu thấy sai, hãy [báo lỗi](https://github.com/DucHienIT/ide-manager-ai-agent/issues/new/choose).
-- **Codex chờ duyệt lệnh** chỉ là phỏng đoán: Codex không ghi yêu cầu duyệt ra file. Khi một lệnh xin thêm quyền đứng yên từ 5 giây, dòng đó ghi chú là có thể đang chờ bạn duyệt, còn trạng thái vẫn là Đang chạy và không có thông báo. Câu hỏi Codex đặt cho bạn thì hiện đúng là Chờ bạn.
-- **Trạng thái Gemini** là suy ra, vì Gemini CLI không cho biết session nào đang mở. "Xong lượt" báo trễ khoảng 8 giây; tool đang chạy và đang chờ duyệt quyền trông giống nhau; đóng Gemini thì session chỉ rời bảng sau 30 phút im lặng (đổi được bằng `geminiQuietMinutes`).
-- Chỉ hiện session Claude và Codex còn mở khi ứng dụng đang chạy. Session đóng trước đó không hiện.
-- Thông báo chỉ có trên Windows.
-- Phần trăm context tính theo cửa sổ của model, không phải ngưỡng tự nén (auto-compact) của Claude Code. Model chưa có trong bảng của ứng dụng thì chỉ hiện số token.
-- Câu trả lời trong phần chi tiết là văn bản thô, chưa dựng Markdown.
+- You cannot hand out work to sessions yet; that is the next step on the roadmap.
+- Reading the agents' session files relies on their internal formats, which may change with a new release. With Claude Code, only token counts and texts are affected, not the status. With Codex and Gemini, the status is affected too.
+- Codex and Gemini support has been checked by replaying real session files, but not thoroughly with live sessions. If something looks wrong, please [report it](https://github.com/DucHienIT/ide-manager-ai-agent/issues/new/choose).
+- **Codex permission prompts** are only guessed, because Codex does not write them to disk. When a command that asked for extra permissions has not moved for 5 seconds, its row notes that it may be waiting for your approval. The status stays **Đang chạy** (running) and no notification is sent. Questions that Codex asks you do show correctly as **Chờ bạn** (waiting for you).
+- **Gemini's status** is inferred, because Gemini CLI does not say which sessions are open. A finished turn shows about 8 seconds late, and a running tool looks the same as one waiting for permission. After you close Gemini, its session only leaves the dashboard after 30 minutes of silence (change this with `geminiQuietMinutes`).
+- Only Claude and Codex sessions that are open while the app is running are shown, not ones closed earlier.
+- Notifications are Windows-only.
+- The context percentage is based on the model's window, not on Claude Code's auto-compact threshold. For a model the app does not know, only the token count is shown.
+- Replies in the details view are plain text; Markdown is not rendered.

@@ -1,9 +1,9 @@
-## Thay đổi gì và vì sao
+## What changes and why
 
-<!-- Nếu sửa một issue, ghi "Closes #123". Nếu đổi giao diện, kèm ảnh chụp và che dữ liệu riêng. -->
+<!-- If this fixes an issue, write "Closes #123". For interface changes, add a screenshot with private data hidden. -->
 
-## Đã kiểm tra
+## Checked
 
-- [ ] `npm run typecheck` và `npm test` đều qua
-- [ ] Đã mở bảng và thử thay đổi này
-- [ ] Đã cập nhật tài liệu và `CHANGELOG.md` nếu người dùng thấy được thay đổi
+- [ ] `npm run typecheck` and `npm test` pass
+- [ ] Opened the dashboard and tried the change
+- [ ] Updated the documentation and `CHANGELOG.md` if users will notice the change

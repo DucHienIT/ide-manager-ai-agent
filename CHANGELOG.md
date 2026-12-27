@@ -1,20 +1,20 @@
-# Nhật ký thay đổi
+# Changelog
 
-Theo định dạng [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và đánh số theo [Semantic Versioning](https://semver.org).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org).
 
-## [Chưa phát hành]
+## [Unreleased]
 
 ## [0.1.0] - 2026-12-27
 
-Bản công khai đầu tiên.
+First public release.
 
-### Thêm
+### Added
 
-- Bảng theo dõi trực tiếp các session Claude Code, Codex và Gemini CLI: trạng thái, việc đang làm, token, context, subagent.
-- Hạn mức gói thuê bao của Claude và Codex.
-- Thông báo Windows khi một session xong lượt hoặc chờ bạn.
-- Mở bảng từ máy khác cùng mạng bằng mã xác nhận 6 số.
-- Đóng gói thành một file exe cho Windows.
+- Live dashboard for Claude Code, Codex and Gemini CLI sessions: status, current activity, tokens, context, subagents.
+- Subscription usage limits for Claude and Codex.
+- Windows notifications when a session finishes a turn or waits for you.
+- Opening the dashboard from other devices on the same network with a 6-digit code.
+- Single-file executable for Windows.
 
-[Chưa phát hành]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/DucHienIT/ide-manager-ai-agent/releases/tag/v0.1.0
