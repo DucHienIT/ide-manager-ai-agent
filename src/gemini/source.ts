@@ -5,6 +5,7 @@
 import path from 'node:path';
 import type { AgentSession, AgentSource, SessionDetails } from '../agent.ts';
 import { oneLine } from '../json.ts';
+import { type Localized, localized } from '../language.ts';
 import { baseName, isDirectory } from '../paths.ts';
 import { contextWindowOf } from '../pricing.ts';
 import { addUsage, emptyUsage, type SessionStatus, type SourceHealth, type SubagentView } from '../types.ts';
@@ -71,9 +72,14 @@ class GeminiSession implements AgentSession {
     else [this.status, this.statusSince] = ['unknown', this.tail.lastActivityAt];
   }
 
-  private note(status: SessionStatus): string | null {
-    if (status === 'unknown') return 'Đang làm dở thì ngừng ghi. Có thể đang chờ bạn duyệt quyền, hoặc đã bị tắt.';
-    return status === 'busy' && this.read.phase === 'tool' ? 'Đang chạy tool, hoặc chờ bạn duyệt quyền' : null;
+  private note(status: SessionStatus): Localized | null {
+    if (status === 'unknown') {
+      return localized(
+        'Đang làm dở thì ngừng ghi. Có thể đang chờ bạn duyệt quyền, hoặc đã bị tắt.',
+        'Went silent in the middle of a turn. It may be waiting for your permission, or it was closed.',
+      );
+    }
+    return status === 'busy' && this.read.phase === 'tool' ? localized('Đang chạy tool, hoặc chờ bạn duyệt quyền', 'Running a tool, or waiting for your permission') : null;
   }
 
   details(status: SessionStatus, now: number): SessionDetails {

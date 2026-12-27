@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import type { CliSession } from '../src/claude/cli.ts';
 import type { SessionFileInfo } from '../src/claude/sessionFiles.ts';
 import { ClaudeSource, normalizeStatus, type ClaudeDeps } from '../src/claude/source.ts';
+import { inLanguage, localized } from '../src/language.ts';
 import { Monitor, type Transition } from '../src/monitor.ts';
 import type { QuotaView } from '../src/types.ts';
 
@@ -79,7 +80,7 @@ test('waiting carries what the session is waiting for', async () => {
   await monitor.refreshNow();
   const view = monitor.snapshot().sessions[0];
   assert.equal(view?.status, 'waiting');
-  assert.equal(view?.waitingLabel, 'chờ bạn duyệt quyền');
+  assert.deepEqual(view?.waitingLabel, localized('chờ bạn duyệt quyền', 'needs your permission'));
   assert.equal(transitions.at(-1)?.to, 'waiting');
 });
 
@@ -155,7 +156,9 @@ test('when the CLI cannot run, live session files are used and the page is told'
   const snap = monitor.snapshot();
   assert.deepEqual(snap.sessions.map(s => s.pid), [7], 'a file left by a dead process is ignored');
   assert.equal(snap.sources[0]?.ok, false);
-  assert.match(snap.sources[0]?.warning ?? '', /command not found/);
+  const warning = snap.sources[0]?.warning ?? '';
+  assert.match(inLanguage(warning, 'vi'), /^Không chạy được .*command not found/);
+  assert.match(inLanguage(warning, 'en'), /^Could not run .*command not found/);
 });
 
 test('token figures come from the transcript', async t => {

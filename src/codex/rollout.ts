@@ -3,6 +3,7 @@
 
 import { clip, count, isObject, num, obj, oneLine, parseObject, parseTime, str, type Json } from '../json.ts';
 import { JsonlTail } from '../jsonl.ts';
+import { localized, mapWording, type Wording } from '../language.ts';
 import type { CallUsage } from '../pricing.ts';
 import { emptyUsage, type ToolActivity, type UsageSummary } from '../types.ts';
 import { plainUsage, promptTokens, UsageLedger } from '../usage.ts';
@@ -26,7 +27,7 @@ function toUsage(raw: unknown): CallUsage {
 }
 
 /** What the person typed, without what the app wraps around it. */
-export function promptText(raw: string): string {
+export function promptText(raw: string): Wording {
   const text = raw.trim();
   // Attachments and editor context come first, then the request under its own heading.
   const request = /^## My request(?: for Codex)?:[ \t]*$/m.exec(text);
@@ -36,7 +37,8 @@ export function promptText(raw: string): string {
     try {
       const parsed: unknown = JSON.parse(reply[1]);
       const answers = (Array.isArray(parsed) ? parsed : []).map(entry => str(obj(entry).answer)).filter(Boolean);
-      if (answers.length > 0) return `Trả lời: ${answers.join('; ')}`;
+      const given = answers.join('; ');
+      if (given) return localized(`Trả lời: ${given}`, `Answer: ${given}`);
     } catch {
       // Not the shape we know: show it as it is.
     }
@@ -51,9 +53,13 @@ const FIRST_ARGUMENT = new RegExp(String.raw`\(\s*${QUOTED}\s*[,)]`, 'g');
 const unescape = (text: string): string => text.replace(/\\([nrt])/g, ' ').replace(/\\([\s\S])/g, '$1');
 
 /** A short human hint for what a tool call is doing. */
-export function codexToolHint(input: string): string | null {
+export function codexToolHint(input: string): Wording | null {
   const patched = [...input.matchAll(/^\*\*\* (?:Add|Update|Delete) File: (.+)$/gm)].map(m => m[1]?.trim().split(/[\\/]/).pop());
-  if (patched.length > 0) return oneLine(`sửa ${patched[0]}${patched.length > 1 ? ` và ${patched.length - 1} file khác` : ''}`, 90);
+  if (patched.length > 0) {
+    const others = patched.length - 1;
+    const hint = localized(`sửa ${patched[0]}${others ? ` và ${others} file khác` : ''}`, `editing ${patched[0]}${others ? ` and ${others} more file${others > 1 ? 's' : ''}` : ''}`);
+    return mapWording(hint, text => oneLine(text, 90));
+  }
 
   const args = input.trimStart().startsWith('{') ? parseObject(input) : null;
   if (args) {
@@ -90,8 +96,8 @@ export interface RolloutState {
   pendingTools: Map<string, ToolActivity & { needsApproval: boolean }>;
   /** Whether requests for permission go to the person, and not to Codex's automatic reviewer. */
   asksPerson: boolean;
-  lastPrompt: string | null;
-  lastReply: string | null;
+  lastPrompt: Wording | null;
+  lastReply: Wording | null;
   lastReplyAt: number | null;
   lastActivityAt: number | null;
 }
@@ -110,7 +116,7 @@ export class RolloutTail {
   private totals: UsageSummary = emptyUsage();
   private totalSeen = 0;
   /** What the last command was, to show while Codex merely waits for it to go on. */
-  private lastHint: string | null = null;
+  private lastHint: Wording | null = null;
 
   constructor(file: string, limits: LimitBook) {
     this.source = new JsonlTail(file, line => this.line(line), () => this.reset());
@@ -210,7 +216,7 @@ export class RolloutTail {
         s.turnEndedAt = at;
         s.pendingTools.clear();
         const error = str(obj(p.error).message);
-        if (error) this.reply(`Lỗi: ${error}`, at);
+        if (error) this.reply(localized(`Lỗi: ${error}`, `Error: ${error}`), at);
         break;
       }
       case 'token_count': {
@@ -253,12 +259,12 @@ export class RolloutTail {
     // Whatever the person writes next, the question is no longer waiting for them.
     this.state.openQuestion = null;
     const text = raw ? promptText(raw) : '';
-    this.state.lastPrompt = text ? clip(text, 600) : '(chỉ có ảnh hoặc file đính kèm)';
+    this.state.lastPrompt = text ? mapWording(text, t => clip(t, 600)) : localized('(chỉ có ảnh hoặc file đính kèm)', '(only an image or attached file)');
   }
 
-  private reply(text: string | null, at: number | null): void {
-    if (!text?.trim()) return;
-    this.state.lastReply = clip(text, 1500);
+  private reply(text: Wording | null, at: number | null): void {
+    if (!text || (typeof text === 'string' && !text.trim())) return;
+    this.state.lastReply = mapWording(text, t => clip(t, 1500));
     this.state.lastReplyAt = at;
   }
 }

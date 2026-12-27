@@ -4,6 +4,7 @@
 import path from 'node:path';
 import type { AgentSession, AgentSource, SessionDetails } from '../agent.ts';
 import { waitingLabel } from '../labels.ts';
+import { errorWording, inLanguage, localized, type Wording } from '../language.ts';
 import { baseName, samePath } from '../paths.ts';
 import { contextWindowOf } from '../pricing.ts';
 import { addUsage, emptyUsage, type QuotaView, type SessionStatus, type SourceHealth } from '../types.ts';
@@ -154,7 +155,7 @@ export class ClaudeSource implements AgentSource {
   private readonly deps: ClaudeDeps;
   private readonly options: ClaudeOptions;
   private sessions = new Map<string, ClaudeSession>();
-  private warning: string | null = null;
+  private warning: Wording | null = null;
   private lastQuota: QuotaView | null = null;
 
   constructor(deps: ClaudeDeps, options: ClaudeOptions) {
@@ -176,7 +177,11 @@ export class ClaudeSource implements AgentSource {
     } catch (err) {
       // Undocumented files instead of the documented command: usable, but the page says so.
       listed = [...files.values()].filter(f => f.pid !== null && this.deps.isProcessAlive(f.pid));
-      this.warning = `Không chạy được “claude agents --json” (${err instanceof Error ? err.message : String(err)}). Đang đọc thẳng file session của Claude, kém tin cậy hơn.`;
+      const reason = errorWording(err);
+      this.warning = localized(
+        `Không chạy được “claude agents --json” (${inLanguage(reason, 'vi')}). Đang đọc thẳng file session của Claude, kém tin cậy hơn.`,
+        `Could not run “claude agents --json” (${inLanguage(reason, 'en')}). Reading Claude's session files directly instead, which is less reliable.`,
+      );
     }
 
     const next = new Map<string, ClaudeSession>();

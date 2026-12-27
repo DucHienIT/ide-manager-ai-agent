@@ -2,6 +2,7 @@
 // figure on disk: between responses the last one stands, and once its period is over it is void.
 
 import { count, num, obj, parseTime, str, type Json } from '../json.ts';
+import { type Localized, localized, mapWording } from '../language.ts';
 import type { QuotaLimit, QuotaView } from '../types.ts';
 
 export interface LimitReading {
@@ -13,11 +14,13 @@ const DAY_MS = 86_400_000;
 /** Older than this, the figures say nothing about today. */
 const MAX_AGE_MS = 7 * DAY_MS;
 
-function windowLabel(minutes: number | null): string {
-  if (minutes === null) return 'Hạn mức';
-  if (minutes === 10_080) return 'Tuần này';
-  if (minutes >= 1_440) return `${Math.round(minutes / 1_440)} ngày`;
-  return minutes >= 60 ? `Phiên ${Math.round(minutes / 60)} giờ` : `Phiên ${minutes} phút`;
+function windowLabel(minutes: number | null): Localized {
+  if (minutes === null) return localized('Hạn mức', 'Limit');
+  if (minutes === 10_080) return localized('Tuần này', 'This week');
+  const days = Math.round(minutes / 1_440);
+  if (minutes >= 1_440) return localized(`${days} ngày`, days === 1 ? '1 day' : `${days} days`);
+  const hours = Math.round(minutes / 60);
+  return minutes >= 60 ? localized(`Phiên ${hours} giờ`, `${hours}-hour session`) : localized(`Phiên ${minutes} phút`, `${minutes}-minute session`);
 }
 
 export class LimitBook {
@@ -49,7 +52,7 @@ export class LimitBook {
         const label = windowLabel(num(window.window_minutes));
         limits.push({
           kind: key,
-          label: name ? `${label} · ${name}` : label,
+          label: name ? mapWording(label, text => `${text} · ${name}`) : label,
           percent: over ? 0 : Math.round(percent),
           resetsAt: resetsAt > now ? new Date(resetsAt).toISOString() : null,
           severity: null,

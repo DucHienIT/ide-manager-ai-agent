@@ -4,6 +4,7 @@
 
 import { spawn } from 'node:child_process';
 import { num, str } from '../json.ts';
+import { errorWording, inLanguage, type Localized, localized, LocalizedError, mapWording, type Wording } from '../language.ts';
 import type { QuotaLimit, QuotaView } from '../types.ts';
 
 export interface CliSession {
@@ -73,17 +74,18 @@ export function runClaude(command: string, args: string[], options: { cwd?: stri
   });
 }
 
-function describeFailure(what: string, r: RunResult): string {
-  if (r.timedOut) return `${what}: quá thời gian chờ`;
+function describeFailure(what: string, r: RunResult): Localized {
+  if (r.timedOut) return localized(`${what}: quá thời gian chờ`, `${what}: timed out`);
   const detail = r.stderr.trim().split(/\r?\n/)[0] ?? '';
-  return `${what}: mã thoát ${r.code ?? '?'}${detail ? ` (${detail.slice(0, 200)})` : ''}`;
+  const rest = `${r.code ?? '?'}${detail ? ` (${detail.slice(0, 200)})` : ''}`;
+  return localized(`${what}: mã thoát ${rest}`, `${what}: exit code ${rest}`);
 }
 
 export function parseSessionList(stdout: string): CliSession[] {
   const start = stdout.indexOf('[');
-  if (start === -1) throw new Error('không thấy mảng JSON trong kết quả');
+  if (start === -1) throw new LocalizedError(localized('không thấy mảng JSON trong kết quả', 'no JSON array in the output'));
   const parsed: unknown = JSON.parse(stdout.slice(start));
-  if (!Array.isArray(parsed)) throw new Error('kết quả không phải mảng');
+  if (!Array.isArray(parsed)) throw new LocalizedError(localized('kết quả không phải mảng', 'the output is not an array'));
   const sessions: CliSession[] = [];
   for (const item of parsed) {
     if (typeof item !== 'object' || item === null) continue;
@@ -106,11 +108,11 @@ export function parseSessionList(stdout: string): CliSession[] {
 
 export async function listSessions(command: string): Promise<CliSession[]> {
   const r = await runClaude(command, ['agents', '--json', '--all'], { timeoutMs: 10_000 });
-  if (r.code !== 0) throw new Error(describeFailure('claude agents --json', r));
+  if (r.code !== 0) throw new LocalizedError(describeFailure('claude agents --json', r));
   return parseSessionList(r.stdout);
 }
 
-function limitLabel(limit: Record<string, unknown>): string {
+function limitLabel(limit: Record<string, unknown>): Wording {
   const kind = str(limit.kind) ?? '';
   const group = str(limit.group) ?? '';
   const scope = typeof limit.scope === 'object' && limit.scope !== null ? (limit.scope as Record<string, unknown>) : null;
@@ -119,9 +121,9 @@ function limitLabel(limit: Record<string, unknown>): string {
     return typeof part === 'object' && part !== null ? str((part as Record<string, unknown>).display_name) : null;
   };
   const scopeName = named('model') ?? named('surface');
-  const base = group === 'weekly' ? 'Tuần này' : /session|five|5h|hour/.test(`${group} ${kind}`) ? 'Phiên 5 giờ' : group || kind || 'Hạn mức';
-  if (scopeName) return `${base} · ${scopeName}`;
-  return kind.endsWith('_all') ? `${base} · mọi model` : base;
+  const base = group === 'weekly' ? localized('Tuần này', 'This week') : /session|five|5h|hour/.test(`${group} ${kind}`) ? localized('Phiên 5 giờ', '5-hour session') : group || kind || localized('Hạn mức', 'Limit');
+  if (scopeName) return mapWording(base, text => `${text} · ${scopeName}`);
+  return kind.endsWith('_all') ? localized(`${inLanguage(base, 'vi')} · mọi model`, `${inLanguage(base, 'en')} · all models`) : base;
 }
 
 /** Reads the `usage_report` that the /usage local command attaches to its stream-json output. */
@@ -153,7 +155,7 @@ export function parseUsageStream(stdout: string, fetchedAt: number): QuotaView {
   }
   const rawLines = limits.length > 0 ? [] : resultText.split(/\r?\n/).filter(l => /%\s*used/i.test(l)).slice(0, 4);
   const ok = limits.length > 0 || rawLines.length > 0;
-  return { agent: 'claude', fetchedAt, ok, error: ok ? null : 'Lệnh /usage không trả về hạn mức nào', limits, rawLines };
+  return { agent: 'claude', fetchedAt, ok, error: ok ? null : localized('Lệnh /usage không trả về hạn mức nào', 'The /usage command returned no usage limits'), limits, rawLines };
 }
 
 /**
@@ -167,6 +169,6 @@ export async function fetchQuota(command: string, cwd: string): Promise<QuotaVie
     if (r.code !== 0) return { agent: 'claude', fetchedAt, ok: false, error: describeFailure('claude -p /usage', r), limits: [], rawLines: [] };
     return parseUsageStream(r.stdout, fetchedAt);
   } catch (err) {
-    return { agent: 'claude', fetchedAt, ok: false, error: String(err instanceof Error ? err.message : err), limits: [], rawLines: [] };
+    return { agent: 'claude', fetchedAt, ok: false, error: errorWording(err), limits: [], rawLines: [] };
   }
 }

@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { GeminiSource } from '../src/gemini/source.ts';
+import { inLanguage, localized } from '../src/language.ts';
 import { Monitor, type Transition } from '../src/monitor.ts';
 
 // Synthetic records in the shape Gemini CLI 0.50 writes.
@@ -61,7 +62,7 @@ test('a turn with a tool call, from request to reply', async t => {
   assert.deepEqual([thinking?.status, thinking?.statusSince, thinking?.note], ['busy', T0 + 10_000, null]);
 
   const running = await step(16, model(15, 'g1', '', { tokens: tokens(12_000, 0, 20, 100) }));
-  assert.deepEqual([running?.status, running?.note], ['busy', 'Đang chạy tool, hoặc chờ bạn duyệt quyền']);
+  assert.deepEqual([running?.status, running?.note], ['busy', localized('Đang chạy tool, hoặc chờ bạn duyệt quyền', 'Running a tool, or waiting for your permission')]);
 
   const call = { id: 'call', name: 'run_shell_command', status: 'success' };
   const back = await step(41, model(15, 'g1', '', { tokens: tokens(12_000, 0, 20, 100), toolCalls: [call] }) + toolDone(40, 'r1'));
@@ -80,7 +81,7 @@ test('an error or a cancelled request ends the turn; other notices do not', asyn
   const { step } = harness(t, head() + person(1, 'p1', 'go'));
   assert.equal((await step(3, message(2, 'i1', 'info', 'Update available')))?.status, 'busy');
   const failed = await step(5, message(4, 'e1', 'error', '[API Error: 400]'));
-  assert.deepEqual([failed?.status, failed?.lastReply], ['idle', 'Dừng: [API Error: 400]']);
+  assert.deepEqual([failed?.status, failed?.lastReply], ['idle', localized('Dừng: [API Error: 400]', 'Stopped: [API Error: 400]')]);
   assert.equal((await step(7, person(6, 'p2', 'again')))?.status, 'busy');
   assert.equal((await step(9, message(8, 'i2', 'info', 'Request cancelled.')))?.status, 'idle');
 });
@@ -90,7 +91,7 @@ test('silence in the middle of a turn: unknown first, then off the board', async
   assert.equal((await step(300))?.status, 'busy');
   const silent = await step(700);
   assert.equal(silent?.status, 'unknown');
-  assert.match(silent?.note ?? '', /duyệt quyền/);
+  assert.match(inLanguage(silent?.note ?? '', 'en'), /your permission/);
   await step(31 * 60);
   assert.equal(monitor.snapshot().sessions.length, 0);
 });

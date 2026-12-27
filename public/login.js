@@ -1,5 +1,7 @@
 // The page another device gets until it has entered the code shown on the machine being watched.
 
+import { setUpLanguage, t } from './i18n.js';
+
 const $ = id => document.getElementById(id);
 const input = $('code');
 const button = $('submit');
@@ -15,14 +17,22 @@ input.addEventListener('input', () => {
 
 function waitText(ms) {
   const seconds = Math.ceil(ms / 1000);
-  return seconds <= 90 ? `${seconds} giây` : `${Math.ceil(seconds / 60)} phút`;
+  return seconds <= 90 ? `${seconds} ${t('giây', 'sec')}` : `${Math.ceil(seconds / 60)} ${t('phút', 'min')}`;
 }
+
+/** What the message under the code says now, so that it can be said again in the other language. */
+let messageText = () => '';
+function say(text) {
+  messageText = text;
+  message.textContent = text();
+}
+setUpLanguage($('lang-btn'), () => say(messageText));
 
 /** Counts a lock down; the server refuses every code until it is over. */
 function lock(until) {
   const left = until - Date.now();
   button.disabled = left > 0;
-  message.textContent = left > 0 ? `Nhập sai nhiều lần. Thử lại sau ${waitText(left)}.` : '';
+  say(() => (left > 0 ? t(`Nhập sai nhiều lần. Thử lại sau ${waitText(left)}.`, `Too many wrong codes. Try again in ${waitText(left)}.`) : ''));
   if (left > 0) setTimeout(lock, Math.min(1000, left), until);
 }
 
@@ -30,11 +40,11 @@ $('form').addEventListener('submit', async event => {
   event.preventDefault();
   if (button.disabled) return;
   if (input.value.length < 6) {
-    message.textContent = 'Mã gồm đủ 6 số.';
+    say(() => t('Mã gồm đủ 6 số.', 'The code has 6 digits.'));
     return;
   }
   button.disabled = true;
-  message.textContent = '';
+  say(() => '');
   try {
     const response = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: input.value }) });
     const result = await response.json();
@@ -45,10 +55,10 @@ $('form').addEventListener('submit', async event => {
     }
     button.disabled = false;
     if (result.retryAfterMs > 0) lock(Date.now() + result.retryAfterMs);
-    else message.textContent = 'Mã không đúng. Mã đổi mỗi lần IDE Manager khởi động lại.';
+    else say(() => t('Mã không đúng. Mã đổi mỗi lần IDE Manager khởi động lại.', 'Wrong code. It changes every time IDE Manager restarts.'));
     input.select();
   } catch {
     button.disabled = false;
-    message.textContent = 'Không kết nối được tới máy chạy IDE Manager.';
+    say(() => t('Không kết nối được tới máy chạy IDE Manager.', 'Could not reach the machine running IDE Manager.'));
   }
 });

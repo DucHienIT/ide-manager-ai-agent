@@ -6,6 +6,7 @@
 
 import { clip, count, isObject, obj, oneLine, parseObject, parseTime, str, type Json } from '../json.ts';
 import { JsonlTail } from '../jsonl.ts';
+import { localized, mapWording } from '../language.ts';
 import type { UsageSummary } from '../types.ts';
 import { plainUsage, promptTokens, UsageLedger } from '../usage.ts';
 
@@ -139,7 +140,7 @@ export class ChatTail {
       phase, turnStartedAt, lastAt, prompts, toolCalls, model, contextTokens,
       title: this.summary ?? (first && oneLine(first, 80)),
       lastPrompt: prompt && clip(prompt.text, 600),
-      lastReply: reply && clip(reply.role === 'stop' ? `Dừng: ${reply.text}` : reply.text, 1500),
+      lastReply: reply && mapWording(reply.role === 'stop' ? localized(`Dừng: ${reply.text}`, `Stopped: ${reply.text}`) : reply.text, text => clip(text, 1500)),
       lastReplyAt: reply?.at ?? null,
     };
   }

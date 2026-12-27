@@ -6,6 +6,7 @@ import path from 'node:path';
 import type { AgentSession, AgentSource, SessionDetails } from '../agent.ts';
 import { oneLine, parseObject } from '../json.ts';
 import { waitingLabel } from '../labels.ts';
+import { localized, mapWording, type Wording } from '../language.ts';
 import { baseName, isDirectory } from '../paths.ts';
 import { addUsage, emptyUsage, type QuotaView, type SessionStatus, type SourceHealth, type SubagentView } from '../types.ts';
 import { codexHome, listRollouts, readEnd, readMeta, readOpenThreads, readThreadNames, type Rollout, type ThreadMeta } from './files.ts';
@@ -94,7 +95,7 @@ class CodexSession implements AgentSession {
       const view: SubagentView = {
         id: isReviewer ? GUARDIAN : meta.id,
         type: meta.role,
-        description: isReviewer ? 'Tự động duyệt lệnh' : (s.lastPrompt && oneLine(s.lastPrompt, 120)),
+        description: isReviewer ? localized('Tự động duyệt lệnh', 'Automatic command approval') : (s.lastPrompt && mapWording(s.lastPrompt, text => oneLine(text, 120))),
         model: s.model,
         // The reviewer blinks on and off with every command; as "running" it would only be noise.
         state: !isReviewer && s.turnStartedAt !== null ? 'running' : 'finished',
@@ -109,12 +110,16 @@ class CodexSession implements AgentSession {
     return views.slice(0, MAX_LISTED);
   }
 
-  private note(status: SessionStatus, now: number): string | null {
+  private note(status: SessionStatus, now: number): Wording | null {
     const s = this.tail.state;
-    if (status === 'waiting') return s.openQuestion ? `${s.openQuestion.text}${this.running ? ' (Codex vẫn đang làm tiếp)' : ''}` : (this.tail.blockingQuestion()?.hint ?? null);
+    if (status === 'waiting') {
+      if (!s.openQuestion) return this.tail.blockingQuestion()?.hint ?? null;
+      const { text } = s.openQuestion;
+      return this.running ? localized(`${text} (Codex vẫn đang làm tiếp)`, `${text} (Codex is still working)`) : text;
+    }
     if (status !== 'busy') return null;
     const asking = s.asksPerson && [...s.pendingTools.values()].some(tool => tool.needsApproval && now - (tool.startedAt ?? now) >= APPROVAL_HINT_MS);
-    return asking ? 'có thể đang chờ bạn duyệt quyền' : null;
+    return asking ? localized('có thể đang chờ bạn duyệt quyền', 'may be waiting for your permission') : null;
   }
 
   details(status: SessionStatus, now: number): SessionDetails {
@@ -128,7 +133,7 @@ class CodexSession implements AgentSession {
     return {
       sessionId: meta.id,
       pid: null,
-      name: this.name ?? ((s.lastPrompt && oneLine(s.lastPrompt, 80)) || project || 'Thread'),
+      name: this.name ?? ((s.lastPrompt && mapWording(s.lastPrompt, text => oneLine(text, 80))) || project || 'Thread'),
       cwd: meta.cwd,
       project,
       kind: meta.source === 'exec' ? 'exec' : 'interactive',
@@ -171,7 +176,7 @@ export class CodexSource implements AgentSource {
   private readonly limits = new LimitBook();
   private readonly metas = new Map<string, ThreadMeta>();
   private sessions = new Map<string, CodexSession>();
-  private warning: string | null = null;
+  private warning: Wording | null = null;
 
   constructor(home: string = codexHome(), openThreads: (home: string) => Map<string, number> | null = readOpenThreads) {
     this.home = home;
@@ -272,6 +277,12 @@ export class CodexSource implements AgentSource {
   private async checkOutdated(now: number): Promise<void> {
     const latest = [...(await listRollouts(this.home)).values()].reduce((max, r) => (r.started > max ? r.started : max), '');
     const startedAt = Date.parse(latest.replace(/T(\d\d)-(\d\d)-(\d\d)$/, 'T$1:$2:$3'));
-    this.warning = now - startedAt < RECENT_MS ? 'Bản Codex trên máy này quá cũ, không cho biết session nào đang mở. Cập nhật Codex để theo dõi được.' : null;
+    this.warning =
+      now - startedAt < RECENT_MS
+        ? localized(
+            'Bản Codex trên máy này quá cũ, không cho biết session nào đang mở. Cập nhật Codex để theo dõi được.',
+            'Codex on this machine is too old to tell which sessions are open. Update Codex to see them here.',
+          )
+        : null;
   }
 }

@@ -3,10 +3,11 @@
 // because a custom one would need a Start-menu shortcut or a registry entry.
 
 import { spawn } from 'node:child_process';
+import { localized, type Wording } from './language.ts';
 
 export interface ToastResult {
   ok: boolean;
-  error: string | null;
+  error: Wording | null;
 }
 
 export const toastSupported = process.platform === 'win32';
@@ -31,7 +32,7 @@ const ENCODED_SCRIPT = Buffer.from(SCRIPT, 'utf16le').toString('base64');
 
 /** Shows a toast; clicking it opens `url`. Resolves once PowerShell has handed it to Windows. */
 export function showToast(title: string, body: string, url: string): Promise<ToastResult> {
-  if (!toastSupported) return Promise.resolve({ ok: false, error: 'Chỉ hỗ trợ thông báo trên Windows' });
+  if (!toastSupported) return Promise.resolve({ ok: false, error: localized('Chỉ hỗ trợ thông báo trên Windows', 'Notifications are only supported on Windows') });
   return new Promise(resolve => {
     const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', ENCODED_SCRIPT], {
       windowsHide: true,
@@ -47,7 +48,7 @@ export function showToast(title: string, body: string, url: string): Promise<Toa
     });
     child.on('close', code => {
       clearTimeout(timer);
-      resolve(code === 0 ? { ok: true, error: null } : { ok: false, error: stderr.trim().split(/\r?\n/)[0]?.slice(0, 300) || `powershell thoát với mã ${code}` });
+      resolve(code === 0 ? { ok: true, error: null } : { ok: false, error: stderr.trim().split(/\r?\n/)[0]?.slice(0, 300) || localized(`powershell thoát với mã ${code}`, `powershell exited with code ${code}`) });
     });
   });
 }

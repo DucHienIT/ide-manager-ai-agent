@@ -2,6 +2,8 @@
 // Session names, prompts and replies are untrusted text: they only ever reach the page through
 // textContent, never through innerHTML.
 
+import { language, localize, setUpLanguage, t } from './i18n.js';
+
 const $ = id => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -41,10 +43,10 @@ function setAttr(node, name, value) {
   }
 }
 
-/** Replaces a node's children, but only when the data they were built from has changed. */
+/** Replaces a node's children, but only when the data they were built from, or the language, has changed. */
 const signatures = new WeakMap();
 function rebuild(node, data, build) {
-  const signature = JSON.stringify(data);
+  const signature = JSON.stringify([language, data]);
   if (signatures.get(node) === signature) return;
   signatures.set(node, signature);
   node.replaceChildren(...build().filter(Boolean));
@@ -70,14 +72,19 @@ const exact = n => Math.round(n).toLocaleString('en-US');
 
 function duration(ms) {
   const seconds = Math.max(0, Math.round(ms / 1000));
-  if (seconds < 60) return `${seconds} giây`;
+  const [second, hour, day] = [t('giây', 'sec'), t('giờ', 'h'), t('ngày', 'd')];
+  const minute = t('phút', 'min');
+  if (seconds < 60) return `${seconds} ${second}`;
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes} phút`;
+  if (minutes < 60) return `${minutes} ${minute}`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return minutes % 60 ? `${hours} giờ ${minutes % 60} phút` : `${hours} giờ`;
+  if (hours < 24) return minutes % 60 ? `${hours} ${hour} ${minutes % 60} ${minute}` : `${hours} ${hour}`;
   const days = Math.floor(hours / 24);
-  return hours % 24 ? `${days} ngày ${hours % 24} giờ` : `${days} ngày`;
+  return hours % 24 ? `${days} ${day} ${hours % 24} ${hour}` : `${days} ${day}`;
 }
+
+/** English only; Vietnamese nouns have no plural. */
+const plural = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
 const pad = n => String(n).padStart(2, '0');
 const clock = ts => {
@@ -89,8 +96,10 @@ function dayAndClock(ts) {
   const d = new Date(ts);
   const startOfDay = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const days = Math.round((startOfDay(d) - startOfDay(new Date())) / 86_400_000);
-  const day = days === 0 ? 'hôm nay' : days === 1 ? 'ngày mai' : days === -1 ? 'hôm qua' : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
-  return `${day} lúc ${clock(ts)}`;
+  const near = { '-1': t('hôm qua', 'yesterday'), 0: t('hôm nay', 'today'), 1: t('ngày mai', 'tomorrow') }[days];
+  // The month in letters: 03/04 is a different day in Britain and in America.
+  const day = near ?? t(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}`, d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
+  return `${day} ${t('lúc', 'at')} ${clock(ts)}`;
 }
 
 const AGENTS = {
@@ -122,27 +131,30 @@ const promptSide = t => t.input + t.cacheRead + t.cacheWrite5m + t.cacheWrite1h;
 const outputOf = s => s.usage.tokens.output + s.subagentUsage.tokens.output;
 const inputOf = s => promptSide(s.usage.tokens) + promptSide(s.subagentUsage.tokens);
 const runningSubagents = s => s.subagents.filter(a => a.state === 'running').length;
+const subagentsRunning = n => t(`${n} subagent đang chạy`, `${plural(n, 'subagent')} running`);
 const hasWorked = s => Boolean(s.lastPrompt) || s.prompts > 0;
 
 /** `tone` is the state as the page draws it: its icon, its colour and its word. */
 function stateOf(s) {
   switch (s.status) {
     case 'busy':
-      return { tone: 'busy', label: 'Đang chạy' };
+      return { tone: 'busy', label: t('Đang chạy', 'Running') };
     case 'waiting':
-      return { tone: 'waiting', label: 'Chờ bạn' };
+      return { tone: 'waiting', label: t('Chờ bạn', 'Waiting for you') };
     case 'idle':
-      return hasWorked(s) ? { tone: 'idle', label: 'Xong lượt' } : { tone: 'ended', label: 'Chưa có việc' };
+      return hasWorked(s) ? { tone: 'idle', label: t('Xong lượt', 'Done') } : { tone: 'ended', label: t('Chưa có việc', 'No task yet') };
     default:
-      return { tone: 'unknown', label: 'Không rõ' };
+      return { tone: 'unknown', label: t('Không rõ', 'Unknown') };
   }
 }
+
+const noPrompt = () => t('Chưa có yêu cầu nào.', 'No prompt yet.');
 
 function sinceText(s, now) {
   const elapsed = s.statusSince ? duration(now - s.statusSince) : null;
   if (!elapsed) return '';
   if (s.status === 'busy' || s.status === 'waiting') return elapsed;
-  if (s.status === 'idle' && hasWorked(s)) return `${elapsed} trước`;
+  if (s.status === 'idle' && hasWorked(s)) return `${elapsed} ${t('trước', 'ago')}`;
   return '';
 }
 
@@ -150,9 +162,10 @@ function activity(s) {
   if (s.status === 'busy') {
     const running = runningSubagents(s);
     const tool = s.activeTools[0];
-    let text = tool ? tool.name + (tool.hint ? `: ${tool.hint}` : '') : (s.note ?? 'Đang suy nghĩ hoặc viết trả lời');
-    if (s.activeTools.length > 1) text += ` (+${s.activeTools.length - 1} tool khác)`;
-    if (running > 0) text += ` · ${running} subagent đang chạy`;
+    let text = tool ? tool.name + (tool.hint ? `: ${tool.hint}` : '') : (s.note ?? t('Đang suy nghĩ hoặc viết trả lời', 'Thinking or writing a reply'));
+    const others = s.activeTools.length - 1;
+    if (others > 0) text += t(` (+${others} tool khác)`, ` (+${others} more)`);
+    if (running > 0) text += ` · ${subagentsRunning(running)}`;
     if (tool && s.note) text += ` · ${s.note}`;
     return { text, tool: Boolean(tool) };
   }
@@ -162,6 +175,8 @@ function activity(s) {
   return { text: '', tool: false };
 }
 
+const tokensOut = n => t(`${compact(n)} token ra`, `${compact(n)} tokens out`);
+
 /** How full the model's window is, or null when either number is unknown. */
 function contextOf(s) {
   if (!s.contextTokens || !s.contextWindow) return null;
@@ -170,14 +185,17 @@ function contextOf(s) {
   return { percent: Math.round(ratio * 100), level };
 }
 
+const contextLabel = () => t('Mức đầy của context', 'Context used');
+
 function badge(tone) {
   return h('span', { class: 'badge', 'data-tone': tone }, icon(tone));
 }
 
-function meter(label) {
+function meter() {
   const fill = h('span');
-  const node = h('div', { class: 'meter', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': label }, fill);
-  const set = (percent, level) => {
+  const node = h('div', { class: 'meter', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, fill);
+  const set = (label, percent, level) => {
+    setAttr(node, 'aria-label', label);
     setAttr(node, 'aria-valuenow', percent);
     setAttr(node, 'data-level', level);
     fill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
@@ -201,7 +219,7 @@ class Row {
     this.activity = h('div', { class: 'activity' }, this.activityIcon, this.activityText);
     this.where = h('span');
     this.output = h('span');
-    this.ctxMeter = meter('Mức đầy của context');
+    this.ctxMeter = meter();
     this.ctxText = h('span');
     this.ctx = h('span', { class: 'ctx' }, this.ctxText, this.ctxMeter.node);
     this.li = h(
@@ -229,7 +247,7 @@ class Row {
     setText(this.label, label);
     this.tick(s, now);
 
-    setText(this.prompt, s.lastPrompt ?? 'Chưa có yêu cầu nào.');
+    setText(this.prompt, s.lastPrompt ?? noPrompt());
     const doing = activity(s);
     this.activity.hidden = !doing.text;
     setAttr(this.activityIcon, 'hidden', !doing.tool);
@@ -238,13 +256,13 @@ class Row {
     setText(this.where, [s.project, modelLabel(s.model), entryLabel(s.entrypoint)].filter(Boolean).join(' · '));
     setAttr(this.where, 'title', s.cwd || null);
     const output = outputOf(s);
-    setText(this.output, output ? `${compact(output)} token ra` : '');
+    setText(this.output, output ? tokensOut(output) : '');
     this.output.hidden = !output;
     const context = contextOf(s);
     this.ctx.hidden = !context;
     if (context) {
       setText(this.ctxText, `Context ${context.percent}%`);
-      this.ctxMeter.set(context.percent, context.level);
+      this.ctxMeter.set(contextLabel(), context.percent, context.level);
     }
   }
 
@@ -264,7 +282,8 @@ class Row {
 
 const detail = {
   key: null,
-  back: h('button', { type: 'button', class: 'back' }, icon('back'), 'Danh sách'),
+  backText: h('span'),
+  back: h('button', { type: 'button', class: 'back' }, icon('back')),
   state: h('div', { class: 'detail-state' }),
   badge: h('div'),
   label: h('b'),
@@ -274,6 +293,7 @@ const detail = {
   body: h('div', { class: 'detail-body' }),
   blocks: {},
 };
+detail.back.append(detail.backText);
 detail.state.append(detail.badge, h('p', { class: 'state' }, detail.label, detail.since), detail.agent);
 for (const name of ['context', 'figures', 'prompt', 'reply', 'subagents', 'tokens', 'facts']) {
   detail.blocks[name] = h('section', { class: 'block' });
@@ -305,13 +325,17 @@ function renderDetail(s, now) {
   rebuild(context, [s.agent, s.contextTokens, s.contextWindow], () => {
     if (!s.contextTokens) return [];
     const c = contextOf(s);
-    if (!c) return [h('h3', null, 'Context'), h('p', { class: 'muted' }, `${exact(s.contextTokens)} token. Chưa biết kích thước cửa sổ của model này.`)];
-    const bar = meter('Mức đầy của context');
-    bar.set(c.percent, c.level);
-    const note = c.level === 'critical' ? `Gần đầy. Nên ${agentOf(s.agent).compact} hoặc mở session mới.` : c.level === 'warning' ? `Đã lớn. Cân nhắc ${agentOf(s.agent).compact} trước việc tiếp theo.` : null;
+    if (!c) return [h('h3', null, 'Context'), h('p', { class: 'muted' }, t(`${exact(s.contextTokens)} token. Chưa biết kích thước cửa sổ của model này.`, `${exact(s.contextTokens)} tokens. The window size of this model is not known.`))];
+    const bar = meter();
+    bar.set(contextLabel(), c.percent, c.level);
+    const command = agentOf(s.agent).compact;
+    const note = {
+      critical: t(`Gần đầy. Nên ${command} hoặc mở session mới.`, `Nearly full. Run ${command} or start a new session.`),
+      warning: t(`Đã lớn. Cân nhắc ${command} trước việc tiếp theo.`, `Getting large. Consider ${command} before the next task.`),
+    }[c.level];
     return [
       h('h3', null, 'Context'),
-      h('p', { class: 'ctx-big' }, h('strong', null, `${c.percent}%`), h('span', null, `${compact(s.contextTokens)} trên ${compact(s.contextWindow)} token`)),
+      h('p', { class: 'ctx-big' }, h('strong', null, `${c.percent}%`), h('span', null, t(`${compact(s.contextTokens)} trên ${compact(s.contextWindow)} token`, `${compact(s.contextTokens)} of ${compact(s.contextWindow)} tokens`))),
       bar.node,
       note && h('p', { class: 'ctx-note' }, note),
     ];
@@ -323,36 +347,40 @@ function renderDetail(s, now) {
       h(
         'dl',
         { class: 'figures' },
-        figure('Token ra', compact(outputOf(s)), 'Token model sinh ra, gồm cả phần suy nghĩ và subagent'),
-        figure('Token vào', compact(inputOf(s)), 'Cộng dồn qua mọi lượt gọi. Mỗi lượt đọc lại toàn bộ context, phần lớn từ cache'),
-        figure('Yêu cầu', exact(s.prompts)),
-        figure('Tool call', exact(s.toolCalls)),
+        figure(t('Token ra', 'Tokens out'), compact(outputOf(s)), t('Token model sinh ra, gồm cả phần suy nghĩ và subagent', 'Tokens the model wrote, thinking and subagents included')),
+        figure(
+          t('Token vào', 'Tokens in'),
+          compact(inputOf(s)),
+          t('Cộng dồn qua mọi lượt gọi. Mỗi lượt đọc lại toàn bộ context, phần lớn từ cache', 'Added up over all calls. Each call reads the whole context again, mostly from cache'),
+        ),
+        figure(t('Yêu cầu', 'Prompts'), exact(s.prompts)),
+        figure(t('Tool call', 'Tool calls'), exact(s.toolCalls)),
       ),
     ];
   });
 
-  rebuild(prompt, s.lastPrompt, () => [h('h3', null, 'Yêu cầu gần nhất'), h('pre', { class: 'quote' }, s.lastPrompt ?? 'Chưa có yêu cầu nào.')]);
+  rebuild(prompt, s.lastPrompt, () => [h('h3', null, t('Yêu cầu gần nhất', 'Latest prompt')), h('pre', { class: 'quote' }, s.lastPrompt ?? noPrompt())]);
 
   rebuild(reply, [s.lastReply, s.lastReplyAt], () => {
     if (!s.lastReply) return [];
-    return [h('h3', null, 'Trả lời gần nhất', s.lastReplyAt ? h('span', null, ` · ${dayAndClock(s.lastReplyAt)}`) : null), h('pre', { class: 'quote' }, s.lastReply)];
+    return [h('h3', null, t('Trả lời gần nhất', 'Latest reply'), s.lastReplyAt ? h('span', null, ` · ${dayAndClock(s.lastReplyAt)}`) : null), h('pre', { class: 'quote' }, s.lastReply)];
   });
 
   rebuild(subagents, s.subagents, () => {
     if (s.subagents.length === 0) return [];
     const running = runningSubagents(s);
     return [
-      h('h3', null, 'Subagent', h('span', null, ` · ${s.subagents.length}${running ? ` (${running} đang chạy)` : ''}`)),
+      h('h3', null, t('Subagent', 'Subagents'), h('span', null, ` · ${s.subagents.length}${running ? ` (${running} ${t('đang chạy', 'running')})` : ''}`)),
       h(
         'ul',
         { class: 'subs' },
         s.subagents.map(a =>
           h(
             'li',
-            { 'data-state': a.state, title: a.state === 'running' ? 'Đang chạy' : 'Đã xong' },
+            { 'data-state': a.state, title: a.state === 'running' ? t('Đang chạy', 'Running') : t('Đã xong', 'Finished') },
             icon(a.state === 'running' ? 'busy' : 'idle'),
             h('span', null, a.description ?? a.type ?? a.id),
-            h('span', { class: 'muted' }, `${compact(a.usage.tokens.output)} ra`),
+            h('span', { class: 'muted' }, `${compact(a.usage.tokens.output)} ${t('ra', 'out')}`),
           ),
         ),
       ),
@@ -367,19 +395,19 @@ function renderDetail(s, now) {
     const line = (label, a, b) => h('tr', null, h('th', { scope: 'row' }, label), h('td', null, exact(a)), withSub && h('td', null, exact(b)));
     const cacheWrite = t => t.cacheWrite5m + t.cacheWrite1h;
     return [
-      h('h3', null, 'Token theo loại'),
+      h('h3', null, t('Token theo loại', 'Tokens by type')),
       h(
         'table',
         { class: 'tokens' },
-        h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Loại'), h('th', { scope: 'col' }, 'Phiên chính'), withSub && h('th', { scope: 'col' }, 'Subagent'))),
+        h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('Loại', 'Type')), h('th', { scope: 'col' }, t('Phiên chính', 'Main session')), withSub && h('th', { scope: 'col' }, t('Subagent', 'Subagents')))),
         h(
           'tbody',
           null,
-          line('Đầu ra', main.tokens.output, sub.tokens.output),
-          line('Đầu vào mới', main.tokens.input, sub.tokens.input),
-          line('Đọc từ cache', main.tokens.cacheRead, sub.tokens.cacheRead),
-          line('Ghi vào cache', cacheWrite(main.tokens), cacheWrite(sub.tokens)),
-          line('Số lượt gọi', main.apiCalls, sub.apiCalls),
+          line(t('Đầu ra', 'Output'), main.tokens.output, sub.tokens.output),
+          line(t('Đầu vào mới', 'New input'), main.tokens.input, sub.tokens.input),
+          line(t('Đọc từ cache', 'Read from cache'), main.tokens.cacheRead, sub.tokens.cacheRead),
+          line(t('Ghi vào cache', 'Written to cache'), cacheWrite(main.tokens), cacheWrite(sub.tokens)),
+          line(t('Số lượt gọi', 'Calls'), main.apiCalls, sub.apiCalls),
         ),
       ),
     ];
@@ -388,14 +416,14 @@ function renderDetail(s, now) {
   rebuild(facts, [s.agent, s.pid, s.sessionId, s.cwd, s.entrypoint, s.kind, s.model, s.version, s.startedAt, s.transcriptPath], () => {
     const item = (label, value, code) => (value === null || value === undefined || value === '' ? [] : [h('dt', null, label), h('dd', { class: code ? 'code' : null }, String(value))]);
     return [
-      h('h3', null, 'Thông tin session'),
+      h('h3', null, t('Thông tin session', 'About this session')),
       h(
         'dl',
         { class: 'facts' },
-        item('Thư mục', s.cwd, true),
+        item(t('Thư mục', 'Folder'), s.cwd, true),
         item('Model', s.model),
-        item('Mở từ', entryLabel(s.entrypoint) ?? s.kind),
-        item('Bắt đầu', s.startedAt ? dayAndClock(s.startedAt) : null),
+        item(t('Mở từ', 'Opened from'), entryLabel(s.entrypoint) ?? s.kind),
+        item(t('Bắt đầu', 'Started'), s.startedAt ? dayAndClock(s.startedAt) : null),
         item('PID', s.pid),
         item('Session ID', s.sessionId, true),
         item(agentOf(s.agent).product, s.version),
@@ -499,7 +527,7 @@ const FAVICON = {
 /** The tools being watched, as a phrase. With none found, all that could be. */
 function agentList(snap) {
   const names = (snap.agents.length ? snap.agents : Object.keys(AGENTS)).map(id => agentOf(id).product);
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} hoặc ${names.at(-1)}` : names[0];
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} ${t('hoặc', 'or')} ${names.at(-1)}` : names[0];
 }
 
 function renderSignal(snap) {
@@ -511,18 +539,22 @@ function renderSignal(snap) {
   const subagents = sessions.reduce((n, s) => n + runningSubagents(s), 0);
   const state = waiting.length ? 'waiting' : busy ? 'busy' : idle ? 'idle' : 'none';
 
-  const busyText = busy ? `${busy} đang chạy` : '';
-  const idleText = idle ? `${idle} đang rảnh` : '';
-  const subagentText = subagents ? `${subagents} subagent đang chạy` : '';
+  const busyText = busy ? t(`${busy} đang chạy`, `${busy} running`) : '';
+  const idleText = idle ? t(`${idle} đang rảnh`, `${idle} idle`) : '';
+  const subagentText = subagents ? subagentsRunning(subagents) : '';
   const sentence = parts => {
     const text = parts.filter(Boolean).join(' · ');
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
+  const allDone = idle === 1 ? t('Session đã xong lượt', 'The session is done') : t(`Cả ${idle} session đã xong lượt`, `All ${idle} sessions are done`);
   const [headline, subline] = {
-    waiting: [`${waiting.length} session đang chờ bạn`, sentence([busyText, idleText])],
-    busy: [`${busy} session đang chạy`, sentence([subagentText, idleText])],
-    idle: [!resting.every(hasWorked) ? `${idle} session đang rảnh` : idle === 1 ? 'Session đã xong lượt' : `Cả ${idle} session đã xong lượt`, 'Sẵn sàng nhận việc tiếp theo'],
-    none: ['Chưa có session nào đang mở', `Mở ${agentList(snap)} ở bất kỳ thư mục nào, session sẽ tự hiện ở đây`],
+    waiting: [t(`${waiting.length} session đang chờ bạn`, `${plural(waiting.length, 'session')} waiting for you`), sentence([busyText, idleText])],
+    busy: [t(`${busy} session đang chạy`, `${plural(busy, 'session')} running`), sentence([subagentText, idleText])],
+    idle: [resting.every(hasWorked) ? allDone : t(`${idle} session đang rảnh`, `${plural(idle, 'session')} idle`), t('Sẵn sàng nhận việc tiếp theo', 'Ready for the next task')],
+    none: [
+      t('Chưa có session nào đang mở', 'No sessions open'),
+      t(`Mở ${agentList(snap)} ở bất kỳ thư mục nào, session sẽ tự hiện ở đây`, `Open ${agentList(snap)} in any folder and the session will show up here`),
+    ],
   }[state];
 
   setAttr($('signal'), 'data-state', state);
@@ -539,7 +571,7 @@ function renderSignal(snap) {
     }),
   );
 
-  document.title = waiting.length ? `(${waiting.length} chờ bạn) IDE Manager` : busy ? `IDE Manager · ${busy} đang chạy` : 'IDE Manager';
+  document.title = waiting.length ? `(${waiting.length} ${t('chờ bạn', 'waiting')}) IDE Manager` : busy ? `IDE Manager · ${busyText}` : 'IDE Manager';
   const [fill, mark] = FAVICON[state];
   setAttr($('favicon'), 'href', `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="${fill}"/>${mark}</svg>`)}`);
 }
@@ -556,15 +588,15 @@ function quotaLevel(limit) {
 function resetText(iso, now) {
   const at = Date.parse(iso);
   const left = at - now;
-  if (left <= 0) return 'đang đặt lại';
-  return left < 86_400_000 ? `đặt lại sau ${duration(Math.max(60_000, left))}` : `đặt lại ${dayAndClock(at)}`;
+  if (left <= 0) return t('đang đặt lại', 'resetting');
+  return left < 86_400_000 ? `${t('đặt lại sau', 'resets in')} ${duration(Math.max(60_000, left))}` : `${t('đặt lại', 'resets')} ${dayAndClock(at)}`;
 }
 
 function quotaRow(limit, now) {
   const level = quotaLevel(limit);
-  const bar = meter(limit.label);
-  bar.set(limit.percent, level);
-  const flag = level === 'critical' ? ', sắp hết' : level === 'warning' ? ', đã dùng nhiều' : '';
+  const bar = meter();
+  bar.set(limit.label, limit.percent, level);
+  const flag = level === 'critical' ? t(', sắp hết', ', almost out') : level === 'warning' ? t(', đã dùng nhiều', ', getting high') : '';
   return h(
     'div',
     { class: 'quota-row' },
@@ -578,10 +610,10 @@ function renderQuota(snap, now) {
   const { quotas, quotaRefreshing } = snap;
   $('quota-refresh').disabled = quotaRefreshing;
   const grouped = quotas.length > 1 || quotas.some(quota => quota.agent !== 'claude');
-  setText($('quota-meta'), quotaRefreshing ? 'đang cập nhật…' : !grouped && quotas[0] ? `lúc ${clock(quotas[0].fetchedAt)}` : '');
+  setText($('quota-meta'), quotaRefreshing ? t('đang cập nhật…', 'updating…') : !grouped && quotas[0] ? `${t('lúc', 'at')} ${clock(quotas[0].fetchedAt)}` : '');
   // The minute is part of the data: the time left until a reset is shown.
   rebuild($('quota-body'), [quotas, quotas.length ? null : quotaRefreshing, Math.floor(now / 60_000)], () => {
-    if (quotas.length === 0) return [h('p', { class: 'muted' }, quotaRefreshing ? 'Đang lấy hạn mức…' : 'Chưa có hạn mức nào. Bấm “Làm mới” để kiểm tra.')];
+    if (quotas.length === 0) return [h('p', { class: 'muted' }, quotaRefreshing ? t('Đang lấy hạn mức…', 'Checking usage limits…') : t('Chưa có hạn mức nào. Bấm “Làm mới” để kiểm tra.', 'No usage limits yet. Click “Refresh” to check.'))];
     return quotas.map(quota =>
       h(
         'div',
@@ -590,7 +622,7 @@ function renderQuota(snap, now) {
         grouped && h('h3', null, agentOf(quota.agent).name, h('span', null, ` ${dayAndClock(quota.fetchedAt)}`)),
         quota.limits.map(limit => quotaRow(limit, now)),
         quota.rawLines.map(line => h('p', null, line)),
-        quota.error && h('p', { class: 'muted' }, `Lần kiểm tra gần nhất không thành công: ${quota.error}`),
+        quota.error && h('p', { class: 'muted' }, `${t('Lần kiểm tra gần nhất không thành công', 'The latest check failed')}: ${quota.error}`),
       ),
     );
   });
@@ -599,15 +631,16 @@ function renderQuota(snap, now) {
 // ---------- list ----------
 
 const FILTERS = [
-  { id: 'all', label: 'Tất cả', empty: 'Chưa có session nào đang mở.' },
-  { id: 'waiting', label: 'Chờ bạn', empty: 'Không có session nào đang chờ bạn.' },
-  { id: 'busy', label: 'Đang chạy', empty: 'Không có session nào đang chạy.' },
-  { id: 'idle', label: 'Đang rảnh', empty: 'Không có session nào đang rảnh.' },
+  { id: 'all', label: ['Tất cả', 'All'], empty: ['Chưa có session nào đang mở.', 'No sessions open.'] },
+  { id: 'waiting', label: ['Chờ bạn', 'Waiting for you'], empty: ['Không có session nào đang chờ bạn.', 'No session is waiting for you.'] },
+  { id: 'busy', label: ['Đang chạy', 'Running'], empty: ['Không có session nào đang chạy.', 'No session is running.'] },
+  { id: 'idle', label: ['Đang rảnh', 'Idle'], empty: ['Không có session nào đang rảnh.', 'No session is idle.'] },
 ];
 let filter = 'all';
 for (const f of FILTERS) {
+  f.name = h('span');
   f.count = h('b');
-  f.button = h('button', { type: 'button', 'aria-pressed': String(f.id === filter) }, f.label, f.count);
+  f.button = h('button', { type: 'button', 'aria-pressed': String(f.id === filter) }, f.name, f.count);
   f.button.addEventListener('click', () => {
     filter = f.id;
     for (const other of FILTERS) setAttr(other.button, 'aria-pressed', String(other === f));
@@ -631,7 +664,7 @@ function renderAgentFilter(snap) {
   group.hidden = present.length < 2;
   rebuild(group, [present, agentFilter], () =>
     ['all', ...present].map(id => {
-      const button = h('button', { type: 'button', 'aria-pressed': String(id === agentFilter) }, id === 'all' ? 'Mọi AI' : agentOf(id).name);
+      const button = h('button', { type: 'button', 'aria-pressed': String(id === agentFilter) }, id === 'all' ? t('Mọi AI', 'All agents') : agentOf(id).name);
       button.addEventListener('click', () => {
         agentFilter = id;
         if (snapshot) renderRows(snapshot, Date.now());
@@ -678,12 +711,12 @@ function renderRows(snap, now) {
   const shown = ordered.filter(s => matches(s, filter)).length;
   list.hidden = shown === 0;
   $('empty').hidden = shown > 0;
-  setText($('empty'), FILTERS.find(f => f.id === filter).empty);
+  setText($('empty'), t(...FILTERS.find(f => f.id === filter).empty));
 
   const open = ordered.filter(s => matches(s, 'all'));
   const projects = new Set(open.map(s => s.cwd.toLowerCase())).size;
   const output = open.reduce((n, s) => n + outputOf(s), 0);
-  setText($('sessions-meta'), open.length ? `${projects} thư mục · ${compact(output)} token ra` : '');
+  setText($('sessions-meta'), open.length ? `${t(`${projects} thư mục`, plural(projects, 'folder'))} · ${tokensOut(output)}` : '');
 }
 
 // ---------- page ----------
@@ -721,25 +754,30 @@ function renderChrome(snap) {
   $('notify-toggle').disabled = !notifySupported;
   $('notify-toggle').checked = notify && notifySupported;
   $('notify-test').disabled = !notifySupported;
-  if (!notifySupported) setText($('notify-note'), 'Chỉ có trên Windows');
+  if (!notifySupported) setText($('notify-note'), t('Chỉ có trên Windows', 'Only on Windows'));
 }
 
 function shareRow(url) {
   const row = h('div', null, h('a', { href: url }, url.replace('http://', '')));
   // Browsers offer the clipboard only on https and on the machine itself.
   if (navigator.clipboard) {
-    const copy = h('button', { type: 'button', class: 'btn' }, 'Chép');
+    const copy = h('button', { type: 'button', class: 'btn' }, t('Chép', 'Copy'));
     copy.addEventListener('click', async () => {
       await navigator.clipboard.writeText(url);
-      setText(copy, 'Đã chép');
-      setTimeout(() => setText(copy, 'Chép'), 2000);
+      setText(copy, t('Đã chép', 'Copied'));
+      setTimeout(() => setText(copy, t('Chép', 'Copy')), 2000);
     });
     row.append(copy);
   }
   return row;
 }
 
-function render(snap) {
+/** The latest snapshot as the server sent it, with its own words still in both languages. */
+let received = null;
+
+function render(incoming) {
+  received = incoming;
+  const snap = localize(incoming);
   snapshot = snap;
   const now = Date.now();
   renderChrome(snap);
@@ -764,9 +802,26 @@ setInterval(() => {
 function setConnection(state) {
   const conn = $('conn');
   setAttr(conn, 'data-state', state);
-  setText(conn, state === 'live' ? 'Trực tiếp' : state === 'lost' ? 'Mất kết nối, đang thử lại…' : 'Đang kết nối…');
+  setText(conn, state === 'live' ? t('Trực tiếp', 'Live') : state === 'lost' ? t('Mất kết nối, đang thử lại…', 'Connection lost, retrying…') : t('Đang kết nối…', 'Connecting…'));
   setAttr($('main'), 'data-stale', state === 'lost' ? 'true' : null);
 }
+
+// ---------- language ----------
+
+/** The texts that the scripts wrote once; the rest comes with every render. */
+function writeLabels() {
+  setText(detail.backText, t('Danh sách', 'List'));
+  for (const f of FILTERS) setText(f.name, t(...f.label));
+  setConnection($('conn').dataset.state);
+}
+
+setUpLanguage($('lang-btn'), () => {
+  writeLabels();
+  if (received) render(received);
+  // On the machine being watched this also changes the notifications; from anywhere else it is ignored.
+  void post('/api/settings', { language });
+});
+writeLabels();
 
 // First paint from a plain request, so the page fills in even before the event stream is up.
 fetch('/api/state')
@@ -793,7 +848,7 @@ events.onerror = async () => {
 async function post(path, body) {
   try {
     const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    return await response.json();
+    return localize(await response.json());
   } catch (err) {
     return { ok: false, error: String(err) };
   }
@@ -807,22 +862,21 @@ $('notify-test').addEventListener('click', async event => {
   const button = event.currentTarget;
   button.disabled = true;
   const result = await post('/api/notify/test', {});
-  setText(button, result.ok ? 'Đã gửi' : 'Không gửi được');
+  setText(button, result.ok ? t('Đã gửi', 'Sent') : t('Không gửi được', 'Could not send'));
   setAttr(button, 'title', result.error ?? null);
   setTimeout(() => {
-    setText(button, 'Gửi thông báo thử');
+    setText(button, t('Gửi thông báo thử', 'Send a test notification'));
     button.disabled = false;
   }, 2500);
 });
 
 $('code-change').addEventListener('click', async event => {
   const button = event.currentTarget;
-  const label = button.textContent;
   button.disabled = true;
   const result = await post('/api/code/change', {});
-  setText(button, result.ok ? 'Đã đổi mã' : 'Không đổi được mã');
+  setText(button, result.ok ? t('Đã đổi mã', 'Code changed') : t('Không đổi được mã', 'Could not change the code'));
   setTimeout(() => {
-    setText(button, label);
+    setText(button, t('Đổi mã và ngắt các máy đã vào', 'Change the code and sign out all devices'));
     button.disabled = false;
   }, 2500);
 });

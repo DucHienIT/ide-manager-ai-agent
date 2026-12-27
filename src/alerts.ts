@@ -1,6 +1,7 @@
 // Decides which status changes are worth interrupting the person for.
 
-import { AGENT_NAMES, durationLabel } from './labels.ts';
+import { AGENT_NAMES, durationLabel, waitingLabel } from './labels.ts';
+import { inLanguage, type Language, localized, type Wording } from './language.ts';
 import type { Transition } from './monitor.ts';
 import type { SessionView } from './types.ts';
 
@@ -15,6 +16,7 @@ export interface AlertDeps {
   session(key: string): SessionView | null;
   send(title: string, body: string, sessionKey: string): void;
   enabled(): boolean;
+  language(): Language;
 }
 
 function firstLine(text: string | null, max: number): string | null {
@@ -48,7 +50,10 @@ export class Alerts {
     }
     if (t.to === 'waiting') {
       const s = this.deps.session(t.key);
-      if (s && this.deps.enabled()) this.deps.send(`Cần bạn: ${s.name}`, `${where(s)} · ${s.waitingLabel ?? 'chờ bạn'}${s.note ? `\n${s.note}` : ''}`, t.key);
+      if (!s || !this.deps.enabled()) return;
+      const reason = this.say(s.waitingLabel ?? waitingLabel(s.waitingFor));
+      const note = s.note && this.say(s.note);
+      this.deps.send(`${this.say(localized('Cần bạn', 'Needs you'))}: ${this.say(s.name)}`, `${where(s)} · ${reason}${note ? `\n${note}` : ''}`, t.key);
       return;
     }
     if (t.to === 'idle' && t.from === 'busy' && (t.busyForMs === null || t.busyForMs >= this.options.minBusyMs)) {
@@ -65,11 +70,15 @@ export class Alerts {
     this.pendingDone.clear();
   }
 
+  private say(wording: Wording): string {
+    return inLanguage(wording, this.deps.language());
+  }
+
   private announceDone(t: Transition): void {
     const s = this.deps.session(t.key);
     if (!s || s.status !== 'idle' || !this.deps.enabled()) return;
-    const ran = t.busyForMs !== null ? ` · chạy ${durationLabel(t.busyForMs)}` : '';
-    const reply = firstLine(s.lastReply, 140);
-    this.deps.send(`Xong lượt: ${s.name}`, `${where(s)}${ran}${reply ? `\n${reply}` : ''}`, t.key);
+    const ran = t.busyForMs !== null ? ` · ${this.say(localized('chạy', 'ran for'))} ${durationLabel(t.busyForMs, this.deps.language())}` : '';
+    const reply = firstLine(s.lastReply && this.say(s.lastReply), 140);
+    this.deps.send(`${this.say(localized('Xong lượt', 'Done'))}: ${this.say(s.name)}`, `${where(s)}${ran}${reply ? `\n${reply}` : ''}`, t.key);
   }
 }

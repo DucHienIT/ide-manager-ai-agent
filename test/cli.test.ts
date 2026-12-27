@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseSessionList, parseUsageStream, runClaude } from '../src/claude/cli.ts';
+import { localized } from '../src/language.ts';
 
 test('session list: fields are read defensively', () => {
   const stdout = `some banner line\n${JSON.stringify([
@@ -42,9 +43,9 @@ test('usage: the structured report is preferred', () => {
   assert.deepEqual(
     quota.limits.map(l => [l.label, l.percent, l.resetsAt, l.active]),
     [
-      ['Tuần này · mọi model', 44, '2026-12-26T10:00:00+00:00', true],
-      ['Tuần này · Fable', 18, '2026-12-26T10:00:00+00:00', false],
-      ['Phiên 5 giờ', 7, null, true],
+      [localized('Tuần này · mọi model', 'This week · all models'), 44, '2026-12-26T10:00:00+00:00', true],
+      [localized('Tuần này · Fable', 'This week · Fable'), 18, '2026-12-26T10:00:00+00:00', false],
+      [localized('Phiên 5 giờ', '5-hour session'), 7, null, true],
     ],
   );
   assert.deepEqual(quota.rawLines, []);

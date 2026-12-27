@@ -1,5 +1,7 @@
 // Shapes shared by the collector, the HTTP API and (by convention) the browser UI.
 
+import type { Localized, Wording } from './language.ts';
+
 /** The AI tools this app knows how to watch. */
 export const AGENT_IDS = ['claude', 'codex', 'gemini'] as const;
 export type AgentId = (typeof AGENT_IDS)[number];
@@ -28,14 +30,14 @@ export interface UsageSummary {
 
 export interface ToolActivity {
   name: string;
-  hint: string | null;
+  hint: Wording | null;
   startedAt: number | null;
 }
 
 export interface SubagentView {
   id: string;
   type: string | null;
-  description: string | null;
+  description: Wording | null;
   model: string | null;
   state: 'running' | 'finished';
   usage: UsageSummary;
@@ -48,7 +50,7 @@ export interface SessionView {
   agent: AgentId;
   sessionId: string | null;
   pid: number | null;
-  name: string;
+  name: Wording;
   cwd: string;
   project: string;
   kind: string;
@@ -58,10 +60,10 @@ export interface SessionView {
   /** Background-session state as reported by the CLI (working, blocked, done, failed, stopped). */
   state: string | null;
   waitingFor: string | null;
-  /** `waitingFor` in the UI's language; null unless the session is waiting. */
-  waitingLabel: string | null;
-  /** Something about the current status the person should know, in the UI's language. */
-  note: string | null;
+  /** `waitingFor` in the UI's words; null unless the session is waiting. */
+  waitingLabel: Localized | null;
+  /** Something about the current status the person should know. */
+  note: Wording | null;
   startedAt: number | null;
   /** When the current status began. Null when it was already in this status before we could tell. */
   statusSince: number | null;
@@ -76,8 +78,8 @@ export interface SessionView {
   prompts: number;
   toolCalls: number;
   activeTools: ToolActivity[];
-  lastPrompt: string | null;
-  lastReply: string | null;
+  lastPrompt: Wording | null;
+  lastReply: Wording | null;
   lastReplyAt: number | null;
   lastActivityAt: number | null;
   transcriptPath: string | null;
@@ -85,7 +87,7 @@ export interface SessionView {
 
 export interface QuotaLimit {
   kind: string;
-  label: string;
+  label: Wording;
   percent: number;
   /** ISO timestamp. Null when not known, or when the period this figure was for is over. */
   resetsAt: string | null;
@@ -98,7 +100,7 @@ export interface QuotaView {
   /** When the figures were true. */
   fetchedAt: number;
   ok: boolean;
-  error: string | null;
+  error: Wording | null;
   limits: QuotaLimit[];
   /** Verbatim "% used" lines, shown when the structured report is missing. */
   rawLines: string[];
@@ -108,8 +110,8 @@ export interface QuotaView {
 export interface SourceHealth {
   agent: AgentId;
   ok: boolean;
-  /** What is wrong and what it means, in the UI's language; null when `ok`. */
-  warning: string | null;
+  /** What is wrong and what it means; null when `ok`. */
+  warning: Wording | null;
 }
 
 export interface Snapshot {

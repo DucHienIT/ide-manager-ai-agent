@@ -904,6 +904,12 @@ input[role='switch']:checked::before {
   border-radius: 12px;
   background: var(--surface);
 }
+.gate-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .gate-brand {
   color: var(--text-2);
   font-weight: 600;

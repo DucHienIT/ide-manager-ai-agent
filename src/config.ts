@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { packaged } from './assets.ts';
+import { errorWording, inLanguage, isLanguage, type Language, localized, LocalizedError } from './language.ts';
 import { AGENT_IDS, type AgentId } from './types.ts';
 
 export interface Config {
@@ -35,7 +36,7 @@ export interface Config {
 // The packaged .exe reads its config from the folder it sits in, but keeps saved settings in the
 // user profile, so that running it from the desktop leaves no extra folder there.
 const rootDir = packaged ? path.dirname(process.execPath) : path.resolve(import.meta.dirname, '..');
-const dataDir = packaged ? path.join(process.env.LOCALAPPDATA ?? os.homedir(), 'IDE-Manager') : path.join(rootDir, 'data');
+export const dataDir = packaged ? path.join(process.env.LOCALAPPDATA ?? os.homedir(), 'IDE-Manager') : path.join(rootDir, 'data');
 
 const defaults: Config = {
   lan: true,
@@ -54,7 +55,7 @@ const defaults: Config = {
   probeCwd: path.join(os.tmpdir(), 'ide-manager-quota-probe'),
 };
 
-function readJson(file: string): Record<string, unknown> {
+function readJson(file: string, language: Language): Record<string, unknown> {
   let text: string;
   try {
     text = fs.readFileSync(file, 'utf8');
@@ -65,10 +66,10 @@ function readJson(file: string): Record<string, unknown> {
     // Windows editors often save UTF-8 with a byte-order mark, which JSON.parse rejects.
     const parsed: unknown = JSON.parse(text.replace(/^\uFEFF/, ''));
     if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
-    throw new Error('không phải một object JSON');
+    throw new LocalizedError(localized('không phải một object JSON', 'not a JSON object'));
   } catch (err) {
     // A settings file that is silently ignored is worse than one that is loudly wrong.
-    console.warn(`Bỏ qua ${file}: ${err instanceof Error ? err.message : String(err)}`);
+    console.warn(`${language === 'vi' ? 'Bỏ qua' : 'Ignoring'} ${file}: ${inLanguage(errorWording(err), language)}`);
     return {};
   }
 }
@@ -76,8 +77,8 @@ function readJson(file: string): Record<string, unknown> {
 const positive = (v: unknown, fallback: number, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : fallback);
 
 /** Defaults, overridden by monitor.config.json in the project root, then by PORT / --port / --open / --no-open / --lan / --local. */
-export function loadConfig(argv: string[] = process.argv.slice(2), env: NodeJS.ProcessEnv = process.env): Config {
-  const file = readJson(path.join(rootDir, 'monitor.config.json'));
+export function loadConfig(language: Language, argv: string[] = process.argv.slice(2), env: NodeJS.ProcessEnv = process.env): Config {
+  const file = readJson(path.join(rootDir, 'monitor.config.json'), language);
   const fileNotify = typeof file.notify === 'object' && file.notify !== null ? (file.notify as Record<string, unknown>) : {};
   const config: Config = {
     ...defaults,
@@ -109,22 +110,32 @@ export function loadConfig(argv: string[] = process.argv.slice(2), env: NodeJS.P
   return config;
 }
 
+const DEFAULT_LANGUAGE: Language = 'vi';
+
 /** What the program itself saves, kept across restarts in data/settings.json. */
 export class Settings {
   private readonly file: string;
   notify: boolean;
+  /** Of notifications and the console, and of a page in a browser where none was picked. */
+  language: Language;
   /** Signs the passes of devices that have entered the code; null before the first run. See access.ts. */
   deviceKey: string | null;
 
   constructor(dataDir: string) {
     this.file = path.join(dataDir, 'settings.json');
-    const saved = readJson(this.file);
+    const saved = readJson(this.file, DEFAULT_LANGUAGE);
     this.notify = typeof saved.notify === 'boolean' ? saved.notify : true;
+    this.language = isLanguage(saved.language) ? saved.language : DEFAULT_LANGUAGE;
     this.deviceKey = typeof saved.deviceKey === 'string' && /^[0-9a-f]{64}$/.test(saved.deviceKey) ? saved.deviceKey : null;
   }
 
   setNotify(value: boolean): void {
     this.notify = value;
+    this.save();
+  }
+
+  setLanguage(value: Language): void {
+    this.language = value;
     this.save();
   }
 
@@ -136,7 +147,7 @@ export class Settings {
   private save(): void {
     try {
       fs.mkdirSync(path.dirname(this.file), { recursive: true });
-      fs.writeFileSync(this.file, `${JSON.stringify({ notify: this.notify, deviceKey: this.deviceKey }, null, 2)}\n`);
+      fs.writeFileSync(this.file, `${JSON.stringify({ notify: this.notify, language: this.language, deviceKey: this.deviceKey }, null, 2)}\n`);
     } catch {
       // Not being able to save only means the values last until restart.
     }

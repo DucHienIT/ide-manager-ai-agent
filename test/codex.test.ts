@@ -9,6 +9,7 @@ import { parseMeta, readOpenThreads } from '../src/codex/files.ts';
 import { LimitBook } from '../src/codex/limits.ts';
 import { codexToolHint, promptText, RolloutTail } from '../src/codex/rollout.ts';
 import { CodexSource } from '../src/codex/source.ts';
+import { inLanguage, localized } from '../src/language.ts';
 import { Monitor, type Transition } from '../src/monitor.ts';
 
 // Synthetic records in the shape Codex 0.180 writes.
@@ -92,7 +93,7 @@ test('a turn from request to reply', async t => {
 test('a question that stops the turn is waiting for the person until it is answered', async t => {
   const { step } = harness(t, started(1), person(1, 'go'), call(5, 'q', 'request_user_input', { questions: [{ id: 'x', question: 'Which database?' }] }));
   const asking = await step(6);
-  assert.deepEqual([asking?.status, asking?.statusSince, asking?.waitingLabel, asking?.note], ['waiting', T0 + 5_000, 'chờ bạn trả lời', 'Which database?']);
+  assert.deepEqual([asking?.status, asking?.statusSince, asking?.waitingLabel, asking?.note], ['waiting', T0 + 5_000, localized('chờ bạn trả lời', 'needs your answer'), 'Which database?']);
   assert.equal((await step(9, result(8, 'q')))?.status, 'busy');
 });
 
@@ -100,13 +101,13 @@ test('a question asked in passing is waiting at once, and still is when the turn
   const ask = says(5, 'Keep the hand?\n- Yes\n- No', { questions: [{ title: 'Keep the hand?', options: ['Yes', 'No'] }], delivery: 'async' });
   const { step } = harness(t, started(1), person(1, 'go'), ask);
   const working = await step(6);
-  assert.deepEqual([working?.status, working?.statusSince, working?.note], ['waiting', T0 + 5_000, 'Keep the hand? (Codex vẫn đang làm tiếp)']);
+  assert.deepEqual([working?.status, working?.statusSince, working?.note], ['waiting', T0 + 5_000, localized('Keep the hand? (Codex vẫn đang làm tiếp)', 'Keep the hand? (Codex is still working)')]);
   const over = await step(21, says(19, 'The rest is done.'), completed(20));
   assert.deepEqual([over?.status, over?.statusSince, over?.note], ['waiting', T0 + 5_000, 'Keep the hand?']);
 
   const reply = '<send_user_message_question_reply>\n[{"questionItemId":"q","question":"Keep the hand?","answer":"Yes"}]\n</send_user_message_question_reply>';
   const answered = await step(31, started(30), person(30, reply));
-  assert.deepEqual([answered?.status, answered?.lastPrompt], ['busy', 'Trả lời: Yes']);
+  assert.deepEqual([answered?.status, answered?.lastPrompt], ['busy', localized('Trả lời: Yes', 'Answer: Yes')]);
 });
 
 test('a turn cut off by a crash is not still running when the thread is opened again', async t => {
@@ -121,7 +122,7 @@ test('a turn cut off by a crash is not still running when the thread is opened a
 
 test('a failed turn shows why', async t => {
   const { step } = harness(t, started(1), completed(3, { error: { message: 'You’ve hit your usage limit.' } }));
-  assert.equal((await step(4))?.lastReply, 'Lỗi: You’ve hit your usage limit.');
+  assert.deepEqual((await step(4))?.lastReply, localized('Lỗi: You’ve hit your usage limit.', 'Error: You’ve hit your usage limit.'));
 });
 
 test('a command that needs permission is only a hint, and only when the person is the one asked', async t => {
@@ -130,7 +131,7 @@ test('a command that needs permission is only a hint, and only when the person i
   const byPerson = harness(t, started(1), settings('user'), risky);
   assert.equal((await byPerson.step(3))?.note, null, 'not at once: it may just have been allowed');
   const later = await byPerson.step(8);
-  assert.deepEqual([later?.status, later?.note], ['busy', 'có thể đang chờ bạn duyệt quyền']);
+  assert.deepEqual([later?.status, later?.note], ['busy', localized('có thể đang chờ bạn duyệt quyền', 'may be waiting for your permission')]);
   const byReviewer = harness(t, started(1), settings('auto_review'), risky);
   assert.equal((await byReviewer.step(8))?.note, null);
 });
@@ -149,7 +150,7 @@ test('threads working for another one are part of it, and unrelated ones are lef
     [
       ['Euler', 'check the tests', 'running'],
       ['review', null, 'finished'],
-      ['guardian', 'Tự động duyệt lệnh', 'finished'],
+      ['guardian', localized('Tự động duyệt lệnh', 'Automatic command approval'), 'finished'],
     ],
   );
 });
@@ -188,9 +189,10 @@ test('limits: the latest figures count, until their period is over', () => {
   note(10, { limit_id: 'codex', primary: window(12, 300, 3_600), secondary: null });
   note(60, { limit_id: 'premium', primary: null, secondary: null });
   const labels = (now: number) => book.view(now)?.limits.map(l => [l.label, l.percent, l.resetsAt]);
-  assert.deepEqual(labels(T0 + 60_000), [['Phiên 5 giờ', 34, at(3_600)], ['Tuần này', 21, at(86_400)]]);
+  const [session, week] = [localized('Phiên 5 giờ', '5-hour session'), localized('Tuần này', 'This week')];
+  assert.deepEqual(labels(T0 + 60_000), [[session, 34, at(3_600)], [week, 21, at(86_400)]]);
   assert.equal(book.view(T0 + 60_000)?.fetchedAt, T0 + 50_000);
-  assert.deepEqual(labels(T0 + 3_700_000), [['Phiên 5 giờ', 0, null], ['Tuần này', 21, at(86_400)]]);
+  assert.deepEqual(labels(T0 + 3_700_000), [[session, 0, null], [week, 21, at(86_400)]]);
   assert.equal(book.view(T0 + 8 * 86_400_000), null, 'a week later they say nothing');
 });
 
@@ -213,7 +215,7 @@ test('tool hints', () => {
   assert.equal(codexToolHint('{"command":["pwsh.exe","-Command","git status"]}'), 'git status');
   assert.equal(codexToolHint('text(await tools.exec_command({cmd:"rg \\"Intro\\"\\n  src"}))'), 'rg "Intro" src');
   assert.equal(codexToolHint("store('sh',`async(cmd)=>{}`)\nawait eval(load('sh'))(`git diff --stat`)"), 'git diff --stat');
-  assert.equal(codexToolHint('*** Begin Patch\n*** Update File: src/app/main.ts\n@@\n*** Add File: b.ts\n'), 'sửa main.ts và 1 file khác');
+  assert.deepEqual(codexToolHint('*** Begin Patch\n*** Update File: src/app/main.ts\n@@\n*** Add File: b.ts\n'), localized('sửa main.ts và 1 file khác', 'editing main.ts and 1 more file'));
   assert.equal(codexToolHint("const p=load('page');await p.screenshot(Buffer.from('vi'));text(await tools.view_image({path}))"), 'view_image', 'a lone word says nothing');
   assert.equal(codexToolHint("await eval(load('view'))('images/parts/sleeve.png','first')"), 'images/parts/sleeve.png');
   assert.equal(codexToolHint('{"cell_id":"g3:43"}'), null);
@@ -245,7 +247,7 @@ test('a Codex without lock files is reported, but only to someone who uses it', 
   const localStart = new Date(2026, 11, 26, 17, 0).getTime();
   world.now = localStart + 3_600_000;
   await monitor.refreshNow();
-  assert.match(monitor.snapshot().sources[0]?.warning ?? '', /quá cũ/);
+  assert.match(inLanguage(monitor.snapshot().sources[0]?.warning ?? '', 'en'), /too old/);
   world.now = localStart + 10 * 86_400_000;
   await monitor.refreshNow();
   assert.equal(monitor.snapshot().sources[0]?.ok, true);

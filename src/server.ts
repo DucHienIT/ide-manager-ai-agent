@@ -14,17 +14,20 @@ import { claudeHome, findTranscript, projectsDir, sessionsDir } from './claude/p
 import { isProcessAlive, readSessionFiles } from './claude/sessionFiles.ts';
 import { ClaudeSource } from './claude/source.ts';
 import { CodexSource } from './codex/source.ts';
-import { loadConfig, Settings } from './config.ts';
+import { dataDir, loadConfig, Settings } from './config.ts';
 import { GeminiSource } from './gemini/source.ts';
 import { AGENT_NAMES } from './labels.ts';
+import { inLanguage, isLanguage } from './language.ts';
 import { Monitor, type MonitorSnapshot } from './monitor.ts';
 import { isLoopback, isOwnHost, lanAddresses } from './network.ts';
 import { showToast, toastSupported } from './notify.ts';
 import { isDirectory } from './paths.ts';
 import type { AgentId, Snapshot } from './types.ts';
 
-const config = loadConfig();
-const settings = new Settings(config.dataDir);
+const settings = new Settings(dataDir);
+/** Wording for the console and notifications. */
+const say = (vi: string, en: string): string => (settings.language === 'vi' ? vi : en);
+const config = loadConfig(settings.language);
 const access = new Access({ savedKey: settings.deviceKey, saveKey: key => settings.setDeviceKey(key), now: Date.now });
 /** Where this machine itself opens the dashboard. */
 const origin = `http://127.0.0.1:${config.port}`;
@@ -64,11 +67,12 @@ const alerts = new Alerts(
   {
     session: key => monitor.session(key),
     enabled: () => settings.notify && toastSupported,
+    language: () => settings.language,
     send: (title, body, sessionKey) => {
       console.log(`[${new Date().toLocaleTimeString('vi-VN')}] ${title}`);
       // Clicking the toast opens the board with that session's details unfolded.
       void showToast(title, body, `${origin}/#s=${encodeURIComponent(sessionKey)}`).then(result => {
-        if (!result.ok) console.error(`[thông báo] ${result.error}`);
+        if (!result.ok) console.error(`[${say('thông báo', 'notification')}] ${inLanguage(result.error, settings.language)}`);
       });
     },
   },
@@ -142,7 +146,9 @@ async function serveStatic(urlPath: string, allowed: boolean, res: http.ServerRe
   try {
     let relative = urlPath === '/' ? 'index.html' : decodeURIComponent(urlPath.slice(1));
     if (relative === 'index.html' && !allowed) relative = 'login.html';
-    const content = await readAsset(config.publicDir, relative);
+    let content: string | Buffer = await readAsset(config.publicDir, relative);
+    // A browser where no language was picked yet starts with this machine's.
+    if (relative.endsWith('.html')) content = content.toString('utf8').replace('<html lang="vi">', `<html lang="${settings.language}">`);
     res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': CONTENT_TYPES[path.extname(relative)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(content);
   } catch {
@@ -165,13 +171,17 @@ function enterCode(typed: unknown, req: http.IncomingMessage, res: http.ServerRe
   const attempt = access.enter(typeof typed === 'string' ? typed : '');
   const from = `[${new Date().toLocaleTimeString('vi-VN')}] ${req.socket.remoteAddress}`;
   if (attempt.ok) {
-    console.log(`${from} đã nhập đúng mã và vào xem bảng`);
+    console.log(`${from} ${say('đã nhập đúng mã và vào xem bảng', 'entered the right code and opened the dashboard')}`);
     // No `Secure`: the board is served over plain http.
     res.setHeader('Set-Cookie', `${PASS_COOKIE}=${attempt.pass}; Path=/; Max-Age=${DEVICE_TTL_MS / 1000}; HttpOnly; SameSite=Lax`);
     sendJson(res, 200, { ok: true });
     return;
   }
-  if (!wasLocked) console.log(`${from} nhập sai mã${attempt.retryAfterMs > 0 ? `, tạm khoá nhập mã ${Math.ceil(attempt.retryAfterMs / 60_000)} phút` : ''}`);
+  if (!wasLocked) {
+    const minutes = Math.ceil(attempt.retryAfterMs / 60_000);
+    const lock = minutes > 0 ? say(`, tạm khoá nhập mã ${minutes} phút`, `, entering codes is locked for ${minutes} min`) : '';
+    console.log(`${from} ${say('nhập sai mã', 'entered a wrong code')}${lock}`);
+  }
   sendJson(res, attempt.retryAfterMs > 0 ? 429 : 401, { ok: false, retryAfterMs: attempt.retryAfterMs });
 }
 
@@ -184,7 +194,7 @@ function changeCode(): void {
     streams.delete(res);
     res.end();
   }
-  console.log(`Mã xác nhận mới: ${spaced(access.code)}`);
+  console.log(`${say('Mã xác nhận mới', 'New access code')}: ${spaced(access.code)}`);
   broadcast();
 }
 
@@ -244,10 +254,14 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
       sendJson(res, 202, { ok: true });
     } else if (url.pathname === '/api/settings') {
       if (typeof body.notify === 'boolean') settings.setNotify(body.notify);
+      // Another device picks a language for its own page only, not for this machine's notifications.
+      if (local && isLanguage(body.language)) settings.setLanguage(body.language);
       broadcast();
-      sendJson(res, 200, { notify: settings.notify });
+      sendJson(res, 200, { notify: settings.notify, language: settings.language });
     } else if (url.pathname === '/api/notify/test') {
-      sendJson(res, 200, await showToast('Thông báo thử', 'IDE Manager sẽ báo ở đây khi một session xong lượt hoặc cần bạn.', origin));
+      const title = say('Thông báo thử', 'Test notification');
+      const text = say('IDE Manager sẽ báo ở đây khi một session xong lượt hoặc cần bạn.', 'IDE Manager will tell you here when a session finishes or needs you.');
+      sendJson(res, 200, await showToast(title, text, origin));
     } else {
       sendJson(res, 404, { error: 'not found' });
     }
@@ -281,7 +295,7 @@ function fail(message: string): void {
   console.error(message);
   if (!packaged || !process.stdin.isTTY) process.exit(1);
   // Started by double-click: the window closes with the process, taking the message with it.
-  console.error('\nNhấn Enter để đóng.');
+  console.error(say('\nNhấn Enter để đóng.', '\nPress Enter to close.'));
   process.stdin.once('data', () => process.exit(1));
 }
 
@@ -296,9 +310,15 @@ server.on('error', (err: NodeJS.ErrnoException) => {
       // Give the detached launcher a moment before the process goes away.
       setTimeout(() => process.exit(0), 500);
     } else if (running) {
-      fail(`IDE Manager đã chạy sẵn: ${origin}`);
+      fail(`${say('IDE Manager đã chạy sẵn', 'IDE Manager is already running')}: ${origin}`);
     } else {
-      fail(`Cổng ${config.port} đang bị chương trình khác dùng. Đổi cổng bằng --port 4681, hoặc đặt "port" trong ${path.join(config.rootDir, 'monitor.config.json')}`);
+      const file = path.join(config.rootDir, 'monitor.config.json');
+      fail(
+        say(
+          `Cổng ${config.port} đang bị chương trình khác dùng. Đổi cổng bằng --port 4681, hoặc đặt "port" trong ${file}`,
+          `Port ${config.port} is in use by another program. Use another one with --port 4681, or set "port" in ${file}`,
+        ),
+      );
     }
   });
 });
@@ -312,16 +332,18 @@ function openBrowser(url: string): void {
 
 server.listen(config.port, config.lan ? '0.0.0.0' : '127.0.0.1', () => {
   monitor.start();
-  console.log(`IDE Manager đang chạy  (${packaged ? 'đóng cửa sổ này' : 'Ctrl+C'} để dừng)\n`);
-  console.log(`  Máy này:            ${origin}`);
+  const running = say(`IDE Manager đang chạy  (${packaged ? 'đóng cửa sổ này' : 'Ctrl+C'} để dừng)`, `IDE Manager is running  (${packaged ? 'close this window' : 'Ctrl+C'} to stop)`);
+  console.log(`${running}\n`);
+  console.log(`${say('  Máy này:            ', '  This machine:   ')}${origin}`);
   if (config.lan) {
     const urls = lanUrls();
-    console.log(`  Máy khác cùng mạng: ${urls.length > 0 ? urls.join('  ') : 'chưa có, máy này chưa nối mạng'}`);
-    console.log(`  Mã xác nhận:        ${spaced(access.code)}`);
-    console.log('\nMáy khác phải nhập mã này mới xem được bảng. Chỉ mở cho máy này: thêm --local');
+    console.log(`${say('  Máy khác cùng mạng: ', '  Other devices:  ')}${urls.length > 0 ? urls.join('  ') : say('chưa có, máy này chưa nối mạng', 'none, this machine is not on a network')}`);
+    console.log(`${say('  Mã xác nhận:        ', '  Access code:    ')}${spaced(access.code)}`);
+    console.log(say('\nMáy khác phải nhập mã này mới xem được bảng. Chỉ mở cho máy này: thêm --local', '\nOther devices must enter this code to see the dashboard. To allow this machine only, add --local'));
   }
   const watched = monitor.snapshot().agents.map(id => AGENT_NAMES[id]);
-  console.log(`\nĐang theo dõi: ${watched.length > 0 ? watched.join(', ') : 'chưa thấy Claude Code, Codex hay Gemini CLI trên máy này'}\n`);
+  const none = say('chưa thấy Claude Code, Codex hay Gemini CLI trên máy này', 'no Claude Code, Codex or Gemini CLI found on this machine');
+  console.log(`\n${say('Đang theo dõi', 'Watching')}: ${watched.length > 0 ? watched.join(', ') : none}\n`);
   if (config.open) openBrowser(origin);
 });
 

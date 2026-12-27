@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { Alerts } from '../src/alerts.ts';
+import { type Language, localized } from '../src/language.ts';
 import type { Transition } from '../src/monitor.ts';
 import { emptyUsage, type SessionStatus, type SessionView } from '../src/types.ts';
 
@@ -16,8 +17,8 @@ function view(status: SessionStatus, over: Partial<SessionView> = {}): SessionVi
 function setup(t: TestContext) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const sent: string[][] = [];
-  const world = { current: view('busy') as SessionView | null, enabled: true };
-  const alerts = new Alerts({ session: () => world.current, enabled: () => world.enabled, send: (title, body, key) => sent.push([title, body, key]) }, { minBusyMs: 20_000, settleMs: 2_500 });
+  const world = { current: view('busy') as SessionView | null, enabled: true, language: 'vi' as Language };
+  const alerts = new Alerts({ session: () => world.current, enabled: () => world.enabled, language: () => world.language, send: (title, body, key) => sent.push([title, body, key]) }, { minBusyMs: 20_000, settleMs: 2_500 });
   const change = (from: SessionStatus, to: SessionStatus, busyForMs: number | null = null): Transition => ({ key: 'k1', from, to, at: 0, busyForMs });
   return { alerts, sent, world, change, advance: (ms: number) => t.mock.timers.tick(ms) };
 }
@@ -61,13 +62,27 @@ test('a turn of unknown length is announced rather than swallowed', t => {
 
 test('a session that needs the person is announced immediately', t => {
   const { alerts, sent, world, change } = setup(t);
-  world.current = view('waiting', { waitingFor: 'permission prompt', waitingLabel: 'chờ bạn duyệt quyền' });
+  world.current = view('waiting', { waitingFor: 'permission prompt', waitingLabel: localized('chờ bạn duyệt quyền', 'needs your permission') });
   alerts.handle(change('busy', 'waiting', 3_000));
   assert.deepEqual(sent, [['Cần bạn: Fix the build', 'Claude · app · chờ bạn duyệt quyền', 'k1']]);
 
-  world.current = view('waiting', { agent: 'codex', waitingLabel: 'chờ bạn trả lời', note: 'Giữ hay bỏ bàn tay?' });
+  world.current = view('waiting', { agent: 'codex', waitingLabel: localized('chờ bạn trả lời', 'needs your answer'), note: 'Giữ hay bỏ bàn tay?' });
   alerts.handle(change('busy', 'waiting', 3_000));
   assert.equal(sent[1]?.[1], 'Codex · app · chờ bạn trả lời\nGiữ hay bỏ bàn tay?', 'with the question, when it is known');
+});
+
+test('notifications follow the language that is set, in our words but not in the agent’s', t => {
+  const { alerts, sent, world, change, advance } = setup(t);
+  world.language = 'en';
+  world.current = view('waiting', { waitingLabel: localized('chờ bạn trả lời', 'needs your answer'), note: 'Giữ hay bỏ?' });
+  alerts.handle(change('busy', 'waiting', 3_000));
+  world.current = view('idle', { lastReply: localized('Lỗi: 400', 'Error: 400') });
+  alerts.handle(change('busy', 'idle', 3_900_000));
+  advance(2_500);
+  assert.deepEqual(sent, [
+    ['Needs you: Fix the build', 'Claude · app · needs your answer\nGiữ hay bỏ?', 'k1'],
+    ['Done: Fix the build', 'Claude · app · ran for 1 h 5 min\nError: 400', 'k1'],
+  ]);
 });
 
 test('a session closed before its end was announced is not announced', t => {
