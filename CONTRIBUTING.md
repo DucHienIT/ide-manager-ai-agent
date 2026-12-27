@@ -25,7 +25,8 @@ Node runs the TypeScript files directly, so there is no build step. After a chan
 
 ## Conventions
 
-- Code, comments and documentation are in English. The app's interface is in Vietnamese.
+- Code, comments and documentation are in English.
+- The app's interface is in Vietnamese and English. Write every new text in both; see [texts and languages](docs/architecture.md#texts-and-languages).
 - Do not add runtime `dependencies`. The app must run right after cloning.
 - Only read the agents' data. Never write to their folders or read their credential files.
 - Session names, prompts and replies are untrusted text: put them on the page with `textContent`, never `innerHTML`.

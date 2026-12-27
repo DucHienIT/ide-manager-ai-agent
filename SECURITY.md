@@ -11,7 +11,7 @@ Include the version, the steps to reproduce and the impact. Only the latest vers
 The dashboard shows prompts, replies and paths from your sessions, so anyone who can open it can read them.
 
 - **The machine running the app** opens the dashboard at `127.0.0.1` without a code. Every account and program on that machine can do so.
-- **Other devices on the network** must enter a 6-digit code. It changes on every start, and wrong tries lead to a temporary lock of up to 1 hour. A device that has entered the code is remembered for 30 days, or until you click **Đổi mã và ngắt các máy đã vào** (change the code and disconnect all devices).
+- **Other devices on the network** must enter a 6-digit code. It changes on every start, and wrong tries lead to a temporary lock of up to 1 hour. A device that has entered the code is remembered for 30 days, or until you click **Open from another device** ▸ **Change the code and sign out all devices**.
 - **Other websites** cannot read the dashboard: the app refuses requests whose `Host` or `Origin` is not its own.
 - **The agents' data** is only read, never changed. The app does not read their credential files, collects no telemetry and sends no data elsewhere.
 

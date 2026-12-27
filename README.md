@@ -28,7 +28,7 @@ Run a few agents at once and it is easy to lose track: which one is done, and wh
 - 📱 **Open it on your phone** over the same Wi-Fi, protected by a 6-digit code.
 - 🔒 **Read-only.** It never writes to the agents' sessions or settings, and never reads their credential files.
 
-The app's interface is in Vietnamese only for now.
+The interface is available in English and Vietnamese. It starts in Vietnamese; click **English** at the top of the page to switch.
 
 ## 🚀 Download
 
@@ -93,9 +93,16 @@ See also the [security policy](SECURITY.md).
 </details>
 
 <details>
+<summary>How do I switch the language?</summary>
+
+Click the globe button at the top of the page: **English** or **Tiếng Việt**. Each browser remembers its own choice. On the machine running the app, the button also changes the language of notifications and the console window.
+
+</details>
+
+<details>
 <summary>How do I open it on my phone?</summary>
 
-Click **Mở từ máy khác** ("Open from another device") on the dashboard, open the address it shows on your phone, and enter the code. If it does not load, see [troubleshooting](docs/usage.md#troubleshooting).
+Click **Open from another device** on the dashboard, open the address it shows on your phone, and enter the code. If it does not load, see [troubleshooting](docs/usage.md#troubleshooting).
 
 </details>
 

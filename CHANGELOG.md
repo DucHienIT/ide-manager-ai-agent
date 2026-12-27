@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- English interface. Switch between English and Vietnamese with the button at the top of the page; notifications and the console window follow.
+
 ## [0.1.0] - 2026-12-27
 
 First public release.

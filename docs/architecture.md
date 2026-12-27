@@ -33,6 +33,7 @@ flowchart LR
 ```
 src/server.ts            HTTP, live updates (SSE), wires everything together
 src/config.ts            configuration, and the values the app saves itself
+src/language.ts          the server's texts in both languages
 src/network.ts           LAN addresses, Host check, telling this machine from others
 src/access.ts            access code for other devices, lock after wrong tries
 src/assets.ts            reads dashboard files from public/ or from inside the exe
@@ -47,9 +48,22 @@ src/claude/              Claude Code source: `claude` command, transcripts, suba
 src/codex/               Codex source: open sessions, rollout reader, usage limits
 src/gemini/              Gemini CLI source: finds and reads chat files
 public/                  dashboard (plain HTML, CSS and JavaScript) and font
+public/i18n.js           the page's language and the button that switches it
 scripts/build-exe.ts     packs everything into one exe (Node SEA)
 test/                    unit tests, run with node --test
 ```
+
+## Texts and languages
+
+There is no dictionary file. Every text of the interface is written with its translation beside it, Vietnamese first:
+
+| Where | How |
+|---|---|
+| `public/*.html` | `data-en="Settings"` on the element that holds the Vietnamese text, `data-en-label` for an `aria-label` |
+| `public/*.js` | `t('Cài đặt', 'Settings')` from `public/i18n.js` |
+| `src/` | `localized('Tuần này', 'This week')` from `src/language.ts` |
+
+The server sends its texts in both languages and each page picks one, so two devices can use different languages at the same time.
 
 ## Adding another agent
 

@@ -40,7 +40,7 @@ Create this file in the root of the source tree, or next to the executable. Ever
 | `agents` | Which agents to watch. One that was never used on this machine is skipped anyway, so change this only to hide some. |
 | `claudeCommand` | How to run Claude Code. A full path works too. |
 | `listIntervalMs` | Time between two checks of the session list, at least 500. Most status changes are picked up at once, without waiting for this. |
-| `quotaIntervalSec` | Time between two checks of the usage limits. Set to `0` to check only when you click **Làm mới** (refresh). |
+| `quotaIntervalSec` | Time between two checks of the usage limits. Set to `0` to check only when you click **Refresh**. |
 | `geminiQuietMinutes` | How long a Gemini session can be silent before it leaves the dashboard. Only Gemini needs this, because it does not say when a session is closed. |
 | `notify.minBusySeconds` | A turn shorter than this ends without a notification. |
 | `notify.settleMs` | How long a session must stay idle before it is reported as finished. This avoids a false report when it goes straight on to queued work. |
@@ -56,4 +56,6 @@ Create this file in the root of the source tree, or next to the executable. Ever
 
 ## What the app saves
 
-The app saves the notification setting and the key that remembers signed-in devices in `settings.json`. That file is in `data/` when running from source, and in `%LOCALAPPDATA%\IDE-Manager` when running the executable. If you delete it, every device has to enter the code again.
+The app saves the notification setting, the language and the key that remembers signed-in devices in `settings.json`. That file is in `data/` when running from source, and in `%LOCALAPPDATA%\IDE-Manager` when running the executable. If you delete it, every device has to enter the code again.
+
+The language has no key in `monitor.config.json`; change it with the button at the top of the page.
