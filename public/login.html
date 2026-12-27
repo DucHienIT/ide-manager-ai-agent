@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhập mã · IDE Manager</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="gate">
+  <form id="form" class="gate-card">
+    <p class="gate-brand">IDE Manager</p>
+    <h1>Nhập mã xác nhận</h1>
+    <p id="hint">Mã gồm 6 số, hiện trên máy đang chạy IDE Manager: trong cửa sổ console, hoặc khi bấm nút <strong>Mở từ máy khác</strong> trên bảng.</p>
+    <label class="sr-only" for="code">Mã xác nhận</label>
+    <input id="code" class="gate-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" aria-describedby="hint message" required autofocus>
+    <p id="message" class="gate-message" role="alert"></p>
+    <button id="submit" type="submit" class="btn gate-submit">Vào xem</button>
+  </form>
+  <script type="module" src="/login.js"></script>
+</body>
+</html>

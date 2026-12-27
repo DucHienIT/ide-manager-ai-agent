@@ -1,0 +1,38 @@
+{
+  "name": "ide-manager-ai-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bảng theo dõi các session AI agent (Claude Code, Codex, Gemini CLI) đang chạy trên máy: trạng thái, token, context, hạn mức và thông báo khi xong việc.",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "ai-agents",
+    "dashboard",
+    "monitoring"
+  ],
+  "homepage": "https://github.com/DucHienIT/ide-manager-ai-agent#readme",
+  "bugs": "https://github.com/DucHienIT/ide-manager-ai-agent/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DucHienIT/ide-manager-ai-agent.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/server.ts --open",
+    "serve": "node src/server.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build:exe": "node scripts/build-exe.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6",
+    "typescript": "^5.8.0"
+  }
+}

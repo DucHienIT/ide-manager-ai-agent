@@ -1,0 +1,55 @@
+name: Báo lỗi
+description: Bảng hiển thị sai, không chạy được, hoặc thông báo không đúng
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issue là công khai. Hãy che prompt, đường dẫn và mã xác nhận trong ảnh chụp hoặc log trước khi gửi.
+  - type: textarea
+    id: what
+    attributes:
+      label: Chuyện gì xảy ra?
+      description: Bạn thấy gì, và bạn mong đợi điều gì?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Cách tái hiện
+      placeholder: |
+        1. Mở Claude Code trong thư mục…
+        2. …
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: AI liên quan
+      multiple: true
+      options: [Claude Code, Codex, Gemini CLI, Không liên quan tới AI nào]
+    validations:
+      required: true
+  - type: dropdown
+    id: run
+    attributes:
+      label: Bạn chạy bằng cách nào?
+      options: [File exe, Mã nguồn (npm start)]
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Phiên bản
+      description: Các lệnh `node --version`, `claude --version`, `codex --version`, `gemini --version` cho biết phiên bản.
+      placeholder: |
+        IDE Manager 0.1.0
+        Windows 11
+        Claude Code 2.1.358
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Nội dung cửa sổ console
+      render: text
