@@ -1,4 +1,4 @@
-// Packs the server, the dashboard files and the Node runtime into dist/IDE-Manager.exe, using
+// Packs the server, the dashboard files and the Node runtime into one program for the app, using
 // Node's single-executable support: bundle to one script, turn it into a blob, inject the blob
 // into a copy of the node.exe running this build.
 
@@ -12,13 +12,12 @@ import { inject } from 'postject';
 const root = path.resolve(import.meta.dirname, '..');
 const publicDir = path.join(root, 'public');
 const workDir = path.join(root, 'build');
-const exe = path.join(root, 'dist', 'IDE-Manager.exe');
+export const exe = path.join(workDir, 'ide-manager-server.exe');
 const bundle = path.join(workDir, 'server.cjs');
 const blob = path.join(workDir, 'sea.blob');
 const seaConfig = path.join(workDir, 'sea-config.json');
 
 fs.mkdirSync(workDir, { recursive: true });
-fs.mkdirSync(path.dirname(exe), { recursive: true });
 
 await build({
   entryPoints: [path.join(root, 'src', 'server.ts')],
@@ -38,14 +37,7 @@ const assets = Object.fromEntries(files.map(entry => path.join(entry.parentPath,
 fs.writeFileSync(seaConfig, JSON.stringify({ main: bundle, output: blob, disableExperimentalSEAWarning: true, assets }, null, 2));
 execFileSync(process.execPath, ['--experimental-sea-config', seaConfig], { stdio: 'inherit' });
 
-try {
-  fs.copyFileSync(process.execPath, exe);
-} catch (err) {
-  const code = (err as NodeJS.ErrnoException).code;
-  if (code !== 'EBUSY' && code !== 'EPERM') throw err;
-  console.error(`Không ghi được ${exe}. IDE Manager đang chạy? Đóng nó rồi thử lại.`);
-  process.exit(1);
-}
+fs.copyFileSync(process.execPath, exe);
 // The fuse is a fixed marker inside every node binary; see the Node docs, "Single executable applications".
 await inject(exe, 'NODE_SEA_BLOB', fs.readFileSync(blob), { sentinelFuse: 'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2' });
 

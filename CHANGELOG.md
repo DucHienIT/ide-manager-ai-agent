@@ -8,8 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Desktop app for Windows. It opens the dashboard in a window of its own instead of the browser, and can start with Windows. Its icon in the system tray has the color of the overall state.
 - A widget in that app: a small window that stays on top of the others and shows every session and the usage limits. **Shrink** at the top of the dashboard puts the widget in its place; the arrow or a session in the widget brings the dashboard back. It can be folded to one line, and shown or hidden with the tray icon.
-- `IDE-Manager-Setup.exe` installs it, without administrator rights. The single executable `IDE-Manager.exe` stays as it was.
+- `IDE-Manager-Setup.exe` installs it, without administrator rights.
 - The bottom of the dashboard shows the version and who made the app.
+
+### Removed
+
+- The single executable `IDE-Manager.exe`. Install the app instead; it keeps your settings and signed-in devices. If you have a `monitor.config.json` next to the executable, move it to `%LOCALAPPDATA%\IDE-Manager`.
 
 ## [0.3.1] - 2026-12-28
 

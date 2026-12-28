@@ -1,6 +1,6 @@
 node_modules/
 
-# Output of npm run build:exe
+# Output of npm run build:app
 build/
 dist/
 

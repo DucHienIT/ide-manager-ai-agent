@@ -4,7 +4,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import sea from 'node:sea';
 
-/** Running as the packaged IDE-Manager.exe. */
+/** Running as the .exe that is installed with the desktop app. */
 export const packaged = sea.isSea();
 
 /** Reads one file by its path relative to public/. Rejects when there is no such file. */

@@ -34,7 +34,7 @@ body:
     id: run
     attributes:
       label: How do you run the app?
-      options: [Executable, Source (npm start)]
+      options: [App, Source (npm start)]
     validations:
       required: true
   - type: textarea

@@ -60,7 +60,7 @@ public/decor/            a script and a stylesheet per theme
 public/decor/kit.js      what the themes share: frame loop, session list, figures
 public/decor/lunar.js    Vietnamese lunar date, for the calendar theme
 public/i18n.js           the page's language and the button that switches it
-scripts/build-exe.ts     packs everything into one exe (Node SEA)
+scripts/build-exe.ts     packs the server into one exe (Node SEA)
 scripts/build-app.ts     builds the desktop app's installer, with that exe inside
 desktop/                 the desktop app (Rust, Tauri)
 test/                    unit tests, run with node --test

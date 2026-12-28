@@ -52,8 +52,8 @@ After a change there, run `cargo fmt`, `cargo clippy` and `cargo test` in `deskt
 ## Releasing (maintainers)
 
 1. Set the version with `npm version <new version> --no-git-tag-version`, and turn "Unreleased" in `CHANGELOG.md` into the new version.
-2. Commit, then run `npm run build:app` to build `dist/IDE-Manager.exe` and `dist/IDE-Manager-Setup.exe` from exactly that commit.
-3. Try both.
-4. Create a GitHub release with the tag `v<new version>`, and attach both files, their SHA-256 checksums and the license of the bundled Node.js.
+2. Commit, then run `npm run build:app` to build `dist/IDE-Manager-Setup.exe` from exactly that commit.
+3. Try it.
+4. Create a GitHub release with the tag `v<new version>`, and attach the installer, its SHA-256 checksum and the license of the bundled Node.js.
 
-Do not commit either file to the repo.
+Do not commit the installer to the repo.

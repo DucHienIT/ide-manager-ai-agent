@@ -19,6 +19,6 @@ The dashboard shows prompts, replies and paths from your sessions, so anyone who
 
 ## Out of scope
 
-- The dashboard uses unencrypted `http`. Someone who can listen in on the network can read its contents and the cookie. On a network you do not trust, run with `--local`.
+- The dashboard uses unencrypted `http`. Someone who can listen in on the network can read its contents and the cookie. On a network you do not trust, [allow only your own machine](docs/usage.md#starting-and-stopping).
 - Do not expose the app's port to the internet. The 6-digit code is meant for local networks.
-- The downloads are not code-signed. Only get them from this repo's [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) page.
+- The installer is not code-signed. Only get it from this repo's [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) page.

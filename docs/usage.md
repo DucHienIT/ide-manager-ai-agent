@@ -2,11 +2,11 @@
 
 ## Starting and stopping
 
-| | App with the widget | Single executable | Source |
-|---|---|---|---|
-| Start | **IDE Manager** in the Start menu | Double-click `IDE-Manager.exe` | `npm start` |
-| Stop | Right-click the widget or the tray icon ▸ **Quit** | Close the console window | `Ctrl+C` |
-| Allow this machine only | `"lan": false` in the [configuration](configuration.md) | `IDE-Manager.exe --local` | `npm start -- --local` |
+| | App | Source |
+|---|---|---|
+| Start | **IDE Manager** in the Start menu | `npm start` |
+| Stop | Right-click the tray icon or the widget ▸ **Quit** | `Ctrl+C` |
+| Allow this machine only | `"lan": false` in the [configuration](configuration.md) | `npm start -- --local` |
 
 The console window shows the address and the access code. The app has no console window; the dashboard shows both behind the **Open from another device** button. Starting it again while it is running just brings back the dashboard. Closing the app's window leaves it running in the system tray.
 
@@ -27,7 +27,7 @@ A small window that stays on top of the others. The app starts with the dashboar
 - **Tray icon.** It has the color of the overall state, also while the widget is hidden. If you do not see it, it is behind the **^** next to the clock; drag it out to keep it in view.
 - **Notifications** open the app's window instead of your browser.
 - **Language and theme** follow the dashboard in the app's window, not the one in your browser.
-- **Together with the single executable.** If that is already running, the widget shows what it serves, and takes over when you close it. Versions up to 0.3.1 have no widget, so close them first.
+- **Together with `npm start`.** If that is already running, the app shows what it serves, and takes over when you stop it. The `IDE-Manager.exe` of versions up to 0.3.1 has no widget, so close it first.
 
 ## Language
 
@@ -106,14 +106,14 @@ Phones and computers on the same network can open the dashboard at an address li
 - **Enter it once.** A device that has entered the code is remembered for 30 days, even when IDE Manager restarts. The code itself changes on every start, so a new device needs the current one.
 - **Signing devices out.** Click **Open from another device** ▸ **Change the code and sign out all devices**. Any device with the dashboard open goes back to the code page at once.
 - **Wrong codes.** After 5 wrong tries, entering codes is locked for 1 minute. Each further miss doubles the wait, up to 1 hour. The lock applies to all devices together; those already signed in are not affected. Changing the code lifts it.
-- **The code does not encrypt the connection.** The dashboard uses `http`, so someone who can listen in on the network can still read it. On public Wi-Fi, run with `--local`.
+- **The code does not encrypt the connection.** The dashboard uses `http`, so someone who can listen in on the network can still read it. On public Wi-Fi, [allow this machine only](#starting-and-stopping).
 
 ## Troubleshooting
 
 **Windows blocks the download ("Windows protected your PC").** The file is not code-signed. Choose **More info** ▸ **Run anyway**, or run from source.
 
 **Another device cannot open the dashboard.**
-- On first start, Windows asks whether to allow network access: choose **Allow access**. If you clicked Cancel, open "Allow an app through Windows Firewall" and tick `IDE-Manager.exe`, or `ide-manager-server.exe` for the app (either may be listed as "Node.js JavaScript Runtime").
+- On first start, Windows asks whether to allow network access: choose **Allow access**. If you clicked Cancel, open "Allow an app through Windows Firewall" and tick `ide-manager-server.exe` (it may be listed as "Node.js JavaScript Runtime").
 - Check that both devices are on the same Wi-Fi. Guest networks usually keep devices from seeing each other.
 
 **Port 4680 is in use by another program.** Change it with `--port 4681`, or set `port` in [`monitor.config.json`](configuration.md).

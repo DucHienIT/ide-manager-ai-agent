@@ -27,7 +27,6 @@
     "serve": "node src/server.ts",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "build:exe": "node scripts/build-exe.ts",
     "app": "tauri dev",
     "build:app": "node scripts/build-app.ts"
   },

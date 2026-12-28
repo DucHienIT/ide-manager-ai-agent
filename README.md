@@ -49,13 +49,12 @@ A spare monitor, a small strip display or an old tablet can show the time, how b
 | | For | How |
 |---|---|---|
 | 🪟 **App with the widget** | Everyday use on Windows | [⬇ **Download IDE-Manager-Setup.exe**](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest/download/IDE-Manager-Setup.exe) (about 25 MB) and run it. No administrator rights needed |
-| 📦 **Single executable** | Trying it without installing anything | [⬇ **Download IDE-Manager.exe**](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest/download/IDE-Manager.exe) (about 85 MB) and double-click it |
 | 💻 **Source** | Reading or changing the code | See below |
 
-Any agent already used on the machine shows up by itself. The app opens the dashboard in its own window; quit it from the tray icon. The single executable and the source open the dashboard in your browser; close the console window to stop. Claude Code also needs the `claude` command on your PATH.
+Any agent already used on the machine shows up by itself. The app opens the dashboard in its own window; quit it from the tray icon. Run from source, it opens in your browser instead; press `Ctrl+C` to stop. Claude Code also needs the `claude` command on your PATH.
 
 > [!NOTE]
-> Neither download is code-signed, so Windows may show "Windows protected your PC". Choose **More info** ▸ **Run anyway**. Only download them from this repo's [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) page.
+> The installer is not code-signed, so Windows may show "Windows protected your PC". Choose **More info** ▸ **Run anyway**. Only download it from this repo's [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) page.
 
 **From source.** You need [Node.js](https://nodejs.org) 22.18 or later. There is no `npm install` step, because the app has no runtime dependencies.
 
@@ -96,12 +95,7 @@ No. It sends no requests to any model. Claude's limits come from Claude Code's o
 <details>
 <summary>Can other people on my Wi-Fi see the dashboard?</summary>
 
-Only with the 6-digit code shown on your machine. The dashboard uses unencrypted `http`, so on a public network turn off access from other devices with `--local`:
-
-```
-IDE-Manager.exe --local
-npm start -- --local
-```
+Only with the 6-digit code shown on your machine. The dashboard uses unencrypted `http`, so on a public network turn off access from other devices: set `"lan": false` in the [configuration](docs/configuration.md#monitorconfigjson), or from source run `npm start -- --local`.
 
 See also the [security policy](SECURITY.md).
 

@@ -4,7 +4,7 @@ The app works without any configuration. When a value is set in more than one pl
 
 ## Command-line options
 
-These work with both `IDE-Manager.exe` and `npm start -- ...`. The app with the widget takes none; use the file below.
+These work with `npm start -- ...`. The app takes none; use the file below.
 
 | Option | Effect |
 |---|---|
@@ -12,13 +12,13 @@ These work with both `IDE-Manager.exe` and `npm start -- ...`. The app with the 
 | `--local` | Only this machine can open the dashboard |
 | `--lan` | Let devices on the same network open it, even if the config file sets `lan` to `false` |
 | `--no-open` | Do not open the browser |
-| `--open` | Open the browser. Already on for the executable and `npm start` |
+| `--open` | Open the browser. Already on for `npm start` |
 
 `npm run serve` is the same as `npm start`, without opening the browser.
 
 ## monitor.config.json
 
-Create this file in the root of the source tree. With the app or the executable, put it in `%LOCALAPPDATA%\IDE-Manager`, or next to the executable; if both exist, the first one wins key by key. Every key is optional; the defaults are shown below. Restart the app after changing it.
+Create this file in the root of the source tree. With the app, put it in `%LOCALAPPDATA%\IDE-Manager`. Every key is optional; the defaults are shown below. Restart the app after changing it.
 
 ```json
 {
@@ -38,7 +38,7 @@ Create this file in the root of the source tree. With the app or the executable,
 | `lan` | Set to `false` so that only this machine can open the dashboard. |
 | `port` | The dashboard's port. |
 | `agents` | Which agents to watch. One that was never used on this machine is skipped anyway, so change this only to hide some. |
-| `claudeCommand` | How to run Claude Code: a command name or a full path. The executable ignores this key in the file next to it, because any website can drop a file into a downloads folder and this key decides which program runs. Set it in `%LOCALAPPDATA%\IDE-Manager\monitor.config.json`. |
+| `claudeCommand` | How to run Claude Code: a command name or a full path. |
 | `listIntervalMs` | Time between two checks of the session list, at least 500. Most status changes are picked up at once, without waiting for this. |
 | `quotaIntervalSec` | Time between two checks of the usage limits. Set to `0` to check only when you click **Refresh**. |
 | `geminiQuietMinutes` | How long a Gemini session can be silent before it leaves the dashboard. Only Gemini needs this, because it does not say when a session is closed. |
@@ -56,7 +56,7 @@ Create this file in the root of the source tree. With the app or the executable,
 
 ## What the app saves
 
-The app saves the notification setting, the language and the key that remembers signed-in devices in `settings.json`. That file is in `data/` when running from source, and in `%LOCALAPPDATA%\IDE-Manager` when running the app or the executable. If you delete it, every device has to enter the code again.
+The app saves the notification setting, the language and the key that remembers signed-in devices in `settings.json`. That file is in `data/` when running from source, and in `%LOCALAPPDATA%\IDE-Manager` when running the app. If you delete it, every device has to enter the code again.
 
 The app also keeps the place of its windows and whether the widget is always on top in `%APPDATA%\io.github.duchienit.ide-manager`.
 
