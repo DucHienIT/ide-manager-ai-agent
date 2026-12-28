@@ -4,6 +4,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-28
+
 ### Security
 
 - The executable could run a program or a command that someone had placed in its folder, often Downloads: a file named like one the app starts (`claude.cmd`, `powershell.exe`), or a `monitor.config.json` with its own `claudeCommand`. Programs are now started by their full path and never from the current folder.
@@ -41,7 +43,8 @@ First public release.
 - Opening the dashboard from other devices on the same network with a 6-digit code.
 - Single-file executable for Windows.
 
-[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DucHienIT/ide-manager-ai-agent/releases/tag/v0.1.0
