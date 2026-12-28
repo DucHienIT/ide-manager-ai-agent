@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import type { AgentSession, AgentSource } from './agent.ts';
 import type { AgentId, SessionStatus, SessionView, Snapshot } from './types.ts';
 
-export type MonitorSnapshot = Omit<Snapshot, 'settings' | 'host'>;
+export type MonitorSnapshot = Omit<Snapshot, 'settings' | 'host' | 'version'>;
 
 export interface Transition {
   key: string;

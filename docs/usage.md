@@ -2,13 +2,32 @@
 
 ## Starting and stopping
 
-| | Executable | Source |
-|---|---|---|
-| Start | Double-click `IDE-Manager.exe` | `npm start` |
-| Stop | Close the console window | `Ctrl+C` |
-| Allow this machine only | `IDE-Manager.exe --local` | `npm start -- --local` |
+| | App with the widget | Single executable | Source |
+|---|---|---|---|
+| Start | **IDE Manager** in the Start menu | Double-click `IDE-Manager.exe` | `npm start` |
+| Stop | Right-click the widget or the tray icon ▸ **Quit** | Close the console window | `Ctrl+C` |
+| Allow this machine only | `"lan": false` in the [configuration](configuration.md) | `IDE-Manager.exe --local` | `npm start -- --local` |
 
-The console window shows the address and the access code. Starting the app again while it is running just reopens the dashboard.
+The console window shows the address and the access code. The app has no console window; the dashboard shows both behind the **Open from another device** button. Starting it again while it is running just brings back the dashboard. Closing the app's window leaves it running in the system tray.
+
+## Desktop widget
+
+A small window that stays on top of the others. The app starts with the dashboard; click **Shrink** at the top of it to have the widget in its place. Its top line has the overall state in words and in the same colors as [the dashboard](#what-the-dashboard-shows). Below it are up to five sessions, those that need you first, each with how long it has been that way and how full its context is (`ctx`), and then the usage limits with the time they reset.
+
+| To | Do this |
+|---|---|
+| Move it | Drag it by its top line. It comes back where you left it. |
+| Go back to the dashboard | Click the arrow in the top line. The widget makes way for it. |
+| See a session's details | Click the session. The dashboard opens at that session. |
+| Fold it to one line | Click **⌃**. In the lower half of the screen it folds downwards. |
+| Show it or put it away | Click the tray icon. **✕** also puts it away. |
+| Let other windows cover it | Right-click it ▸ **Always on top** |
+| Start the app when you sign in | Right-click it ▸ **Start with Windows** |
+
+- **Tray icon.** It has the color of the overall state, also while the widget is hidden. If you do not see it, it is behind the **^** next to the clock; drag it out to keep it in view.
+- **Notifications** open the app's window instead of your browser.
+- **Language and theme** follow the dashboard in the app's window, not the one in your browser.
+- **Together with the single executable.** If that is already running, the widget shows what it serves, and takes over when you close it. Versions up to 0.3.1 have no widget, so close them first.
 
 ## Language
 
@@ -91,10 +110,10 @@ Phones and computers on the same network can open the dashboard at an address li
 
 ## Troubleshooting
 
-**Windows blocks the executable ("Windows protected your PC").** The file is not code-signed. Choose **More info** ▸ **Run anyway**, or run from source.
+**Windows blocks the download ("Windows protected your PC").** The file is not code-signed. Choose **More info** ▸ **Run anyway**, or run from source.
 
 **Another device cannot open the dashboard.**
-- On first start, Windows asks whether to allow network access: choose **Allow access**. If you clicked Cancel, open "Allow an app through Windows Firewall" and tick `IDE-Manager.exe` (it may be listed as "Node.js JavaScript Runtime").
+- On first start, Windows asks whether to allow network access: choose **Allow access**. If you clicked Cancel, open "Allow an app through Windows Firewall" and tick `IDE-Manager.exe`, or `ide-manager-server.exe` for the app (either may be listed as "Node.js JavaScript Runtime").
 - Check that both devices are on the same Wi-Fi. Guest networks usually keep devices from seeing each other.
 
 **Port 4680 is in use by another program.** Change it with `--port 4681`, or set `port` in [`monitor.config.json`](configuration.md).
@@ -111,6 +130,6 @@ Phones and computers on the same network can open the dashboard at an address li
 - **Codex permission prompts** are only guessed, because Codex does not write them to disk. When a command that asked for extra permissions has not moved for 5 seconds, its row notes that it may be waiting for your approval. The status stays **Running** and no notification is sent. Questions that Codex asks you do show correctly as **Waiting for you**.
 - **Gemini's status** is inferred, because Gemini CLI does not say which sessions are open. A finished turn shows about 8 seconds late, and a running tool looks the same as one waiting for permission. After you close Gemini, its session only leaves the dashboard after 30 minutes of silence (change this with `geminiQuietMinutes`).
 - Only Claude and Codex sessions that are open while the app is running are shown, not ones closed earlier.
-- Notifications are Windows-only.
+- Notifications and the widget are Windows-only.
 - The context percentage is based on the model's window, not on Claude Code's auto-compact threshold. For a model the app does not know, only the token count is shown.
 - Replies in the details view are plain text; Markdown is not rendered.

@@ -2,7 +2,7 @@
 // This file turns what the server sends into a small `view` once a second; the themes in decor/
 // draw it, each in its own way.
 
-import { $, agentOf, byUrgency, clock, contextOf, duration, follow, h, overview, pad, quotaLevel, rebuild, setAttr, setFavicon, setText, stateOf } from './common.js';
+import { $, agentOf, byUrgency, contextOf, follow, h, limitGauges, overview, pad, rebuild, roughly, setAttr, setFavicon, setText, stateOf } from './common.js';
 import { mountCalendar } from './decor/calendar.js';
 import { mountFlip } from './decor/flip.js';
 import { mountHifi } from './decor/hifi.js';
@@ -55,9 +55,6 @@ const trend = { cpu: [], ram: [] };
 const TREND_LENGTH = 90;
 let live = true;
 
-/** The largest unit alone: "12 phút", "3 giờ". A moment counts as a minute, so nothing ticks by the second. */
-const roughly = ms => duration(Math.max(60_000, ms)).split(' ').slice(0, 2).join(' ');
-
 const memoryPercent = ({ memory }) => Math.round((memory.used / memory.total) * 100);
 
 /** The machine's own figures. `percent` is null until it is known. A busy processor is no cause for alarm; a full memory is. */
@@ -68,50 +65,6 @@ function pcGauges() {
     { id: 'cpu', label: 'CPU', short: 'CPU', percent: pc?.cpuPercent ?? null, level: null },
     { id: 'ram', label: 'RAM', short: 'RAM', percent: memory, level: memory >= 90 ? 'critical' : null },
   ];
-}
-
-/** What the server calls a limit's period, and how it is written here. */
-const PERIODS = [
-  { names: ['Phiên 5 giờ', '5-hour session'], label: () => t('5 giờ', '5 hours') },
-  { names: ['Tuần này', 'This week'], label: () => t('Tuần', 'Week') },
-];
-
-/** "12:55", or with its day "T5 09:00" when that is not today. */
-function resetTime(iso, now) {
-  const at = Date.parse(iso ?? '');
-  if (!(at > now)) return '';
-  const date = new Date(at);
-  if (date.toDateString() === new Date(now).toDateString()) return clock(at);
-  const day = language === 'vi' ? ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][date.getDay()] : date.toLocaleDateString('en-GB', { weekday: 'short' });
-  return `${day} ${clock(at)}`;
-}
-
-const MAX_LIMITS = 3;
-
-/** Claude's usage limits; those of another agent only where Claude reports none. */
-function limitGauges(now) {
-  const quotas = (snapshot?.quotas ?? []).filter(quota => quota.limits.length > 0);
-  const quota = quotas.find(({ agent }) => agent === 'claude') ?? quotas[0];
-  if (!quota) return null;
-  const gauges = quota.limits.map(limit => {
-    // "This week · Opus": the period, then what it is for. For everything together it needs no words.
-    const [name, scope] = limit.label.split(' · ');
-    const rank = PERIODS.findIndex(period => period.names.includes(name));
-    const period = PERIODS[rank]?.label() ?? name;
-    const only = scope && !['mọi model', 'all models'].includes(scope) ? scope : '';
-    return {
-      rank: (rank < 0 ? PERIODS.length : rank) + (only ? 0.5 : 0),
-      label: [period, only].filter(Boolean).join(' '),
-      // For a theme with little room.
-      short: only || period,
-      percent: limit.percent,
-      level: quotaLevel(limit),
-      reset: resetTime(limit.resetsAt, now),
-    };
-  });
-  // Where there is no room for all of them, the fullest ones matter.
-  const fullest = [...gauges].sort((a, b) => b.percent - a.percent).slice(0, MAX_LIMITS);
-  return { title: agentOf(quota.agent).name, gauges: fullest.sort((a, b) => a.rank - b.rank) };
 }
 
 /** "claude-opus-5-6" as people say it: "Opus 5.6". Other names stay as they are. */
@@ -158,7 +111,7 @@ function viewOf(now) {
     pc: pcGauges(),
     trend,
     /** The usage limits, { title, gauges }; null when no agent reports one. */
-    limits: limitGauges(now),
+    limits: limitGauges(snapshot?.quotas ?? [], now),
   };
 }
 

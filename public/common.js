@@ -20,6 +20,19 @@ export function h(tag, attrs, ...children) {
   return node;
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** One of the page's own `<symbol>`s. */
+export function icon(name) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(SVG_NS, 'use');
+  use.setAttribute('href', `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
 /** Only touch the DOM when something changed, so selections and hover states survive updates. */
 export function setText(node, text) {
   if (node.textContent !== text) node.textContent = text;
@@ -42,6 +55,18 @@ export function rebuild(node, data, build) {
   node.replaceChildren(...build().filter(Boolean));
 }
 
+export function meter() {
+  const fill = h('span');
+  const node = h('div', { class: 'meter', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, fill);
+  const set = (label, percent, level) => {
+    setAttr(node, 'aria-label', label);
+    setAttr(node, 'aria-valuenow', percent);
+    setAttr(node, 'data-level', level);
+    fill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+  };
+  return { node, set };
+}
+
 // ---------- formatting ----------
 
 export function duration(ms) {
@@ -56,6 +81,9 @@ export function duration(ms) {
   const days = Math.floor(hours / 24);
   return hours % 24 ? `${days} ${day} ${hours % 24} ${hour}` : `${days} ${day}`;
 }
+
+/** The largest unit alone: "12 phút", "3 giờ". A moment counts as a minute, so nothing ticks by the second. */
+export const roughly = ms => duration(Math.max(60_000, ms)).split(' ').slice(0, 2).join(' ');
 
 /** English only; Vietnamese nouns have no plural. */
 export const plural = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
@@ -110,6 +138,52 @@ export function quotaLevel(limit) {
   if (/crit|exceed|block|reach/.test(severity) || limit.percent >= 90) return 'critical';
   if (/warn/.test(severity) || limit.percent >= 75) return 'warning';
   return null;
+}
+
+// ---------- usage limits in brief ----------
+
+/** What the server calls a limit's period, and how it is written here. */
+const PERIODS = [
+  { names: ['Phiên 5 giờ', '5-hour session'], label: () => t('5 giờ', '5 hours') },
+  { names: ['Tuần này', 'This week'], label: () => t('Tuần', 'Week') },
+];
+
+/** "12:55", or with its day "T5 09:00" when that is not today. */
+function resetTime(iso, now) {
+  const at = Date.parse(iso ?? '');
+  if (!(at > now)) return '';
+  const date = new Date(at);
+  if (date.toDateString() === new Date(now).toDateString()) return clock(at);
+  const day = language === 'vi' ? ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][date.getDay()] : date.toLocaleDateString('en-GB', { weekday: 'short' });
+  return `${day} ${clock(at)}`;
+}
+
+const MAX_LIMITS = 3;
+
+/** Claude's usage limits; those of another agent only where Claude reports none. */
+export function limitGauges(all, now) {
+  const quotas = all.filter(quota => quota.limits.length > 0);
+  const quota = quotas.find(({ agent }) => agent === 'claude') ?? quotas[0];
+  if (!quota) return null;
+  const gauges = quota.limits.map(limit => {
+    // "This week · Opus": the period, then what it is for. For everything together it needs no words.
+    const [name, scope] = limit.label.split(' · ');
+    const rank = PERIODS.findIndex(period => period.names.includes(name));
+    const period = PERIODS[rank]?.label() ?? name;
+    const only = scope && !['mọi model', 'all models'].includes(scope) ? scope : '';
+    return {
+      rank: (rank < 0 ? PERIODS.length : rank) + (only ? 0.5 : 0),
+      label: [period, only].filter(Boolean).join(' '),
+      // For a theme with little room.
+      short: only || period,
+      percent: limit.percent,
+      level: quotaLevel(limit),
+      reset: resetTime(limit.resetsAt, now),
+    };
+  });
+  // Where there is no room for all of them, the fullest ones matter.
+  const fullest = [...gauges].sort((a, b) => b.percent - a.percent).slice(0, MAX_LIMITS);
+  return { title: agentOf(quota.agent).name, gauges: fullest.sort((a, b) => a.rank - b.rank) };
 }
 
 // ---------- the overall state ----------

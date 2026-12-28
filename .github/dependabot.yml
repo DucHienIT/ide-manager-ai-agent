@@ -7,6 +7,13 @@ updates:
     groups:
       dev-dependencies:
         patterns: ['*']
+  - package-ecosystem: cargo
+    directory: /desktop
+    schedule:
+      interval: monthly
+    groups:
+      desktop:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -3,22 +3,10 @@
 // textContent, never through innerHTML.
 
 import {
-  $, agentOf, AGENTS, byUrgency, clock, contextOf, duration, follow, h, hasWorked, overview, pad, plural, quotaLevel, rebuild, runningSubagents, setAttr, setFavicon,
-  setText, stateOf,
+  $, agentOf, AGENTS, byUrgency, clock, contextOf, duration, follow, h, hasWorked, icon, meter, overview, pad, plural, quotaLevel, rebuild, runningSubagents, setAttr,
+  setFavicon, setText, stateOf,
 } from './common.js';
 import { language, localize, setUpLanguage, t } from './i18n.js';
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
-function icon(name) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'icon');
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS(SVG_NS, 'use');
-  use.setAttribute('href', `#i-${name}`);
-  svg.append(use);
-  return svg;
-}
 
 // ---------- formatting ----------
 
@@ -103,18 +91,6 @@ const contextLabel = () => t('Mức đầy của context', 'Context used');
 
 function badge(tone) {
   return h('span', { class: 'badge', 'data-tone': tone }, icon(tone));
-}
-
-function meter() {
-  const fill = h('span');
-  const node = h('div', { class: 'meter', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, fill);
-  const set = (label, percent, level) => {
-    setAttr(node, 'aria-label', label);
-    setAttr(node, 'aria-valuenow', percent);
-    setAttr(node, 'data-level', level);
-    fill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
-  };
-  return { node, set };
 }
 
 // ---------- one session in the list ----------
@@ -630,6 +606,7 @@ function renderChrome(snap) {
 
   // The page may be open on another device, so name the machine it is about.
   setText($('machine'), snap.host.name);
+  setText($('version'), snap.version);
   $('share-btn').hidden = snap.host.lanUrls.length === 0;
   rebuild($('share-urls'), snap.host.lanUrls, () => snap.host.lanUrls.map(shareRow));
   // Only the machine itself is told the code.
@@ -750,6 +727,11 @@ $('code-change').addEventListener('click', async event => {
 });
 
 $('quota-refresh').addEventListener('click', () => void post('/api/quota/refresh', {}));
+
+// Only in the desktop app (desktop/), which puts its widget in this window's place.
+const invoke = window.__TAURI__?.core.invoke;
+$('shrink-btn').hidden = !invoke;
+$('shrink-btn').addEventListener('click', () => void invoke('shrink').catch(console.error));
 
 const themeInputs = [...document.querySelectorAll('input[name="theme"]')];
 let theme = new URLSearchParams(location.search).get('theme') ?? localStorage.getItem('idem-theme');

@@ -23,6 +23,15 @@ npm run typecheck    # type check
 
 Node runs the TypeScript files directly, so there is no build step. After a change in `src/`, restart the app; after a change in `public/`, reload the page. See the [architecture page](docs/architecture.md) for where things are and how to add an agent.
 
+The desktop app in `desktop/` also needs [Rust](https://rustup.rs) and the C++ build tools of Visual Studio. The first build takes a few minutes.
+
+```
+npm run app          # run it, with the server straight from src/
+npm run build:app    # build dist/IDE-Manager-Setup.exe
+```
+
+After a change there, run `cargo fmt`, `cargo clippy` and `cargo test` in `desktop/`.
+
 ## Conventions
 
 - Code, comments and documentation are in English.
@@ -43,8 +52,8 @@ Node runs the TypeScript files directly, so there is no build step. After a chan
 ## Releasing (maintainers)
 
 1. Set the version with `npm version <new version> --no-git-tag-version`, and turn "Unreleased" in `CHANGELOG.md` into the new version.
-2. Commit, then run `npm run build:exe` to build `dist/IDE-Manager.exe` from exactly that commit.
-3. Try the executable.
-4. Create a GitHub release with the tag `v<new version>`, and attach the executable, its SHA-256 checksum and the license of the bundled Node.js.
+2. Commit, then run `npm run build:app` to build `dist/IDE-Manager.exe` and `dist/IDE-Manager-Setup.exe` from exactly that commit.
+3. Try both.
+4. Create a GitHub release with the tag `v<new version>`, and attach both files, their SHA-256 checksums and the license of the bundled Node.js.
 
-Do not commit the executable to the repo.
+Do not commit either file to the repo.

@@ -1,0 +1,197 @@
+/* The widget, a window as wide as `WIDTH` in desktop/src/widget.rs and as tall as its contents.
+   The colours, the font and the meters are the dashboard's: see styles.css. */
+
+html {
+  overflow: hidden;
+}
+.widget {
+  font-size: 13px;
+  line-height: 1.4;
+  user-select: none;
+  cursor: default;
+}
+
+/* ---- the state of everything together ---- */
+.w-head {
+  --field: var(--field-none);
+  --on: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 6px 0 14px;
+  background: var(--field);
+  color: var(--on);
+  transition: background-color 0.4s;
+}
+.w-head[data-state='busy'] { --field: var(--field-busy); }
+.w-head[data-state='idle'] { --field: var(--field-done); }
+.w-head[data-state='waiting'] {
+  --field: var(--field-waiting);
+  --on: var(--on-waiting);
+}
+.w-head h1 {
+  flex: 1;
+  overflow: hidden;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: 40px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w-head button {
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+.w-head button:hover {
+  background: color-mix(in srgb, var(--on) 18%, transparent);
+}
+.w-head :focus-visible {
+  outline-color: var(--on);
+  outline-offset: -2px;
+}
+#fold[aria-expanded='false'] .icon {
+  transform: rotate(180deg);
+}
+
+/* The dashboard's <main> is a page-wide grid. */
+.w-body {
+  display: block;
+  padding: 0;
+  background: var(--surface);
+}
+.w-body[data-stale='true'] {
+  opacity: 0.5;
+}
+
+/* ---- a session: its state, name and time, then the state in words and the context ----
+   Nothing here moves: the widget is on screen all day, and a spinning icon would keep the
+   graphics card awake for as long as a session runs. */
+.w-rows {
+  padding: 4px 0;
+  list-style: none;
+}
+.w-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 0 10px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.w-row:hover {
+  background: var(--sunken);
+}
+.w-row:focus-visible {
+  outline-offset: -2px;
+}
+.w-mark {
+  --tone: var(--text-2);
+  display: grid;
+  grid-row: span 2;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--tone) 14%, var(--surface));
+  color: var(--tone);
+}
+.w-mark .icon {
+  width: 14px;
+  height: 14px;
+}
+[data-tone='busy'] .w-mark { --tone: var(--busy); }
+[data-tone='idle'] .w-mark { --tone: var(--done); }
+[data-tone='waiting'] .w-mark {
+  background: var(--waiting);
+  color: var(--on-waiting);
+}
+.w-row strong,
+.w-state {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w-row strong {
+  font-weight: 600;
+}
+.w-since,
+.w-state,
+.w-context,
+.w-more {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.w-since,
+.w-context {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+[data-tone='waiting'] .w-state {
+  color: var(--text);
+  font-weight: 600;
+}
+.w-context[data-level] {
+  color: var(--text);
+  font-weight: 600;
+}
+.w-context[data-level='critical'] {
+  color: var(--critical);
+}
+.w-more {
+  padding: 4px 14px 6px 48px;
+}
+
+/* ---- usage limits ---- */
+.w-limits {
+  display: grid;
+  gap: 5px;
+  padding: 9px 14px 12px;
+  border-top: 1px solid var(--line);
+}
+.w-limits h2 {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+.w-limit {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 34px 76px;
+  align-items: center;
+  gap: 8px;
+}
+.w-limit > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w-limit .meter {
+  height: 6px;
+}
+.w-limit strong {
+  font-weight: 600;
+  text-align: right;
+}
+.w-limit .reset-at {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.w-limit .reset-at svg {
+  flex: none;
+  width: 11px;
+  height: 11px;
+}

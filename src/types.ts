@@ -129,6 +129,8 @@ export interface Snapshot {
    * LAN access is off). `code` is what they have to type there; null when the reader is such a device.
    */
   host: { name: string; lanUrls: string[]; code: string | null };
+  /** Of IDE Manager itself. */
+  version: string;
 }
 
 /** In bytes. */

@@ -27,9 +27,12 @@
     "serve": "node src/server.ts",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "build:exe": "node scripts/build-exe.ts"
+    "build:exe": "node scripts/build-exe.ts",
+    "app": "tauri dev",
+    "build:app": "node scripts/build-app.ts"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^22.0.0",
     "esbuild": "^0.28.2",
     "postject": "^1.0.0-alpha.6",

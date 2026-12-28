@@ -13,6 +13,7 @@ flowchart LR
   M --> S[server.ts]
   M --> A[alerts.ts]
   S -->|SSE| B[Browser]
+  S -->|SSE| W[Desktop app]
   A --> N[Windows notification]
 ```
 
@@ -42,6 +43,7 @@ src/agent.ts             the interface every agent implements (AgentSource)
 src/monitor.ts           follows the sessions of all sources, detects status changes
 src/alerts.ts            decides when to notify
 src/notify.ts            Windows notifications
+src/desktop.ts           the server's side of the desktop app
 src/programs.ts          full paths of the programs the app starts
 src/pc.ts                processor and memory use for the decor screen
 src/pricing.ts           prices and context window per model
@@ -52,14 +54,33 @@ src/codex/               Codex source: open sessions, rollout reader, usage limi
 src/gemini/              Gemini CLI source: finds and reads chat files
 public/                  dashboard (plain HTML, CSS and JavaScript) and fonts
 public/common.js         what the pages share: DOM helpers, states, the live connection
+public/widget.*          the desktop app's widget
 public/decor.*           decor screen: options, and the `view` its themes draw
 public/decor/            a script and a stylesheet per theme
 public/decor/kit.js      what the themes share: frame loop, session list, figures
 public/decor/lunar.js    Vietnamese lunar date, for the calendar theme
 public/i18n.js           the page's language and the button that switches it
 scripts/build-exe.ts     packs everything into one exe (Node SEA)
+scripts/build-app.ts     builds the desktop app's installer, with that exe inside
+desktop/                 the desktop app (Rust, Tauri)
 test/                    unit tests, run with node --test
 ```
+
+## The desktop app
+
+`desktop/` is a small [Tauri](https://tauri.app) program. It has the windows, the tray icon and the menu; everything they show is a page from `public/`, served by the same server as always.
+
+| File | What it does |
+|---|---|
+| `src/server.rs` | Starts the server with `--desktop` and starts it again if it dies. |
+| `src/widget.rs` | The widget's window: its place, and its height, which the page asks for. |
+| `src/dashboard.rs` | The dashboard's window, and `ide-manager://` links. |
+| `src/tray.rs` | The tray icon and the menu. |
+| `capabilities/` | Which commands each page may call. The dashboard's has only one, to make way for the widget. |
+
+- **Finding the server.** With `--desktop` the server writes one line of JSON to its stdout: `{"origin": "http://127.0.0.1:4680"}`, or `{"error": "..."}` in words for the user. If another copy already serves the dashboard, it gives that copy's address and leaves; the app then waits for that copy to go away and starts its own.
+- **Ending together.** The server ends when its stdin closes. Windows closes it with the app, even after a crash.
+- **Links.** A notification opens `ide-manager://open?s=<session key>`, which the installer registers. Any web page can open such a link, so all it can do is name a session.
 
 ## Texts and languages
 
@@ -70,6 +91,7 @@ There is no dictionary file. Every text of the interface is written with its tra
 | `public/*.html` | `data-en="Settings"` on the element that holds the Vietnamese text, `data-en-label` for an `aria-label` |
 | `public/*.js` | `t('Cài đặt', 'Settings')` from `public/i18n.js` |
 | `src/` | `localized('Tuần này', 'This week')` from `src/language.ts` |
+| `desktop/src/` | `say("Thoát", "Quit")` in `tray.rs` |
 
 The server sends its texts in both languages and each page picks one, so two devices can use different languages at the same time.
 

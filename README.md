@@ -25,11 +25,18 @@ Run a few agents at once and it is easy to lose track: which one is done, and wh
 - 🟡 **See at once which session needs you.** The large band on top is yellow when a session is waiting, blue when sessions are running, green when all are idle.
 - 🔔 **Windows notifications** when a session finishes or waits for you. Click one to open that session.
 - 📊 **Tokens, context and subscription usage limits**, with a warning when the context is nearly full.
+- 🪟 **A desktop widget** that stays on top of your other windows, with no browser tab to keep open.
 - 🎛️ **A decor screen** for the second monitor of a desk or gaming setup, in ten themes.
 - 📱 **Open it on your phone** over the same Wi-Fi, protected by a 6-digit code.
 - 🔒 **Read-only.** It never writes to the agents' sessions or settings, and never reads their credential files.
 
 The interface is available in English and Vietnamese. It starts in Vietnamese; click **English** at the top of the page to switch.
+
+## 🪟 Desktop widget
+
+<img alt="The widget: one session waiting for permission, two running, one done, and the Claude usage limits below" src="docs/images/widget.png" width="340">
+
+The app opens the dashboard in a window of its own and puts an icon in the system tray that is yellow, blue or green like the dashboard. Click **Shrink** to turn it into the widget, a small window that floats over whatever you are working on. Click a session there to go back to the dashboard with its details open. Fold the widget down to one line, drag it anywhere, or let it start with Windows. The [user guide](docs/usage.md#desktop-widget) has the details.
 
 ## 🎛️ Decor screen
 
@@ -41,13 +48,14 @@ A spare monitor, a small strip display or an old tablet can show the time, how b
 
 | | For | How |
 |---|---|---|
-| 📦 **Executable** | Using it right away on Windows | [⬇ **Download IDE-Manager.exe**](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest/download/IDE-Manager.exe) (about 85 MB) and double-click it |
+| 🪟 **App with the widget** | Everyday use on Windows | [⬇ **Download IDE-Manager-Setup.exe**](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest/download/IDE-Manager-Setup.exe) (about 25 MB) and run it. No administrator rights needed |
+| 📦 **Single executable** | Trying it without installing anything | [⬇ **Download IDE-Manager.exe**](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest/download/IDE-Manager.exe) (about 85 MB) and double-click it |
 | 💻 **Source** | Reading or changing the code | See below |
 
-Your browser opens the dashboard, and any agent already used on the machine shows up by itself. Close the console window to stop. Claude Code also needs the `claude` command on your PATH.
+Any agent already used on the machine shows up by itself. The app opens the dashboard in its own window; quit it from the tray icon. The single executable and the source open the dashboard in your browser; close the console window to stop. Claude Code also needs the `claude` command on your PATH.
 
 > [!NOTE]
-> The executable is not code-signed, so Windows may show "Windows protected your PC". Choose **More info** ▸ **Run anyway**. Only download it from this repo's [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) page.
+> Neither download is code-signed, so Windows may show "Windows protected your PC". Choose **More info** ▸ **Run anyway**. Only download them from this repo's [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) page.
 
 **From source.** You need [Node.js](https://nodejs.org) 22.18 or later. There is no `npm install` step, because the app has no runtime dependencies.
 

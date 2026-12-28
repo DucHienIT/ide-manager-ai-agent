@@ -182,6 +182,7 @@ button:disabled {
 }
 .bar-btn {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 7px;
   min-height: 38px;
@@ -337,10 +338,19 @@ h1 {
 .meter[data-level='critical'] { --fill: var(--critical); }
 
 /* ---- body: list on the left, the selected session on the right ---- */
+/* With little to show, the last line still sits at the bottom of the window. */
+#page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
 main {
   display: grid;
+  flex: 1;
   grid-template-columns: minmax(0, 1fr) minmax(400px, 460px);
   align-items: start;
+  align-content: start;
   gap: 0 32px;
   padding: 20px max(24px, calc((100vw - 1480px) / 2)) 48px;
   transition: opacity 0.2s;
@@ -352,6 +362,17 @@ main:has(> .detail[hidden]) {
 /* A dropped connection keeps the last picture on screen, dimmed, instead of blanking it. */
 main[data-stale='true'] {
   opacity: 0.5;
+}
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 0 max(24px, calc((100vw - 1480px) / 2)) 20px;
+}
+.credit a {
+  color: inherit;
+  font-weight: 500;
 }
 .banner {
   grid-column: 1 / -1;
@@ -992,6 +1013,17 @@ input[role='switch']:checked::before {
     font-weight: 500;
   }
 }
+/* The buttons at the top give up their words when these no longer fit, the longest first. */
+@media (max-width: 960px) {
+  #share-btn span {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .bar-btn span {
+    display: none;
+  }
+}
 @media (max-width: 640px) {
   .signal {
     padding: 0 16px 20px;
@@ -999,8 +1031,10 @@ input[role='switch']:checked::before {
   main {
     padding: 12px 16px 40px;
   }
-  .machine,
-  .bar-btn span {
+  .credit {
+    padding: 0 16px 16px;
+  }
+  .machine {
     display: none;
   }
   .topbar {

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { Access, DEVICE_TTL_MS } from './access.ts';
 import type { AgentSource } from './agent.ts';
 import { Alerts } from './alerts.ts';
+import manifest from '../package.json' with { type: 'json' };
 import { packaged, readAsset } from './assets.ts';
 import { fetchQuota, listSessions } from './claude/cli.ts';
 import { claudeHome, findTranscript, projectsDir, sessionsDir } from './claude/paths.ts';
@@ -15,6 +16,7 @@ import { isProcessAlive, readSessionFiles } from './claude/sessionFiles.ts';
 import { ClaudeSource } from './claude/source.ts';
 import { CodexSource } from './codex/source.ts';
 import { dataDir, loadConfig, Settings } from './config.ts';
+import { appLink, tellApp, whenAppIsGone } from './desktop.ts';
 import { GeminiSource } from './gemini/source.ts';
 import { AGENT_NAMES } from './labels.ts';
 import { inLanguage, isLanguage } from './language.ts';
@@ -33,6 +35,8 @@ const config = loadConfig(settings.language);
 const access = new Access({ savedKey: settings.deviceKey, saveKey: key => settings.setDeviceKey(key), now: Date.now });
 /** Where this machine itself opens the dashboard. */
 const origin = `http://127.0.0.1:${config.port}`;
+/** What a click on a notification opens: the board, with that session's details unfolded if one is named. */
+const boardLink = (sessionKey?: string): string => (config.desktop ? appLink(sessionKey) : sessionKey ? `${origin}/#s=${encodeURIComponent(sessionKey)}` : origin);
 const lanUrls = (): string[] => (config.lan ? lanAddresses().map(address => `http://${address}:${config.port}`) : []);
 
 fs.mkdirSync(config.probeCwd, { recursive: true });
@@ -72,8 +76,7 @@ const alerts = new Alerts(
     language: () => settings.language,
     send: (title, body, sessionKey) => {
       console.log(`[${new Date().toLocaleTimeString('vi-VN')}] ${title}`);
-      // Clicking the toast opens the board with that session's details unfolded.
-      void showToast(title, body, `${origin}/#s=${encodeURIComponent(sessionKey)}`).then(result => {
+      void showToast(title, body, boardLink(sessionKey)).then(result => {
         if (!result.ok) console.error(`[${say('thông báo', 'notification')}] ${inLanguage(result.error, settings.language)}`);
       });
     },
@@ -88,6 +91,7 @@ function compose(snap: MonitorSnapshot, local: boolean): Snapshot {
     ...snap,
     settings: { notify: settings.notify, notifySupported: toastSupported },
     host: { name: os.hostname(), lanUrls: lanUrls(), code: local && config.lan ? access.code : null },
+    version: manifest.version,
   };
 }
 
@@ -183,7 +187,7 @@ async function readBody(req: http.IncomingMessage): Promise<Record<string, unkno
 }
 
 /** The pages that show sessions, by address. */
-const PAGES: Record<string, string> = { '/': 'index.html', '/decor': 'decor.html' };
+const PAGES: Record<string, string> = { '/': 'index.html', '/decor': 'decor.html', '/widget': 'widget.html' };
 
 /** The files hold no session data, so anyone may load them; without a pass each of the pages is the code form. */
 async function serveStatic(urlPath: string, allowed: boolean, res: http.ServerResponse): Promise<void> {
@@ -309,7 +313,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
     } else if (url.pathname === '/api/notify/test') {
       const title = say('Thông báo thử', 'Test notification');
       const text = say('IDE Manager sẽ báo ở đây khi một session xong lượt hoặc cần bạn.', 'IDE Manager will tell you here when a session finishes or needs you.');
-      sendJson(res, 200, await showToast(title, text, origin));
+      sendJson(res, 200, await showToast(title, text, boardLink()));
     } else {
       sendJson(res, 404, { error: 'not found' });
     }
@@ -339,8 +343,19 @@ async function alreadyRunning(): Promise<boolean> {
   }
 }
 
+/** Whether that copy also has the widget's page; versions up to 0.3.1 do not. */
+const servesWidget = (): Promise<boolean> =>
+  fetch(`${origin}/widget`, { signal: AbortSignal.timeout(3000) }).then(
+    response => response.ok,
+    () => false,
+  );
+
 function fail(message: string): void {
   console.error(message);
+  if (config.desktop) {
+    tellApp({ error: message }, () => process.exit(1));
+    return;
+  }
   if (!packaged || !process.stdin.isTTY) process.exit(1);
   // Started by double-click: the window closes with the process, taking the message with it.
   console.error(say('\nNhấn Enter để đóng.', '\nPress Enter to close.'));
@@ -352,16 +367,21 @@ server.on('error', (err: NodeJS.ErrnoException) => {
     fail(String(err.stack ?? err));
     return;
   }
-  void alreadyRunning().then(running => {
-    if (running && config.open) {
+  void alreadyRunning().then(async running => {
+    if (running && config.desktop) {
+      // The app shows what the other copy serves, and starts one again when that is gone.
+      if (await servesWidget()) tellApp({ origin }, () => process.exit(0));
+      else fail(say('Một bản IDE Manager cũ đang chạy. Hãy đóng nó rồi mở lại ứng dụng.', 'An older IDE Manager is running. Close it, then open the app again.'));
+    } else if (running && config.open) {
       openBrowser(origin);
       // Give the detached launcher a moment before the process goes away.
       setTimeout(() => process.exit(0), 500);
     } else if (running) {
       fail(`${say('IDE Manager đã chạy sẵn', 'IDE Manager is already running')}: ${origin}`);
     } else {
-      const file = path.join(config.rootDir, 'monitor.config.json');
-      fail(
+      const file = path.join(config.desktop && packaged ? dataDir : config.rootDir, 'monitor.config.json');
+      if (config.desktop) fail(say(`Cổng ${config.port} đang bị chương trình khác dùng. Đặt "port" khác trong ${file}`, `Port ${config.port} is in use by another program. Set another "port" in ${file}`));
+      else fail(
         say(
           `Cổng ${config.port} đang bị chương trình khác dùng. Đổi cổng bằng --port 4681, hoặc đặt "port" trong ${file}`,
           `Port ${config.port} is in use by another program. Use another one with --port 4681, or set "port" in ${file}`,
@@ -380,6 +400,10 @@ function openBrowser(url: string): void {
 
 server.listen(config.port, config.lan ? '0.0.0.0' : '127.0.0.1', () => {
   monitor.start();
+  if (config.desktop) {
+    tellApp({ origin });
+    return;
+  }
   const running = say(`IDE Manager đang chạy  (${packaged ? 'đóng cửa sổ này' : 'Ctrl+C'} để dừng)`, `IDE Manager is running  (${packaged ? 'close this window' : 'Ctrl+C'} to stop)`);
   console.log(`${running}\n`);
   console.log(`${say('  Máy này:            ', '  This machine:   ')}${origin}`);
@@ -405,3 +429,5 @@ function shutdown(): void {
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
+// At once, so that an installer that has just closed the app can replace this program too.
+if (config.desktop) whenAppIsGone(() => process.exit(0));

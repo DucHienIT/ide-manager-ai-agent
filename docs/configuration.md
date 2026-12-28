@@ -4,7 +4,7 @@ The app works without any configuration. When a value is set in more than one pl
 
 ## Command-line options
 
-These work with both `IDE-Manager.exe` and `npm start -- ...`:
+These work with both `IDE-Manager.exe` and `npm start -- ...`. The app with the widget takes none; use the file below.
 
 | Option | Effect |
 |---|---|
@@ -18,7 +18,7 @@ These work with both `IDE-Manager.exe` and `npm start -- ...`:
 
 ## monitor.config.json
 
-Create this file in the root of the source tree. With the executable, put it in `%LOCALAPPDATA%\IDE-Manager`, or next to the executable; if both exist, the first one wins key by key. Every key is optional; the defaults are shown below. Restart the app after changing it.
+Create this file in the root of the source tree. With the app or the executable, put it in `%LOCALAPPDATA%\IDE-Manager`, or next to the executable; if both exist, the first one wins key by key. Every key is optional; the defaults are shown below. Restart the app after changing it.
 
 ```json
 {
@@ -56,6 +56,8 @@ Create this file in the root of the source tree. With the executable, put it in 
 
 ## What the app saves
 
-The app saves the notification setting, the language and the key that remembers signed-in devices in `settings.json`. That file is in `data/` when running from source, and in `%LOCALAPPDATA%\IDE-Manager` when running the executable. If you delete it, every device has to enter the code again.
+The app saves the notification setting, the language and the key that remembers signed-in devices in `settings.json`. That file is in `data/` when running from source, and in `%LOCALAPPDATA%\IDE-Manager` when running the app or the executable. If you delete it, every device has to enter the code again.
+
+The app also keeps the place of its windows and whether the widget is always on top in `%APPDATA%\io.github.duchienit.ide-manager`.
 
 The language has no key in `monitor.config.json`; change it with the button at the top of the page.

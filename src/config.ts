@@ -11,6 +11,8 @@ export interface Config {
   port: number;
   /** Open the dashboard in the default browser on start. */
   open: boolean;
+  /** Started by the desktop app, which has windows of its own. See desktop.ts. */
+  desktop: boolean;
   /** Which AI tools to watch. One that was never used on this machine is skipped by itself. */
   agents: AgentId[];
   /** How to invoke Claude Code. A full path works too. */
@@ -42,6 +44,7 @@ const defaults: Config = {
   lan: true,
   port: 4680,
   open: packaged,
+  desktop: false,
   agents: [...AGENT_IDS],
   claudeCommand: 'claude',
   listIntervalMs: 5_000,
@@ -95,7 +98,7 @@ export function readConfigFile(language: Language, besideApp: string, ownFolder:
   return { ...values, ...readJson(path.join(ownFolder, CONFIG_FILE), language) };
 }
 
-/** Defaults, overridden by monitor.config.json, then by PORT / --port / --open / --no-open / --lan / --local. */
+/** Defaults, overridden by monitor.config.json, then by PORT / --port / --open / --no-open / --lan / --local / --desktop. */
 export function loadConfig(language: Language, argv: string[] = process.argv.slice(2), env: NodeJS.ProcessEnv = process.env): Config {
   const file = readConfigFile(language, rootDir, packaged ? dataDir : null);
   const fileNotify = typeof file.notify === 'object' && file.notify !== null ? (file.notify as Record<string, unknown>) : {};
@@ -121,11 +124,13 @@ export function loadConfig(language: Language, argv: string[] = process.argv.sli
     else if (arg === '--no-open') config.open = false;
     else if (arg === '--lan') config.lan = true;
     else if (arg === '--local') config.lan = false;
+    else if (arg === '--desktop') config.desktop = true;
     else if (arg === '--port') {
       const port = Number(argv[++i]);
       if (Number.isInteger(port) && port > 0) config.port = port;
     }
   }
+  if (config.desktop) config.open = false;
   return config;
 }
 

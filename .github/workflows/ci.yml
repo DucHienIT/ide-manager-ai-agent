@@ -29,3 +29,15 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  desktop:
+    name: Desktop app
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo fmt --check
+      - run: cargo clippy --locked -- -D warnings
+      - run: cargo test --locked
