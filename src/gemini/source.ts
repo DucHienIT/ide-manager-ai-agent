@@ -1,16 +1,18 @@
 // Gemini CLI, and the VS Code extension's agent mode, which is the same program. It keeps no list
 // of running sessions and holds no locks, so all there is to go by is what a conversation's file
-// says and when it was last written to.
+// says, when it was last written to, and whether a Gemini process is still running.
 
 import path from 'node:path';
 import type { AgentSession, AgentSource, SessionDetails } from '../agent.ts';
 import { oneLine } from '../json.ts';
+import { isProcessAlive } from '../claude/sessionFiles.ts';
 import { type Localized, localized } from '../language.ts';
 import { baseName, isDirectory } from '../paths.ts';
 import { contextWindowOf } from '../pricing.ts';
 import { addUsage, emptyUsage, type SessionStatus, type SourceHealth, type SubagentView } from '../types.ts';
 import { ChatTail } from './chat.ts';
 import { type ChatFile, geminiHome, listChats, listSubagentChats, projectRoot } from './files.ts';
+import { type GeminiProcess, listGeminiProcesses, ProcessBook } from './processes.ts';
 
 /** A reply followed by this much silence is the end of the turn; sooner, a tool call may still come. */
 const REPLY_SETTLE_MS = 8_000;
@@ -25,6 +27,8 @@ class GeminiSession implements AgentSession {
   readonly key: string;
   status: SessionStatus = 'unknown';
   statusSince: number | null = null;
+  /** What `writtenAt` was when the session was found closed; null while it is open. */
+  private closedAt: number | null = null;
   private readonly chat: ChatFile;
   private readonly tail: ChatTail;
   private readonly cwd: string;
@@ -43,6 +47,25 @@ class GeminiSession implements AgentSession {
   /** Every start of the extension leaves a file behind in which nobody has asked for anything. */
   get used(): boolean {
     return this.read.prompts > 0;
+  }
+
+  /**
+   * Not the file's own time: on its next start Gemini adds a title to a conversation closed earlier.
+   */
+  private get writtenAt(): number {
+    return this.tail.lastActivityAt ?? this.chat.modifiedAt;
+  }
+
+  get closed(): boolean {
+    return this.closedAt !== null;
+  }
+
+  /** A closed session stays closed until something is added to it, so it costs no further look at the processes. */
+  async checkOpen(processes: ProcessBook, now: number): Promise<void> {
+    // How the extension starts its agent is up to VS Code, so for its sessions silence has to do.
+    if (this.tail.sessionId === EXTENSION_ID || this.closedAt === this.writtenAt) return;
+    const { writtenAt } = this;
+    this.closedAt = (await processes.mayBeOpen(writtenAt, now)) ? null : writtenAt;
   }
 
   async poll(now: number): Promise<void> {
@@ -139,13 +162,15 @@ export class GeminiSource implements AgentSource {
   readonly agent = 'gemini';
   readonly watchDir = null;
   private readonly home: string;
-  /** Closing Gemini leaves no trace, so a conversation leaves the board after this much silence. */
+  /** For a session that was closed while another Gemini goes on running: it leaves the board after this much silence. */
   private readonly quietMs: number;
+  private readonly processes: ProcessBook;
   private sessions = new Map<string, GeminiSession>();
 
-  constructor(options: { quietMs: number; home?: string }) {
+  constructor(options: { quietMs: number; home?: string; listProcesses?: () => Promise<GeminiProcess[] | null>; isAlive?: (pid: number) => boolean }) {
     this.home = options.home ?? geminiHome();
     this.quietMs = options.quietMs;
+    this.processes = new ProcessBook(options.listProcesses ?? listGeminiProcesses, options.isAlive ?? isProcessAlive);
   }
 
   installed(): boolean {
@@ -158,11 +183,13 @@ export class GeminiSource implements AgentSource {
       if (now - chat.modifiedAt > this.quietMs) continue;
       const session = this.sessions.get(chat.id) ?? new GeminiSession(chat);
       // The status comes from the file, so nothing is listed before its file has been read.
-      if (!session.used) await session.poll(now).catch(() => {});
+      // The monitor polls only what is on the board; a closed one may have been taken up again.
+      if (!session.used || session.closed) await session.poll(now).catch(() => {});
+      if (session.used) await session.checkOpen(this.processes, now);
       next.set(chat.id, session);
     }
     this.sessions = next;
-    return [...next.values()].filter(session => session.used);
+    return [...next.values()].filter(session => session.used && !session.closed);
   }
 
   health(): SourceHealth {

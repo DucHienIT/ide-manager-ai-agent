@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { type GeminiProcess, isGemini, listGeminiProcesses, parsePs, parseWindows } from '../src/gemini/processes.ts';
 import { GeminiSource } from '../src/gemini/source.ts';
 import { inLanguage, localized } from '../src/language.ts';
 import { Monitor, type Transition } from '../src/monitor.ts';
@@ -31,8 +32,13 @@ function harness(t: TestContext, content: string, name = 'session-2026-12-26T10-
   fs.mkdirSync(folder);
   fs.writeFileSync(path.join(project, '.project_root'), process.platform === 'win32' ? folder.toLowerCase() : folder);
   const file = path.join(chats, `${name}.jsonl`);
-  const world = { now: T0 };
-  const monitor = new Monitor([new GeminiSource({ home, quietMs: 30 * 60_000 })], { listIntervalMs: 5_000, tailIntervalMs: 1_000, quotaIntervalMs: 0, now: () => world.now });
+  const world = { now: T0, running: [{ pid: 1, startedAt: T0 }] as GeminiProcess[] | null, scans: 0 };
+  const monitor = new Monitor([new GeminiSource({
+    home,
+    quietMs: 30 * 60_000,
+    listProcesses: async () => (world.scans++, world.running),
+    isAlive: pid => world.running?.some(p => p.pid === pid) ?? false,
+  })], { listIntervalMs: 5_000, tailIntervalMs: 1_000, quotaIntervalMs: 0, now: () => world.now });
   const transitions: Transition[] = [];
   monitor.on('transition', change => transitions.push(change));
   const step = async (seconds: number, more = '') => {
@@ -44,7 +50,7 @@ function harness(t: TestContext, content: string, name = 'session-2026-12-26T10-
   };
   fs.writeFileSync(file, content);
   fs.utimesSync(file, T0 / 1000, T0 / 1000);
-  return { chats, monitor, transitions, step };
+  return { chats, world, monitor, transitions, step };
 }
 
 test('a session in which nobody has asked for anything is not shown', async t => {
@@ -120,4 +126,54 @@ test('subagents are counted with the session that started them', async t => {
 test('a session of the VS Code extension is named as such', async t => {
   const { step } = harness(t, head('a2a-server') + person(1, 'p1', 'go'), 'session-2026-12-26T10-00-a2a-serv');
   assert.equal((await step(2))?.entrypoint, 'gemini-vscode');
+});
+
+test('a session closed in the middle of a turn leaves the board, and returns when taken up again', async t => {
+  const { step, world, transitions } = harness(t, head() + person(1, 'p1', 'hi'));
+  assert.equal((await step(5))?.status, 'busy');
+  await step(10);
+  assert.equal(world.scans, 1, 'a process known to be running is not looked for again');
+
+  world.running = [];
+  assert.equal(await step(15), undefined);
+  assert.equal(await step(20), undefined);
+  assert.equal(world.scans, 2, 'nor is one known to be gone');
+  assert.deepEqual(transitions, [], 'being closed is not a finished turn');
+
+  world.running = [{ pid: 2, startedAt: T0 + 60_000 }];
+  assert.equal(await step(65, line({ $set: { summary: 'Say hi' } })), undefined, 'the next start of Gemini adds a title to it');
+  assert.equal((await step(71, person(70, 'p2', 'go on')))?.status, 'busy');
+});
+
+test('without a list of processes, a session counts as open', async t => {
+  const { step, world } = harness(t, head() + person(1, 'p1', 'hi'));
+  world.running = null;
+  assert.equal((await step(5))?.status, 'busy');
+  assert.equal((await step(10))?.status, 'busy');
+  assert.equal(world.scans, 1, 'a failed look is not repeated at once');
+});
+
+test('a session of the VS Code extension does not depend on the processes', async t => {
+  const { step, world } = harness(t, head('a2a-server') + person(1, 'p1', 'go'));
+  world.running = [];
+  assert.equal((await step(5))?.status, 'busy');
+});
+
+test('telling Gemini from other programs', () => {
+  const npm = String.raw`"C:\Program Files\nodejs\node.exe" "C:\Users\me\AppData\Roaming\npm\node_modules\@google\gemini-cli\bundle\gemini.js"`;
+  assert.equal(isGemini('node.exe', npm), true);
+  assert.equal(isGemini('node', 'node --no-warnings /opt/homebrew/bin/gemini -m flash'), true);
+  assert.equal(isGemini('gemini.exe', 'gemini.exe'), true);
+  assert.equal(isGemini('node.exe', null), true, 'could be one run as administrator');
+  assert.equal(isGemini('node.exe', 'node server/index.js'), false);
+  assert.equal(isGemini('node', 'node /srv/my-gemini-app/index.js'), false);
+  assert.equal(isGemini('Code.exe', npm), false);
+
+  assert.deepEqual(parseWindows(JSON.stringify([{ pid: 7, name: 'node.exe', command: npm, startedAt: T0 }, { pid: 8, name: 'node.exe', command: 'node x.js', startedAt: T0 }])), [{ pid: 7, startedAt: T0 }]);
+  const ps = '    1 Mon Dec 28 08:00:00 2026 /sbin/launchd\n  123 Mon Dec 28 16:01:14 2026 node /usr/local/bin/gemini\n';
+  assert.deepEqual(parsePs(ps), [{ pid: 123, startedAt: new Date(2026, 11, 28, 16, 1, 14).getTime() }]);
+});
+
+test('the system answers when asked for its processes', async () => {
+  assert.ok(Array.isArray(await listGeminiProcesses()));
 });

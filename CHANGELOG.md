@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- A Gemini session that was closed in the middle of a turn stayed on the dashboard as **Running** for up to 30 minutes. It now leaves within seconds of Gemini being closed. If another Gemini that was already open keeps running, it can still take until `geminiQuietMinutes`.
+
 ## [0.5.0] - 2026-12-28
 
 ### Added

@@ -22,7 +22,7 @@ export interface Config {
   tailIntervalMs: number;
   /** Seconds between usage-limit checks. 0 = only when asked from the page. */
   quotaIntervalSec: number;
-  /** Gemini does not say when a session is closed, so one leaves the board after this much silence. */
+  /** Gemini does not say which session was closed, so one leaves the board after this much silence at the latest. */
   geminiQuietMinutes: number;
   notify: {
     /** A turn shorter than this ends without a notification. */

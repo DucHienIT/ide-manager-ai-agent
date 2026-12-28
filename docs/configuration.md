@@ -41,7 +41,7 @@ Create this file in the root of the source tree. With the app, put it in `%LOCAL
 | `claudeCommand` | How to run Claude Code: a command name or a full path. |
 | `listIntervalMs` | Time between two checks of the session list, at least 500. Most status changes are picked up at once, without waiting for this. |
 | `quotaIntervalSec` | Time between two checks of the usage limits. Set to `0` to check only when you click **Refresh**. |
-| `geminiQuietMinutes` | How long a Gemini session can be silent before it leaves the dashboard. Only Gemini needs this, because it does not say when a session is closed. |
+| `geminiQuietMinutes` | How long a Gemini session can be silent before it leaves the dashboard. A session also leaves once no Gemini process is running that could have written it; this covers the other cases, such as one of two open sessions being closed. |
 | `notify.minBusySeconds` | A turn shorter than this ends without a notification. |
 | `notify.settleMs` | How long a session must stay idle before it is reported as finished. This avoids a false report when it goes straight on to queued work. |
 

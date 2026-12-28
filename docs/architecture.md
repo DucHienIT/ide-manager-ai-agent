@@ -26,7 +26,8 @@ flowchart LR
 | Claude: usage limits | `claude -p /usage --safe-mode ...` | Spends no model tokens. Runs in `%TEMP%\ide-manager-quota-probe`. |
 | Codex: open sessions | `~/.codex/thread-writer-locks/` | On Windows, Codex keeps a file here locked for as long as a session is open. The app only tries to read it to see whether it is locked. |
 | Codex: status, tokens, context, usage limits, questions | `~/.codex/sessions/<year>/<month>/<day>/rollout-*.jsonl` | Internal format, checked with version 0.180. |
-| Gemini: everything | `~/.gemini/tmp/<project>/chats/session-*.jsonl` | Internal format, checked with version 0.50. The status is inferred from the file's contents. |
+| Gemini: open sessions | The system's process list (`Win32_Process` through PowerShell, `ps` elsewhere) | Read only when a session is new or its process is gone. |
+| Gemini: everything else | `~/.gemini/tmp/<project>/chats/session-*.jsonl` | Internal format, checked with version 0.50. The status is inferred from the file's contents. |
 | How busy the PC is | Node's `os` | Measured every 2 seconds, and only while a decor screen is open. |
 | Context window per model | `src/pricing.ts` | Read on 2026-12-26. This file also converts tokens to API prices, but the dashboard does not show prices. |
 
@@ -51,7 +52,7 @@ src/jsonl.ts             incremental reader for a growing JSONL file
 src/usage.ts             adds up tokens, drops duplicate records
 src/claude/              Claude Code source: `claude` command, transcripts, subagents
 src/codex/               Codex source: open sessions, rollout reader, usage limits
-src/gemini/              Gemini CLI source: finds and reads chat files
+src/gemini/              Gemini CLI source: finds and reads chat files, looks for running processes
 public/                  dashboard (plain HTML, CSS and JavaScript) and fonts
 public/common.js         what the pages share: DOM helpers, states, the live connection
 public/widget.*          the desktop app's widget
