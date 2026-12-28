@@ -2,23 +2,13 @@
 // Session names, prompts and replies are untrusted text: they only ever reach the page through
 // textContent, never through innerHTML.
 
+import {
+  $, agentOf, AGENTS, byUrgency, clock, contextOf, duration, follow, h, hasWorked, overview, pad, plural, quotaLevel, rebuild, runningSubagents, setAttr, setFavicon,
+  setText, stateOf,
+} from './common.js';
 import { language, localize, setUpLanguage, t } from './i18n.js';
 
-const $ = id => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
-
-// ---------- small DOM helpers ----------
-
-function h(tag, attrs, ...children) {
-  const node = document.createElement(tag);
-  for (const [name, value] of Object.entries(attrs ?? {})) {
-    if (value === null || value === undefined || value === false) continue;
-    if (name === 'class') node.className = value;
-    else node.setAttribute(name, value === true ? '' : String(value));
-  }
-  for (const child of children.flat()) if (child !== null && child !== undefined && child !== false) node.append(child);
-  return node;
-}
 
 function icon(name) {
   const svg = document.createElementNS(SVG_NS, 'svg');
@@ -28,28 +18,6 @@ function icon(name) {
   use.setAttribute('href', `#i-${name}`);
   svg.append(use);
   return svg;
-}
-
-/** Only touch the DOM when something changed, so selections and hover states survive updates. */
-function setText(node, text) {
-  if (node.textContent !== text) node.textContent = text;
-}
-
-function setAttr(node, name, value) {
-  if (value === null || value === undefined || value === false) {
-    if (node.hasAttribute(name)) node.removeAttribute(name);
-  } else if (node.getAttribute(name) !== String(value)) {
-    node.setAttribute(name, String(value));
-  }
-}
-
-/** Replaces a node's children, but only when the data they were built from, or the language, has changed. */
-const signatures = new WeakMap();
-function rebuild(node, data, build) {
-  const signature = JSON.stringify([language, data]);
-  if (signatures.get(node) === signature) return;
-  signatures.set(node, signature);
-  node.replaceChildren(...build().filter(Boolean));
 }
 
 // ---------- formatting ----------
@@ -70,28 +38,6 @@ function compact(n) {
 
 const exact = n => Math.round(n).toLocaleString('en-US');
 
-function duration(ms) {
-  const seconds = Math.max(0, Math.round(ms / 1000));
-  const [second, hour, day] = [t('giây', 'sec'), t('giờ', 'h'), t('ngày', 'd')];
-  const minute = t('phút', 'min');
-  if (seconds < 60) return `${seconds} ${second}`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes} ${minute}`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return minutes % 60 ? `${hours} ${hour} ${minutes % 60} ${minute}` : `${hours} ${hour}`;
-  const days = Math.floor(hours / 24);
-  return hours % 24 ? `${days} ${day} ${hours % 24} ${hour}` : `${days} ${day}`;
-}
-
-/** English only; Vietnamese nouns have no plural. */
-const plural = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
-
-const pad = n => String(n).padStart(2, '0');
-const clock = ts => {
-  const d = new Date(ts);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-
 function dayAndClock(ts) {
   const d = new Date(ts);
   const startOfDay = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -101,13 +47,6 @@ function dayAndClock(ts) {
   const day = near ?? t(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}`, d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
   return `${day} ${t('lúc', 'at')} ${clock(ts)}`;
 }
-
-const AGENTS = {
-  claude: { name: 'Claude', product: 'Claude Code', compact: '/compact' },
-  codex: { name: 'Codex', product: 'Codex', compact: '/compact' },
-  gemini: { name: 'Gemini', product: 'Gemini CLI', compact: '/compress' },
-};
-const agentOf = id => AGENTS[id] ?? { name: id, product: id, compact: '/compact' };
 
 const ENTRY_LABELS = {
   cli: 'Terminal', 'claude-vscode': 'VS Code', 'sdk-cli': 'Headless', 'claude-desktop': 'Desktop',
@@ -130,24 +69,7 @@ function firstLine(text, max) {
 const promptSide = t => t.input + t.cacheRead + t.cacheWrite5m + t.cacheWrite1h;
 const outputOf = s => s.usage.tokens.output + s.subagentUsage.tokens.output;
 const inputOf = s => promptSide(s.usage.tokens) + promptSide(s.subagentUsage.tokens);
-const runningSubagents = s => s.subagents.filter(a => a.state === 'running').length;
 const subagentsRunning = n => t(`${n} subagent đang chạy`, `${plural(n, 'subagent')} running`);
-const hasWorked = s => Boolean(s.lastPrompt) || s.prompts > 0;
-
-/** `tone` is the state as the page draws it: its icon, its colour and its word. */
-function stateOf(s) {
-  switch (s.status) {
-    case 'busy':
-      return { tone: 'busy', label: t('Đang chạy', 'Running') };
-    case 'waiting':
-      return { tone: 'waiting', label: t('Chờ bạn', 'Waiting for you') };
-    case 'idle':
-      return hasWorked(s) ? { tone: 'idle', label: t('Xong lượt', 'Done') } : { tone: 'ended', label: t('Chưa có việc', 'No task yet') };
-    default:
-      return { tone: 'unknown', label: t('Không rõ', 'Unknown') };
-  }
-}
-
 const noPrompt = () => t('Chưa có yêu cầu nào.', 'No prompt yet.');
 
 function sinceText(s, now) {
@@ -176,14 +98,6 @@ function activity(s) {
 }
 
 const tokensOut = n => t(`${compact(n)} token ra`, `${compact(n)} tokens out`);
-
-/** How full the model's window is, or null when either number is unknown. */
-function contextOf(s) {
-  if (!s.contextTokens || !s.contextWindow) return null;
-  const ratio = s.contextTokens / s.contextWindow;
-  const level = ratio >= 0.9 ? 'critical' : ratio >= 0.7 ? 'warning' : null;
-  return { percent: Math.round(ratio * 100), level };
-}
 
 const contextLabel = () => t('Mức đầy của context', 'Context used');
 
@@ -517,13 +431,6 @@ function keepSelection(snap) {
 
 // ---------- the signal ----------
 
-const FAVICON = {
-  waiting: ['#ffb41f', '<path d="M16 7v10" stroke="#1f1500" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="24" r="2.4" fill="#1f1500"/>'],
-  busy: ['#1550cc', '<path d="M16 8a8 8 0 1 0 8 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>'],
-  idle: ['#0a6a45', '<path d="M9 16.6l5 5L23.4 11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>'],
-  none: ['#5e6268', '<path d="M10 16h12" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'],
-};
-
 /** The tools being watched, as a phrase. With none found, all that could be. */
 function agentList(snap) {
   const names = (snap.agents.length ? snap.agents : Object.keys(AGENTS)).map(id => agentOf(id).product);
@@ -533,11 +440,8 @@ function agentList(snap) {
 function renderSignal(snap) {
   const { sessions } = snap;
   const waiting = sessions.filter(s => s.status === 'waiting');
-  const busy = sessions.filter(s => s.status === 'busy').length;
-  const resting = sessions.filter(s => s.status === 'idle');
-  const idle = resting.length;
+  const { state, headline, busy, idle } = overview(sessions);
   const subagents = sessions.reduce((n, s) => n + runningSubagents(s), 0);
-  const state = waiting.length ? 'waiting' : busy ? 'busy' : idle ? 'idle' : 'none';
 
   const busyText = busy ? t(`${busy} đang chạy`, `${busy} running`) : '';
   const idleText = idle ? t(`${idle} đang rảnh`, `${idle} idle`) : '';
@@ -546,15 +450,11 @@ function renderSignal(snap) {
     const text = parts.filter(Boolean).join(' · ');
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
-  const allDone = idle === 1 ? t('Session đã xong lượt', 'The session is done') : t(`Cả ${idle} session đã xong lượt`, `All ${idle} sessions are done`);
-  const [headline, subline] = {
-    waiting: [t(`${waiting.length} session đang chờ bạn`, `${plural(waiting.length, 'session')} waiting for you`), sentence([busyText, idleText])],
-    busy: [t(`${busy} session đang chạy`, `${plural(busy, 'session')} running`), sentence([subagentText, idleText])],
-    idle: [resting.every(hasWorked) ? allDone : t(`${idle} session đang rảnh`, `${plural(idle, 'session')} idle`), t('Sẵn sàng nhận việc tiếp theo', 'Ready for the next task')],
-    none: [
-      t('Chưa có session nào đang mở', 'No sessions open'),
-      t(`Mở ${agentList(snap)} ở bất kỳ thư mục nào, session sẽ tự hiện ở đây`, `Open ${agentList(snap)} in any folder and the session will show up here`),
-    ],
+  const subline = {
+    waiting: sentence([busyText, idleText]),
+    busy: sentence([subagentText, idleText]),
+    idle: t('Sẵn sàng nhận việc tiếp theo', 'Ready for the next task'),
+    none: t(`Mở ${agentList(snap)} ở bất kỳ thư mục nào, session sẽ tự hiện ở đây`, `Open ${agentList(snap)} in any folder and the session will show up here`),
   }[state];
 
   setAttr($('signal'), 'data-state', state);
@@ -572,18 +472,10 @@ function renderSignal(snap) {
   );
 
   document.title = waiting.length ? `(${waiting.length} ${t('chờ bạn', 'waiting')}) IDE Manager` : busy ? `IDE Manager · ${busyText}` : 'IDE Manager';
-  const [fill, mark] = FAVICON[state];
-  setAttr($('favicon'), 'href', `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="${fill}"/>${mark}</svg>`)}`);
+  setFavicon(state);
 }
 
 // ---------- quota ----------
-
-function quotaLevel(limit) {
-  const severity = (limit.severity ?? '').toLowerCase();
-  if (/crit|exceed|block|reach/.test(severity) || limit.percent >= 90) return 'critical';
-  if (/warn/.test(severity) || limit.percent >= 75) return 'warning';
-  return null;
-}
 
 function resetText(iso, now) {
   const at = Date.parse(iso);
@@ -675,16 +567,12 @@ function renderAgentFilter(snap) {
   );
 }
 
-/** Sessions that need the user, then those at work, then the rest; each group in the order it was opened. */
-const RANK = { waiting: 0, busy: 1 };
-const rankOf = s => RANK[s.status] ?? 2;
-
 function renderRows(snap, now) {
   const list = $('rows');
   const focused = list.contains(document.activeElement) ? document.activeElement : null;
   renderAgentFilter(snap);
   setAttr($('main'), 'data-agents', severalAgents(snap) ? 'several' : null);
-  const ordered = [...snap.sessions].sort((a, b) => rankOf(a) - rankOf(b));
+  const ordered = byUrgency(snap.sessions);
   let previous = null;
   for (const s of ordered) {
     let row = rows.get(s.key);
@@ -823,27 +711,7 @@ setUpLanguage($('lang-btn'), () => {
 });
 writeLabels();
 
-// First paint from a plain request, so the page fills in even before the event stream is up.
-fetch('/api/state')
-  .then(response => (response.ok ? response.json() : null))
-  .then(snap => {
-    if (snap && !snapshot) render(snap);
-  })
-  .catch(() => {});
-
-const events = new EventSource('/api/events');
-events.addEventListener('state', event => {
-  setConnection('live');
-  render(JSON.parse(event.data));
-});
-events.onerror = async () => {
-  setConnection('lost');
-  // The browser gives up for good when the server refuses. If that is because the code was
-  // changed, loading the page again brings up the form for the new one.
-  if (events.readyState !== EventSource.CLOSED) return;
-  const response = await fetch('/api/state').catch(() => null);
-  if (response?.status === 401) location.reload();
-};
+follow({ onState: render, onConnection: setConnection });
 
 async function post(path, body) {
   try {

@@ -8,7 +8,7 @@ const publicDir = path.resolve(import.meta.dirname, '..', 'public');
 const VIETNAMESE = /[\u00C0-\u1EF9]/;
 
 test('every Vietnamese text in the HTML has its English beside it', () => {
-  for (const name of ['index.html', 'login.html']) {
+  for (const name of ['index.html', 'login.html', 'decor.html']) {
     const html = fs.readFileSync(path.join(publicDir, name), 'utf8');
     assert.match(html, /<html lang="vi">/, 'the server puts the saved language in this place');
     for (const [tag, text] of [...html.matchAll(/<[^<>]*>([^<>]*)/g)].map(m => [m[0], m[1] ?? ''] as const)) {

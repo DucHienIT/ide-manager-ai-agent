@@ -1,0 +1,456 @@
+/* The decor screen. styles.css has the panel, buttons and switches; here are the stage and
+   what its themes share; each has a file of its own in decor/. Sizes are shares of the stage (cqw, cqh), so that a theme fills any screen: a normal
+   monitor, a 32:9 strip, a phone standing up. */
+
+/* Fonts under the SIL Open Font License (fonts/LICENSE.txt). A browser loads only those the theme uses. */
+@font-face { font-family: 'VT323'; font-weight: 400; font-display: swap; src: url('/fonts/vt323-vietnamese-400.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'VT323'; font-weight: 400; font-display: swap; src: url('/fonts/vt323-latin-400.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 500; font-display: swap; src: url('/fonts/barlow-condensed-vietnamese-500.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 500; font-display: swap; src: url('/fonts/barlow-condensed-latin-500.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-display: swap; src: url('/fonts/barlow-condensed-vietnamese-600.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-display: swap; src: url('/fonts/barlow-condensed-latin-600.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Tilt Neon'; font-weight: 400; font-display: swap; src: url('/fonts/tilt-neon-vietnamese-400.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Tilt Neon'; font-weight: 400; font-display: swap; src: url('/fonts/tilt-neon-latin-400.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Chakra Petch'; font-weight: 500; font-display: swap; src: url('/fonts/chakra-petch-vietnamese-500.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Chakra Petch'; font-weight: 500; font-display: swap; src: url('/fonts/chakra-petch-latin-500.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Chakra Petch'; font-weight: 600; font-display: swap; src: url('/fonts/chakra-petch-vietnamese-600.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Chakra Petch'; font-weight: 600; font-display: swap; src: url('/fonts/chakra-petch-latin-600.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Bitter'; font-weight: 500; font-display: swap; src: url('/fonts/bitter-vietnamese-500.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Bitter'; font-weight: 500; font-display: swap; src: url('/fonts/bitter-latin-500.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Bitter'; font-weight: 700; font-display: swap; src: url('/fonts/bitter-vietnamese-700.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Bitter'; font-weight: 700; font-display: swap; src: url('/fonts/bitter-latin-700.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Bitter'; font-weight: 900; font-display: swap; src: url('/fonts/bitter-vietnamese-900.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Bitter'; font-weight: 900; font-display: swap; src: url('/fonts/bitter-latin-900.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'EB Garamond'; font-weight: 500; font-display: swap; src: url('/fonts/eb-garamond-vietnamese-500.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'EB Garamond'; font-weight: 500; font-display: swap; src: url('/fonts/eb-garamond-latin-500.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'EB Garamond'; font-weight: 500; font-display: swap; src: url('/fonts/eb-garamond-greek-500.woff2') format('woff2'); unicode-range: U+370-3FF; }
+@font-face { font-family: 'Philosopher'; font-weight: 400; font-display: swap; src: url('/fonts/philosopher-vietnamese-400.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Philosopher'; font-weight: 400; font-display: swap; src: url('/fonts/philosopher-latin-400.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Philosopher'; font-weight: 700; font-display: swap; src: url('/fonts/philosopher-vietnamese-700.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Philosopher'; font-weight: 700; font-display: swap; src: url('/fonts/philosopher-latin-700.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Handjet'; font-weight: 500; font-display: swap; src: url('/fonts/handjet-vietnamese-500.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Handjet'; font-weight: 500; font-display: swap; src: url('/fonts/handjet-latin-500.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Handjet'; font-weight: 700; font-display: swap; src: url('/fonts/handjet-vietnamese-700.woff2') format('woff2'); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Handjet'; font-weight: 700; font-display: swap; src: url('/fonts/handjet-latin-700.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212; }
+
+body.decor {
+  overflow: hidden;
+  background: #000;
+  cursor: none;
+  user-select: none;
+}
+body.decor[data-controls='on'] {
+  cursor: auto;
+}
+/* Larger than the window by as much as decor.js moves it about. */
+.stage {
+  --amber: #ffb52e;
+  position: fixed;
+  inset: -8px;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  container-type: size;
+  /* A weight that a theme's font does not have would be made up, and look like a second font. */
+  font-synthesis: none;
+}
+.stage ul,
+.stage dl {
+  list-style: none;
+}
+.stage > div {
+  position: absolute;
+  inset: 0;
+}
+/* Without a connection the clock is still right, but what came from the server may no longer be. */
+.from-server {
+  transition: opacity 0.4s;
+}
+.stage[data-live='false'] .from-server {
+  opacity: 0.35;
+}
+.dim {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+.lost {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 14px;
+  transform: translateX(-50%);
+}
+
+/* ---- controls ---- */
+.decor-bar {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+[data-controls='on'] .decor-bar {
+  opacity: 1;
+  pointer-events: auto;
+}
+.decor-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .decor-bar { gap: 6px; }
+  .decor-bar .btn { padding: 0 11px; }
+  .decor-bar a span,
+  #full span { display: none; }
+}
+.panel {
+  inset: auto max(16px, env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + 54px) auto;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 90px);
+  overflow: auto;
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+  border: 0;
+}
+.themes label {
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.themes input {
+  position: absolute;
+  opacity: 0;
+}
+.thumb {
+  position: relative;
+  display: flex;
+  height: 58px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  outline: 1px solid var(--line-strong);
+}
+.themes input:checked + .thumb {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.themes input:focus-visible + .thumb {
+  outline: 3px solid var(--busy);
+  outline-offset: 2px;
+}
+.themes input:checked ~ span:last-child {
+  font-weight: 600;
+}
+.thumb-flip {
+  gap: 4px;
+  background: #060606;
+}
+.thumb-flip i {
+  display: grid;
+  place-items: center;
+  font: 600 28px/1 'Barlow Condensed', sans-serif;
+  width: 34px;
+  height: 36px;
+  border-radius: 5px;
+  background: linear-gradient(#262626 48%, #000 48% 52%, #1b1b1b 52%);
+}
+.thumb-flip i::before { content: '10'; }
+.thumb-flip i:last-child::before { content: '08'; }
+.thumb-neon {
+  background: linear-gradient(#0c0522, #4a1161 45%, #a81f78 62%, #0a0418 62%);
+}
+.thumb-neon i:first-child {
+  position: absolute;
+  right: 18px;
+  bottom: 22px;
+  width: 30px;
+  height: 21px;
+  border-radius: 38px 38px 0 0;
+  background: linear-gradient(#ffe45c, #ff4f8b);
+}
+.thumb-neon i:last-child {
+  position: absolute;
+  inset: 36px 0 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 15px, #d44cff 15px 16px),
+    linear-gradient(#d44cff 1px, transparent 1px 8px, #d44cff 8px 9px, transparent 9px 19px, #d44cff 19px 20px, transparent 20px);
+}
+.thumb-terminal {
+  flex-direction: column;
+  gap: 8px;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.3) 2px 3px), radial-gradient(#0e3a1c, #031006);
+}
+.thumb-terminal i {
+  width: 74px;
+  height: 16px;
+  background: repeating-linear-gradient(90deg, #6bff94 0 10px, transparent 10px 16px);
+}
+.thumb-terminal i:last-child {
+  height: 4px;
+  background: linear-gradient(90deg, #6bff94 60%, #1c5c30 60%);
+}
+.thumb-pixel {
+  background: linear-gradient(#12143a 25%, #1b1c4e 25% 45%, #3b3274 45% 72%, #b87a4b 72% 77%, #33233a 77%);
+}
+.thumb-pixel i {
+  position: absolute;
+  bottom: 16px;
+  left: 28%;
+  width: 20px;
+  height: 18px;
+  background: linear-gradient(#e08560 30%, #221d3d 30% 70%, #e08560 70%);
+}
+.thumb-pixel i:last-child {
+  left: 56%;
+  background: linear-gradient(#6f8ff0 30%, #221d3d 30% 70%, #6f8ff0 70%);
+}
+.range-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.range-row input {
+  flex: 1;
+  max-width: 220px;
+  accent-color: var(--busy);
+}
+
+/* ---- what themes share ---- */
+.reset-at {
+  white-space: nowrap;
+}
+.reset-at svg {
+  width: 0.72em;
+  height: 0.72em;
+  margin-right: 0.22em;
+  vertical-align: -0.03em;
+}
+.since {
+  font-style: normal;
+}
+.about-model {
+  display: block;
+  overflow: hidden;
+  font-size: 0.9em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.about-model i {
+  font-style: normal;
+}
+.about-model i + b::before {
+  content: ' · ';
+}
+.about-model b {
+  font-weight: 400;
+}
+
+/* The list of sessions, each with its button. */
+.sessions-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.session-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.session-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.session-list li > span {
+  min-width: 0;
+}
+.session-list strong {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-list small {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.session-list [data-hidden='true'] strong {
+  color: var(--text-2);
+}
+.session-list .btn {
+  flex: none;
+  min-width: 76px;
+  color: var(--text);
+}
+
+/* A list of sessions, a line each; see sessionList in decor/kit.js. */
+.s-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  column-gap: 0.8em;
+}
+.s-list li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+.s-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s-state,
+.s-since,
+.s-about {
+  white-space: nowrap;
+}
+.s-since {
+  text-align: right;
+}
+.s-mark svg {
+  display: block;
+  width: 0.8em;
+  height: 0.8em;
+}
+.s-list .s-line {
+  display: block;
+}
+/* Usage figures under a name, a line each; see gaugeGroup in decor/kit.js. */
+.g-list {
+  display: grid;
+  grid-template-columns: auto minmax(1.5em, 1fr) auto auto;
+  align-items: center;
+  gap: 0.25em 0.7em;
+}
+.g-list div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.g-list dt {
+  white-space: nowrap;
+}
+.g-list dd {
+  display: contents;
+}
+.g-list b {
+  min-width: 2.6em;
+  font-weight: inherit;
+  text-align: right;
+}
+.g-group h2 {
+  font: inherit;
+}
+.g-bar {
+  display: block;
+  height: 0.5em;
+}
+.g-bar i {
+  display: block;
+  height: 100%;
+}
+/* All in one line: name, model, state, since when. */
+.s-row {
+  display: contents;
+}
+.s-state { order: 1; }
+.s-since { order: 2; }
+/* Two lines each, for a list that is not wide: name and since when, then state and model. */
+.s-two {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.s-two .s-row {
+  display: flex;
+  grid-column: 2;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8em;
+}
+.s-two .s-about {
+  min-width: 0;
+  order: 1;
+}
+
+/* The small pictures of the newer themes in the panel. */
+.thumb-nixie { gap: 5px; background: radial-gradient(#4a210d, #120805); }
+.thumb-nixie i {
+  width: 20px;
+  height: 38px;
+  border: 1px solid rgba(255, 200, 150, 0.35);
+  border-radius: 9px 9px 3px 3px;
+  background: linear-gradient(90deg, transparent 44%, #ff9a4d 44% 56%, transparent 56%), radial-gradient(#8a3a10, transparent 70%);
+}
+.thumb-hifi { gap: 6px; background: linear-gradient(#2c2d30, #17181a); }
+.thumb-hifi i {
+  width: 34px;
+  height: 30px;
+  border-radius: 3px;
+  background: linear-gradient(62deg, transparent 48%, #1a1206 48% 53%, transparent 53%), radial-gradient(#ffe3a6, #d99c45);
+}
+.thumb-calendar { background: #cfd6cf; }
+.thumb-calendar i { display: none; }
+.thumb-calendar i:first-child {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 46px;
+  border-top: 7px solid #b3202a;
+  background: #fbfaf5;
+  color: #0d5a3e;
+  font: 900 26px/1 'Bitter', serif;
+}
+.thumb-calendar i:first-child::before { content: '28'; }
+.thumb-orbit { background: radial-gradient(circle at 50% 50%, #ffdf9a 0 5px, transparent 6px), #0b1230; }
+.thumb-orbit i {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #a98f5b;
+  border-radius: 50%;
+}
+.thumb-orbit i:last-child { width: 72px; height: 72px; }
+.thumb-hud { background: #0a0b0f; }
+.thumb-hud i { display: none; }
+.thumb-hud i:first-child {
+  display: block;
+  width: 62px;
+  height: 26px;
+  background: #f3e600;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 86% 100%, 0 100%);
+}
+.thumb-lantern { gap: 12px; background: linear-gradient(#141433, #4b2447 70%, #1b1631 70%); }
+.thumb-lantern i {
+  width: 22px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(#ffd98a, #e2452f);
+  box-shadow: 0 0 12px #ff7a3d;
+}
+.thumb-lantern i:last-child { background: radial-gradient(#fff0b0, #e59a1f); }

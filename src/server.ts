@@ -22,6 +22,7 @@ import { Monitor, type MonitorSnapshot } from './monitor.ts';
 import { isLoopback, isOwnHost, lanAddresses } from './network.ts';
 import { showToast, toastSupported } from './notify.ts';
 import { isDirectory } from './paths.ts';
+import { PcMeter } from './pc.ts';
 import type { AgentId, Snapshot } from './types.ts';
 
 const settings = new Settings(dataDir);
@@ -91,20 +92,59 @@ function compose(snap: MonitorSnapshot, local: boolean): Snapshot {
 
 // ---- live updates (server-sent events) ----
 
-/** Open event streams, each with whether its reader is on this machine. */
-const streams = new Map<http.ServerResponse, boolean>();
+interface Reader {
+  /** On this machine. */
+  local: boolean;
+  /** Also shows how busy the machine is. */
+  pc: boolean;
+}
+
+/** Open event streams. */
+const streams = new Map<http.ServerResponse, Reader>();
 
 const stateFrame = (snap: MonitorSnapshot, local: boolean): string => `event: state\ndata: ${JSON.stringify(compose(snap, local))}\n\n`;
 
 function broadcast(snap: MonitorSnapshot = monitor.snapshot()): void {
   for (const local of [true, false]) {
-    const readers = [...streams].filter(([, isLocal]) => isLocal === local);
+    const readers = [...streams].filter(([, reader]) => reader.local === local);
     if (readers.length === 0) continue;
     const frame = stateFrame(snap, local);
     for (const [res] of readers) res.write(frame);
   }
 }
 monitor.on('change', broadcast);
+
+const PC_INTERVAL_MS = 2_000;
+const pcMeter = new PcMeter();
+let pcTimer: NodeJS.Timeout | null = null;
+
+function broadcastPc(): void {
+  const frame = `event: pc\ndata: ${JSON.stringify(pcMeter.read())}\n\n`;
+  for (const [res, reader] of streams) if (reader.pc) res.write(frame);
+}
+
+/** Measures the machine only while a page shows the figures. */
+function setPcTimer(): void {
+  const wanted = [...streams.values()].some(reader => reader.pc);
+  if (wanted && !pcTimer) {
+    pcMeter.restart();
+    pcTimer = setInterval(broadcastPc, PC_INTERVAL_MS);
+  } else if (!wanted && pcTimer) {
+    clearInterval(pcTimer);
+    pcTimer = null;
+  }
+}
+
+function join(res: http.ServerResponse, reader: Reader): void {
+  streams.set(res, reader);
+  setPcTimer();
+}
+
+function leave(res: http.ServerResponse): void {
+  streams.delete(res);
+  setPcTimer();
+}
+
 const heartbeat = setInterval(() => {
   for (const res of streams.keys()) res.write(': ping\n\n');
 }, 20_000);
@@ -141,11 +181,14 @@ async function readBody(req: http.IncomingMessage): Promise<Record<string, unkno
   return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : {};
 }
 
-/** The files hold no session data, so anyone may load them; without a pass the board's page is the code form. */
+/** The pages that show sessions, by address. */
+const PAGES: Record<string, string> = { '/': 'index.html', '/decor': 'decor.html' };
+
+/** The files hold no session data, so anyone may load them; without a pass each of the pages is the code form. */
 async function serveStatic(urlPath: string, allowed: boolean, res: http.ServerResponse): Promise<void> {
   try {
-    let relative = urlPath === '/' ? 'index.html' : decodeURIComponent(urlPath.slice(1));
-    if (relative === 'index.html' && !allowed) relative = 'login.html';
+    let relative = PAGES[urlPath] ?? decodeURIComponent(urlPath.slice(1));
+    if (Object.values(PAGES).includes(relative) && !allowed) relative = 'login.html';
     let content: string | Buffer = await readAsset(config.publicDir, relative);
     // A browser where no language was picked yet starts with this machine's.
     if (relative.endsWith('.html')) content = content.toString('utf8').replace('<html lang="vi">', `<html lang="${settings.language}">`);
@@ -188,10 +231,10 @@ function enterCode(typed: unknown, req: http.IncomingMessage, res: http.ServerRe
 /** New code, and every other device is out at once, including those with the board open. */
 function changeCode(): void {
   access.rotate();
-  for (const [res, local] of streams) {
+  for (const [res, { local }] of streams) {
     if (local) continue;
     // Removed right away, not on 'close': the broadcast below must not write to an ended response.
-    streams.delete(res);
+    leave(res);
     res.end();
   }
   console.log(`${say('Mã xác nhận mới', 'New access code')}: ${spaced(access.code)}`);
@@ -223,8 +266,8 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
     } else if (url.pathname === '/api/events') {
       res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive' });
       res.write(`retry: 2000\n\n${stateFrame(monitor.snapshot(), local)}`);
-      streams.set(res, local);
-      req.on('close', () => streams.delete(res));
+      join(res, { local, pc: url.searchParams.has('pc') });
+      req.on('close', () => leave(res));
     } else {
       await serveStatic(url.pathname, allowed, res);
     }

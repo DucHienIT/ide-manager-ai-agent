@@ -1,0 +1,221 @@
+/* Flip clock: see flip.js. */
+.flip {
+  --card: 45cqh;
+  --cell: 2.5cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqh;
+  background: #050505;
+  color: #ece9e2;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+}
+.flip-clock {
+  display: flex;
+  gap: calc(var(--card) * 0.05);
+}
+.flap {
+  position: relative;
+  width: calc(var(--card) * 1.12);
+  height: var(--card);
+  font-size: calc(var(--card) * 1.12);
+  perspective: calc(var(--card) * 4);
+}
+.flap-half {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: calc(50% - var(--card) * 0.004);
+  overflow: hidden;
+  text-align: center;
+  backface-visibility: hidden;
+}
+.flap-half span {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: var(--card);
+  line-height: calc(var(--card) * 0.9);
+}
+.flap-top {
+  top: 0;
+  border-radius: calc(var(--card) * 0.07) calc(var(--card) * 0.07) 0 0;
+  background: linear-gradient(#202020, #191919);
+  transform-origin: 50% 100%;
+}
+.flap-top span {
+  top: 0;
+}
+.flap-bottom {
+  bottom: 0;
+  border-radius: 0 0 calc(var(--card) * 0.07) calc(var(--card) * 0.07);
+  background: linear-gradient(#141414, #1a1a1a);
+  transform-origin: 50% 0;
+}
+.flap-bottom span {
+  bottom: 0;
+}
+/* The two pins the flaps turn on. */
+.flap::before,
+.flap::after {
+  content: '';
+  position: absolute;
+  top: 44%;
+  z-index: 1;
+  width: calc(var(--card) * 0.022);
+  height: 12%;
+  background: linear-gradient(#111, #3a3a3a 50%, #111);
+}
+.flap::after {
+  right: 0;
+}
+.flip-side {
+  display: grid;
+  /* As wide as the clock, also when there is no board below it. */
+  min-width: calc(var(--card) * 2.29);
+  gap: 2.4cqh;
+}
+.flip-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4cqh;
+  font-size: 3.5cqh;
+  line-height: 1.2;
+}
+.plate,
+.plate dl {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9em;
+  white-space: nowrap;
+}
+/* CPU and RAM share one plate, the usage limits another. */
+.plate {
+  padding: 0.12em 0.5em;
+  border-radius: 0.2em;
+  background: #1b1b1b;
+}
+.plate-limits {
+  justify-content: space-between;
+  font-size: 3.2cqh;
+  line-height: 1.2;
+}
+.plate-limits dl {
+  flex: 1;
+  justify-content: space-between;
+}
+.plate div {
+  display: flex;
+  gap: 0.35em;
+}
+.plate dt,
+.plate .reset-at {
+  color: #a5a199;
+  font-weight: 500;
+}
+.plate [data-level='warning'] dd { color: var(--amber); }
+.plate [data-level='critical'] dd { color: #ff6a5e; }
+.plate .reset-at { margin-left: 0.4em; }
+.board-frame {
+  display: grid;
+  gap: calc(var(--cell) * 0.4);
+}
+/* Over the third column from the right end: the state's flaps and a gap away from it. */
+.board-head {
+  padding-right: calc(var(--cell) * 10.02);
+  color: #a5a199;
+  font-size: calc(var(--cell) * 0.95);
+  font-weight: 500;
+  line-height: 1;
+  text-align: right;
+}
+.board {
+  display: grid;
+  gap: calc(var(--cell) * 0.24);
+}
+.board-row {
+  --lamp: #1c1c1c;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--cell) * 0.5);
+}
+.lamp {
+  width: calc(var(--cell) * 0.62);
+  height: calc(var(--cell) * 0.62);
+  border-radius: 50%;
+  background: var(--lamp);
+}
+.board-row[data-tone='waiting'] { --lamp: var(--amber); }
+.board-row[data-tone='busy'] { --lamp: #6ba0ff; }
+.board-row[data-tone='idle'] { --lamp: #45c48a; }
+.cells {
+  display: flex;
+  gap: calc(var(--cell) * 0.06);
+  font-size: calc(var(--cell) * 1.36);
+  line-height: 1;
+}
+.cell {
+  position: relative;
+  display: grid;
+  width: var(--cell);
+  height: calc(var(--cell) * 1.8);
+  place-items: center;
+  border-radius: calc(var(--cell) * 0.1);
+  background: #181818;
+}
+.cell::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - var(--cell) * 0.02) 0 auto;
+  height: max(1px, calc(var(--cell) * 0.04));
+  background: #050505;
+}
+[data-context='warning'] .cells-context { color: var(--amber); }
+[data-context='critical'] .cells-context { color: #ff6a5e; }
+[data-tone='waiting'] .cells-state .cell {
+  background: var(--amber);
+  color: #1f1500;
+}
+@container (min-aspect-ratio: 22/10) {
+  .flip {
+    --card: min(64cqh, 18cqw);
+    --cell: min(4.2cqh, 1.1cqw);
+    flex-direction: row;
+    gap: 4cqw;
+  }
+  .flip-side {
+    min-width: 43cqw;
+    gap: 4cqh;
+  }
+  .flip-line { font-size: min(6.4cqh, 1.6cqw); }
+  .plate-limits { font-size: min(5.8cqh, 1.45cqw); }
+}
+@container (max-aspect-ratio: 9/10) {
+  .flip {
+    --card: 37cqw;
+    --cell: 2.72cqw;
+    gap: 5cqh;
+  }
+  .flip-side { gap: 2.4cqh; }
+  .flip-line {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2.4cqh;
+    font-size: 5.4cqw;
+  }
+  .plate { gap: 1.4em; }
+  .plate-limits { font-size: 5cqw; }
+  .plate-limits dl {
+    display: grid;
+    gap: 0;
+  }
+  .plate-limits div { gap: 0.6em; }
+  .plate-limits dt { flex: 1; }
+  .plate .reset-at {
+    display: inline-block;
+    min-width: 4.4em;
+  }
+}

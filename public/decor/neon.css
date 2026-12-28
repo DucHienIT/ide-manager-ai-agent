@@ -1,0 +1,189 @@
+/* Synthwave: see neon.js. */
+.neon {
+  background: #06030f;
+  color: #fdeeff;
+  font-family: 'Tilt Neon', sans-serif;
+}
+.neon-canvas {
+  position: absolute;
+  left: 0;
+}
+.neon-top {
+  position: absolute;
+  --dial: 11.5cqh;
+  top: 5cqh;
+  left: 5cqw;
+}
+.neon-clock {
+  display: block;
+  color: #eaffff;
+  font-size: 26cqh;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-shadow:
+    0 0 0.02em #b8fbff,
+    0 0 0.07em #29d5ff,
+    0 0 0.2em rgba(20, 150, 255, 0.75);
+}
+.neon-date {
+  margin-top: 1cqh;
+  font-size: 4.4cqh;
+  line-height: 1.25;
+  text-shadow: 0 0 0.35em #ff4fc3;
+}
+.neon-dials {
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--dial) * 0.2);
+  margin-top: 2.6cqh;
+}
+/* CPU and RAM in one frame, the usage limits in another. */
+.neon-frame {
+  position: relative;
+  display: grid;
+  align-content: center;
+  padding: calc(var(--dial) * 0.17) calc(var(--dial) * 0.16) calc(var(--dial) * 0.08);
+  border: max(1px, 0.2cqh) solid rgba(255, 111, 208, 0.6);
+  border-radius: calc(var(--dial) * 0.16);
+  background: rgba(20, 7, 42, 0.7);
+}
+.neon-frame h2 {
+  position: absolute;
+  top: 0;
+  left: calc(var(--dial) * 0.12);
+  padding: 0 calc(var(--dial) * 0.07);
+  background: #1f0b3d;
+  color: #ffb3e6;
+  font: inherit;
+  font-size: calc(var(--dial) * 0.21);
+  line-height: 1;
+  transform: translateY(-55%);
+}
+.neon-frame dl {
+  display: flex;
+  gap: calc(var(--dial) * 0.2);
+}
+.dial {
+  position: relative;
+  width: var(--dial);
+  text-align: center;
+}
+.dial > svg {
+  display: block;
+}
+.dial path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+.dial-track { stroke: rgba(212, 76, 255, 0.32); }
+.dial-fill {
+  stroke: #ff6fd0;
+  transition: stroke-dasharray 0.8s;
+}
+.dial[data-level='warning'] .dial-fill { stroke: #ffb84d; }
+.dial[data-level='critical'] .dial-fill { stroke: #ff5a5a; }
+.dial dd {
+  position: absolute;
+  inset: calc(var(--dial) * 0.285) 0 auto;
+  font-size: calc(var(--dial) * 0.32);
+  line-height: 1;
+}
+/* Tilt Neon's own digits are wide; a time with its day has to fit under one dial. */
+.dial .reset-at {
+  display: block;
+  color: #e3c4f5;
+  letter-spacing: -0.02em;
+}
+.dial small {
+  font-size: 0.55em;
+}
+.dial dt {
+  margin: calc(var(--dial) * -0.1) calc(var(--dial) * -0.1) 0;
+  font-size: calc(var(--dial) * 0.2);
+  line-height: 1.2;
+}
+.neon-headline {
+  position: absolute;
+  right: 0;
+  bottom: 6cqh;
+  left: 0;
+  font-size: 3.6cqh;
+  text-align: center;
+}
+.neon-lanes {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(var(--lanes, 1), minmax(0, 1fr));
+}
+.neon-lanes li {
+  --tone: #a596d6;
+  justify-self: center;
+  max-width: calc(100% - 2cqh);
+  padding: 0.8cqh 1.8cqh 1cqh;
+  border: max(1px, 0.2cqh) solid var(--tone);
+  border-radius: 1.2cqh;
+  background: rgba(10, 4, 24, 0.88);
+  font-size: 2.5cqh;
+  line-height: 1.3;
+  text-align: center;
+}
+.neon-lanes strong,
+.neon-lanes span {
+  display: block;
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.neon-lanes span {
+  color: var(--tone);
+}
+.neon-lanes .about-model { color: #d9cdee; }
+.neon-lanes [data-tone='waiting'] .about-model { color: inherit; }
+.neon-lanes [data-tone='waiting'] {
+  --tone: #ffb84d;
+  background: var(--tone);
+  color: #1f1000;
+}
+.neon-lanes [data-tone='waiting'] span { color: inherit; }
+.neon-lanes [data-tone='busy'] { --tone: #4fe3ff; }
+.neon-lanes [data-tone='idle'] { --tone: #5affb4; }
+@container (min-aspect-ratio: 22/10) {
+  .neon-top {
+    --dial: 15.5cqh;
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 7cqh;
+  }
+  .neon-clock {
+    grid-row: 1 / 3;
+    font-size: 46cqh;
+  }
+  .neon-date {
+    align-self: end;
+    font-size: 6cqh;
+  }
+  .neon-dials { align-self: start; }
+  .neon-lanes li { font-size: 3.2cqh; }
+}
+@container (max-aspect-ratio: 9/10) {
+  .neon-top {
+    --dial: 13cqw;
+    top: 5cqh;
+    right: 6cqw;
+    left: 6cqw;
+  }
+  .neon-clock { font-size: 34cqw; }
+  .neon-date { font-size: 5.4cqw; }
+  .neon-dials { margin-top: 2.4cqh; }
+  .neon-lanes li {
+    max-width: calc(100% - 2cqw);
+    padding: 1.4cqw 2cqw;
+    border-radius: 2cqw;
+    font-size: 3.5cqw;
+  }
+  .neon-lanes :is(.since, .about-model i),
+  .neon-lanes .about-model i + b::before { display: none; }
+}

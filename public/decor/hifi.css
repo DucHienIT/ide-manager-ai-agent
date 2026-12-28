@@ -1,0 +1,164 @@
+/* Hi-fi: see hifi.js. */
+.hifi {
+  --vfd: #7ff5e3;
+  --engraved: #c9c6bf;
+  display: grid;
+  grid-template-rows: minmax(0, 12fr) minmax(0, 8fr);
+  gap: 3.4cqh;
+  padding: 5cqh 4cqw;
+  /* Brushed metal. */
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px),
+    linear-gradient(#323337, #1d1e20 60%, #141516);
+  color: var(--engraved);
+  font-family: 'Handjet', monospace;
+  font-size: min(4.2cqh, 2.4cqw);
+  font-weight: 500;
+  line-height: 1.12;
+}
+.hifi-glass {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4cqw;
+  padding: 3cqh 3cqw;
+  border-radius: 1cqh;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.05) 30%, transparent 30.2%),
+    #030908;
+  box-shadow: inset 0 0 0 max(1px, 0.2cqh) #000, 0 max(1px, 0.2cqh) 0 rgba(255, 255, 255, 0.14);
+  color: var(--vfd);
+  text-shadow: 0 0 0.35em rgba(90, 245, 220, 0.5);
+}
+.hifi-clock {
+  display: block;
+  font-size: min(33cqh, 18.5cqw);
+  line-height: 0.8;
+}
+.hifi-date {
+  margin-top: 2.4cqh;
+}
+.hifi .s-list { row-gap: 0.28em; }
+.hifi .s-about,
+.hifi .s-since { opacity: 0.8; }
+.hifi .s-mark svg { transform: translateY(0.06em); }
+.hifi [data-tone='waiting'] {
+  color: #ff9d5c;
+  text-shadow: 0 0 0.35em rgba(255, 130, 60, 0.6);
+}
+.hifi[data-motion='true'] [data-tone='waiting'] .s-mark { animation: vfd-blink 1.4s steps(1) infinite; }
+@keyframes vfd-blink {
+  50% { opacity: 0.25; }
+}
+.hifi-deck {
+  display: grid;
+  font-size: 0.88em;
+  grid-template-columns: 11fr 9fr;
+  align-items: stretch;
+  gap: 4cqw;
+}
+.hifi-deck > :only-child,
+.hifi-deck > [hidden] + *,
+.hifi-deck > :has(+ [hidden]) { grid-column: 1 / -1; }
+.vu-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6cqw;
+}
+.vu {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: 1fr auto;
+  gap: 1cqh 1em;
+}
+.vu svg {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 100%;
+  border-radius: 1cqh;
+  background: radial-gradient(90% 120% at 50% 100%, #ffeec2, #f0bd68 65%, #b97b31);
+  box-shadow: inset 0 0.6cqh 1.6cqh rgba(60, 25, 0, 0.55), 0 0 0 max(2px, 0.5cqh) #0c0c0d, 0 0 4cqh rgba(255, 180, 80, 0.16);
+}
+.vu path {
+  fill: none;
+  stroke: #2a1a08;
+  stroke-width: 1.3;
+}
+.vu .vu-red {
+  stroke: #b31d12;
+  stroke-width: 5;
+}
+.vu text {
+  fill: #2a1a08;
+  font-size: 12px;
+  text-anchor: middle;
+}
+.vu .vu-needle {
+  stroke: #14100a;
+  stroke-width: 1.8;
+  transform-origin: 100px 118px;
+}
+/* The needle of a real meter is slow too. */
+.hifi[data-motion='true'] .vu-needle { transition: transform 0.9s cubic-bezier(0.3, 1.25, 0.5, 1); }
+.vu dd { color: #fff; }
+.vu[data-level] dd { color: #ff8274; }
+.hifi-limits {
+  display: grid;
+  align-content: center;
+  padding: 2cqh 1.8cqw;
+  border-radius: 1cqh;
+  box-shadow: inset 0 0 0 max(1px, 0.15cqh) rgba(255, 255, 255, 0.16);
+}
+.hifi h2 { margin-bottom: 0.4em; }
+.hifi .g-list { row-gap: 0.7em; }
+/* A ladder of small lamps. */
+.hifi .g-bar {
+  height: 0.75em;
+  background: #0b0d0c;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 0.42em, transparent 0.42em 0.56em);
+  mask: repeating-linear-gradient(90deg, #000 0 0.42em, transparent 0.42em 0.56em);
+}
+.hifi .g-bar i { background: #5ff0a0; }
+.hifi [data-level='warning'] .g-bar i { background: #ffc04d; }
+.hifi [data-level='critical'] .g-bar i { background: #ff5b4a; }
+.hifi .g-list b { color: #fff; }
+@container (min-aspect-ratio: 22/10) {
+  .hifi {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+    gap: 1.8cqw;
+    padding: 8cqh 2cqw;
+    font-size: min(6.6cqh, 1.6cqw);
+  }
+  .hifi-glass {
+    gap: 2cqw;
+    padding: 4cqh 1.6cqw;
+  }
+  .hifi-clock { font-size: min(44cqh, 10.4cqw); }
+  .hifi-deck {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 5cqh;
+  }
+  .hifi .g-list { row-gap: 0.25em; }
+}
+@container (max-aspect-ratio: 9/10) {
+  .hifi {
+    grid-template-rows: auto auto;
+    align-content: space-evenly;
+    gap: 0;
+    padding: 0 5cqw;
+    font-size: min(5.2cqw, 2.8cqh);
+  }
+  .hifi-glass {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3cqh;
+    padding: 4cqw;
+  }
+  .hifi-clock { font-size: min(33cqw, 19cqh); }
+  .hifi-deck { grid-template-columns: minmax(0, 1fr); gap: 2.6cqh; }
+  .hifi .g-list { row-gap: 0.2em; }
+  .vu svg { aspect-ratio: 2; }
+  .hifi-limits { padding: 4cqw; }
+}

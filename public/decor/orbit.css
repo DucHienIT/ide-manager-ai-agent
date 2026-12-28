@@ -1,0 +1,124 @@
+/* Orbit: see orbit.js. */
+.orbit {
+  --gold: #d8b878;
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  gap: 2cqh;
+  /* The chart has the right side. */
+  padding: 6cqh calc(100cqh + 0.5cqw) 5cqh 5cqw;
+  background: #070b1d;
+  color: #ece3cf;
+  font-family: 'EB Garamond', serif;
+  font-size: min(3.1cqh, 1.8cqw);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 500;
+  line-height: 1.16;
+}
+.orbit > * { position: relative; }
+.orbit > .orbit-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.orbit-clock {
+  display: block;
+  margin-left: -0.03em;
+  font-size: min(26cqh, 15cqw);
+  line-height: 0.74;
+}
+.orbit-date {
+  margin-top: 0.55em;
+  color: var(--gold);
+  font-size: 1.25em;
+  line-height: 1.2;
+}
+.orbit-gauges {
+  display: grid;
+  gap: 0.5em;
+}
+.orbit .g-list { row-gap: 0.12em; }
+.orbit h2 {
+  color: var(--gold);
+  font-size: 1.05em;
+  font-weight: inherit;
+  line-height: 1.2;
+}
+/* A ruled line with a diamond at the mark. */
+.orbit .g-bar {
+  height: 0.7em;
+  background:
+    linear-gradient(var(--gold), var(--gold)) 0 50% / 100% max(1px, 0.12cqh) no-repeat,
+    repeating-linear-gradient(90deg, var(--gold) 0 max(1px, 0.12cqh), transparent max(1px, 0.12cqh) 10%) 0 0 / 99.9% 100%;
+}
+.orbit .g-bar i {
+  position: relative;
+}
+.orbit .g-bar i::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 0.62em;
+  height: 0.62em;
+  background: #fff;
+  transform: translate(50%, -50%) rotate(45deg);
+}
+.orbit [data-level='warning'] .g-bar i::after { background: #ffc060; }
+.orbit [data-level='critical'] .g-bar i::after { background: #ff7566; }
+.orbit [data-level='critical'] b { color: #ff9184; }
+.orbit .reset-at,
+.orbit .s-since,
+.orbit .s-about { color: #b9b4c4; }
+.orbit .s-list { row-gap: 0.2em; }
+/* Room for what hangs below the line in g and y, without moving the lines apart. */
+.orbit .s-row > * {
+  margin-bottom: -0.15em;
+  padding-bottom: 0.15em;
+}
+.orbit .s-mark {
+  color: var(--gold);
+  font-size: 1.15em;
+  line-height: 1;
+}
+.orbit [data-tone='busy'] .s-state { color: #9fd6ff; }
+.orbit [data-tone='idle'] .s-state { color: #a5d8b0; }
+.orbit [data-tone='waiting'] {
+  background: #ffc060;
+  box-shadow: 0 0 0 0.22em #ffc060;
+  color: #221503;
+}
+.orbit [data-tone='waiting'] :is(.s-mark, .s-about, .s-since) { color: inherit; }
+@container (min-aspect-ratio: 22/10) {
+  .orbit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+    gap: 3cqh 106cqh;
+    padding: 9cqh 3cqw 7cqh;
+    font-size: min(5.4cqh, 1.4cqw);
+  }
+  .orbit-clock { font-size: min(38cqh, 11cqw); }
+  .orbit-gauges { align-self: end; }
+  .orbit .s-list {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    align-content: center;
+    row-gap: 0.7em;
+    font-size: 1.1em;
+  }
+}
+@container (max-aspect-ratio: 9/10) {
+  .orbit {
+    grid-template-rows: 55cqh auto auto;
+    align-content: start;
+    gap: 2cqh;
+    padding: 4cqh 6cqw;
+    font-size: min(4.2cqw, 2.2cqh);
+  }
+  .orbit-time { text-align: center; }
+  .orbit-clock { font-size: min(27cqw, 13cqh); }
+  .orbit-date { margin-top: 0.5em; }
+  .orbit .s-list { row-gap: 0.15em; }
+}

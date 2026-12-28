@@ -131,6 +131,19 @@ export interface Snapshot {
   host: { name: string; lanUrls: string[]; code: string | null };
 }
 
+/** In bytes. */
+export interface Amount {
+  used: number;
+  total: number;
+}
+
+/** How busy the machine being watched is. Sent apart from the snapshot, and only to pages that show it. */
+export interface PcStats {
+  /** Of all cores together; null until it could be measured. */
+  cpuPercent: number | null;
+  memory: Amount;
+}
+
 export function emptyTokens(): TokenTotals {
   return { input: 0, output: 0, cacheRead: 0, cacheWrite5m: 0, cacheWrite1h: 0 };
 }

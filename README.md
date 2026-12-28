@@ -25,10 +25,17 @@ Run a few agents at once and it is easy to lose track: which one is done, and wh
 - 🟡 **See at once which session needs you.** The large band on top is yellow when a session is waiting, blue when sessions are running, green when all are idle.
 - 🔔 **Windows notifications** when a session finishes or waits for you. Click one to open that session.
 - 📊 **Tokens, context and subscription usage limits**, with a warning when the context is nearly full.
+- 🎛️ **A decor screen** for the second monitor of a desk or gaming setup, in ten themes.
 - 📱 **Open it on your phone** over the same Wi-Fi, protected by a 6-digit code.
 - 🔒 **Read-only.** It never writes to the agents' sessions or settings, and never reads their credential files.
 
 The interface is available in English and Vietnamese. It starts in Vietnamese; click **English** at the top of the page to switch.
+
+## 🎛️ Decor screen
+
+<img alt="The ten themes of the decor screen: Nixie tubes, lantern street, flip clock, synthwave, CRT terminal, pixel corner, hi-fi, tear-off calendar, orbit and cyberpunk" src="docs/images/decor-themes.jpg">
+
+A spare monitor, a small strip display or an old tablet can show the time, how busy your PC is, how much of your Claude limits is left and what your sessions are up to, in a form worth looking at. Click **Decor** at the top of the dashboard and pick a theme. In every one of them, a session that waits for you stands out. Sessions you would rather not see there can be hidden. The [user guide](docs/usage.md#decor-screen) has the details.
 
 ## 🚀 Download
 
@@ -144,6 +151,6 @@ Found a bug or have an idea? [Open an issue](https://github.com/DucHienIT/ide-ma
 
 ## License
 
-[MIT](LICENSE). The bundled Be Vietnam Pro font is under the [SIL Open Font License 1.1](public/fonts/LICENSE.txt).
+[MIT](LICENSE). The bundled fonts (Be Vietnam Pro, Barlow Condensed, Bitter, Chakra Petch, EB Garamond, Handjet, Philosopher, Tilt Neon and VT323) are under the [SIL Open Font License 1.1](public/fonts/LICENSE.txt).
 
 IDE Manager is an independent project, not affiliated with or endorsed by Anthropic, OpenAI or Google. Claude, Codex and Gemini are trademarks of their respective owners.

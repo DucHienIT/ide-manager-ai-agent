@@ -34,6 +34,45 @@ The colored band on top gives the overall state: **yellow** means a session is w
 
 Click a session for details: the latest prompt and reply, subagents, tokens by type, PID and transcript path. On a phone, the details open full screen.
 
+## Decor screen
+
+A picture for a second monitor: a large clock with the date, your sessions, and a few figures. Click **Decor** at the top of the dashboard to switch to it, and **Dashboard** to come back. The buttons appear when you move the mouse or touch the screen, and hide after 3 seconds.
+
+| Theme | What it shows |
+|---|---|
+| **Flip clock** | Two large flaps for the time, and a small departure board with a row per session. |
+| **Synthwave** | Each session is a lane towards the horizon, with traffic on it while the session runs. The sun goes down as your usage limit fills up. |
+| **Terminal CRT** | An old tube screen. It is green while nothing needs you and turns amber when a session is waiting. |
+| **Pixel corner** | Each session is a robot at a desk: it types while running, raises a hand when waiting for you, and sleeps when done. The sky follows the time of day. |
+| **Nixie tubes** | Hours, minutes and seconds glow in glass tubes on a wooden shelf. |
+| **Hi-fi** | The front of a stereo. CPU and RAM are two needle meters, and the sessions are the tracks: playing, paused until you come, or stopped. |
+| **Tear-off calendar** | A page a day with the Vietnamese lunar date, red on Sundays, torn off at midnight. The sessions are the to-do list beside it. |
+| **Orbit** | Each session is a planet, larger the fuller its context is. The outer ring is a clock. |
+| **Cyberpunk** | CPU and RAM as curves over the last 3 minutes, and a radar on which a session moves to the centre as its context fills up. |
+| **Lantern street** | Each session is a lantern over a street by the river. It swings when it waits for you. |
+
+All of them show the same things:
+
+- **PC**: CPU and RAM of the machine running IDE Manager, also when you look from another device. CPU is the use of all cores together, averaged over 2 seconds. Task Manager may show a slightly different number, because it also takes the clock speed into account.
+- **Claude**: how much of its usage limits is used up, and when each starts over. Up to three are shown, the fullest ones. If only Codex reports limits, they take this place.
+- **Sessions**: what each is doing and for how long, its model, and how full its context is (`ctx`). A phone held upright has less room, so some themes leave out the model there.
+
+**Customize** has the theme and these options. Each browser remembers its own.
+
+| Option | Use |
+|---|---|
+| Brightness | Dims the whole picture, for a dark room. |
+| PC stats | Hides CPU and RAM. |
+| Session names | When off, only the agent's name shows. Prompts and replies are never on this screen. |
+| Motion | When off, nothing moves except the time, which leaves the graphics card to a game. |
+| Keep the screens on | Stops the monitors from turning off. Windows does this for all monitors together, so it is off at first. |
+
+- **Hiding sessions.** Click **Sessions** for a list with a **Hide** or **Unhide** button on each, and one button for all of them. A hidden session also no longer makes the screen say that something is waiting for you. It stays on the dashboard and still sends notifications. Sessions you open later do appear.
+- **On a second monitor.** Click **Customize** ▸ **Move to a window of its own**, drag that window to the other monitor, then press **F** for full screen. The dashboard stays open where it was.
+- **On a tablet or phone.** Open `http://<address>:4680/decor` and enter the code once. To bookmark one theme, add `?theme=` and its name: `flip`, `neon`, `terminal`, `pixel`, `nixie`, `hifi`, `calendar`, `orbit`, `hud` or `lantern`. Browsers do not let a page keep the screen on over `http`, so turn off auto-lock on the device itself.
+- **Keys.** **1** to **9** and **0** pick a theme, **←** and **→** go through them, **F** switches full screen.
+- **OLED screens.** The whole picture shifts by a few pixels every minute to lower the risk of burn-in. It does not remove that risk, so let the screen turn off when you are away. The tear-off calendar is bright all over, which makes it a poor choice for an OLED screen or a dark room.
+
 ## Notifications
 
 A Windows notification appears when a session changes to **Waiting for you**, or when a turn that ran for at least 20 seconds ends. Click it to open the dashboard at that session. Under **Settings** you can turn notifications on or off, send a test one, and switch between light and dark themes.

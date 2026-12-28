@@ -1,0 +1,139 @@
+/* Lantern street: see lantern.js. */
+.lantern {
+  background: #0d1030;
+  color: #fff1dc;
+  font-family: 'Philosopher', sans-serif;
+  font-size: min(2.7cqh, 1.6cqw);
+  line-height: 1.35;
+}
+.lantern-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.lantern-time {
+  position: absolute;
+  top: 5cqh;
+  left: 5cqw;
+}
+.lantern-clock,
+.lantern-date {
+  font-weight: 700;
+}
+.lantern-clock {
+  display: block;
+  color: #ffe9c4;
+  font-size: min(25cqh, 15cqw);
+  line-height: 0.8;
+  text-shadow: 0 0 0.18em rgba(255, 170, 80, 0.45);
+}
+.lantern-date {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 1.1em);
+  color: #ffd9a0;
+  font-size: 1.5em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.lantern-names {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(var(--lanterns, 1), minmax(0, 1fr));
+}
+.lantern-names li {
+  max-width: calc(100% - 1.6cqh);
+  padding: 0.3em 0.55em 0.4em;
+  border-radius: 0.5em;
+  background: rgba(16, 10, 30, 0.82);
+  align-self: start;
+  justify-self: center;
+  text-align: center;
+}
+.lantern-names strong,
+.lantern-names li > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lantern-names strong { font-weight: 700; }
+.lantern-names li > span { color: #ffcf8a; }
+.lantern-names .about-model { color: #cfc0dc; }
+.lantern-names [data-tone='idle'] > span { color: #a9dfbd; }
+.lantern-names [data-tone='waiting'] {
+  background: #ffc868;
+  color: #2b1204;
+}
+.lantern-names [data-tone='waiting'] > span,
+.lantern-names [data-tone='waiting'] .about-model { color: inherit; }
+.lantern-gauges {
+  position: absolute;
+  right: 5cqw;
+  bottom: 4cqh;
+  left: 5cqw;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  align-items: start;
+  gap: 5cqw;
+}
+.lantern .g-group {
+  padding: 0.5em 1em 0.6em;
+  border-radius: 0.5em;
+  background: rgba(10, 8, 26, 0.72);
+}
+.lantern h2 {
+  color: #ffd9a0;
+  font-size: 1.1em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.lantern .g-list { row-gap: 0.1em; }
+.lantern .g-bar {
+  height: 0.45em;
+  border-radius: 0.3em;
+  background: rgba(255, 217, 160, 0.18);
+}
+.lantern .g-bar i {
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e8402c, #ffc868);
+}
+.lantern [data-level='critical'] b { color: #ff9b86; font-weight: 700; }
+.lantern .reset-at { color: #cfc0dc; }
+@container (min-aspect-ratio: 22/10) {
+  .lantern { font-size: min(4.6cqh, 1.2cqw); }
+  .lantern-names { font-size: 0.88em; }
+  .lantern-time {
+    top: 9cqh;
+    left: 3cqw;
+  }
+  .lantern-clock { font-size: min(40cqh, 11cqw); }
+  .lantern-date {
+    position: static;
+    margin-top: 0.7em;
+  }
+  .lantern-gauges {
+    right: 3cqw;
+    left: 3cqw;
+    gap: 2cqw;
+  }
+}
+@container (max-aspect-ratio: 9/10) {
+  .lantern { font-size: min(3.6cqw, 2.1cqh); }
+  .lantern-time {
+    right: 0;
+    left: 0;
+    text-align: center;
+  }
+  .lantern-clock { font-size: min(29cqw, 16cqh); }
+  .lantern-date {
+    position: static;
+    margin-top: 0.7em;
+  }
+  .lantern-gauges {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6cqh;
+  }
+  .lantern-names :is(.since, .about-model i),
+  .lantern-names .about-model i + b::before { display: none; }
+}

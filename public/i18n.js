@@ -20,7 +20,7 @@ export function localize(data) {
 }
 
 /** Translates the texts that are in the page's HTML. */
-function translateHtml() {
+export function translateHtml() {
   document.documentElement.lang = language;
   for (const node of document.querySelectorAll('[data-en]')) {
     node.dataset.vi ??= node.textContent;

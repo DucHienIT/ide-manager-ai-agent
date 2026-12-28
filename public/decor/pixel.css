@@ -1,0 +1,109 @@
+/* Pixel corner: see pixel.js. */
+.pixel {
+  /* One pixel of the picture; pixel.js sets it. */
+  --px: 6px;
+  background: #0c0d26;
+  color: #f4efe2;
+  font-family: 'Handjet', monospace;
+  font-weight: 500;
+}
+.pixel-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+.pixel-clock {
+  position: absolute;
+  right: 0;
+  left: 0;
+  color: #fff3d6;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-shadow: var(--px) calc(var(--px) * 2) 0 rgba(12, 10, 35, 0.75);
+}
+.pixel-boards {
+  font-size: calc(var(--px) * 9);
+  line-height: 1;
+}
+.pixel-boards h2,
+.pixel-boards dl > div {
+  position: absolute;
+  font-size: 1em;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+.pixel-boards h2 {
+  color: #ffb84d;
+  text-align: center;
+}
+.pixel-boards dt {
+  overflow: hidden;
+  padding-right: calc(var(--px) * 15);
+  text-overflow: ellipsis;
+}
+.pixel-boards b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-weight: inherit;
+}
+.pixel-boards dd > span {
+  position: absolute;
+  top: calc(var(--px) * 11);
+  left: calc(var(--px) * 7);
+  color: #c9c6dc;
+}
+.pixel-date {
+  position: absolute;
+  right: 0;
+  left: 0;
+  font-size: calc(var(--px) * 9);
+  line-height: 1;
+  text-align: center;
+  text-shadow: calc(var(--px) * 0.5) calc(var(--px) * 0.5) 0 rgba(12, 10, 35, 0.85);
+}
+.pixel-names {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  max-width: 100%;
+  grid-template-columns: repeat(var(--seats, 1), minmax(0, 1fr));
+  font-size: calc(var(--px) * 7);
+  line-height: 1.1;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.pixel-names li {
+  --tone: #a9a7bd;
+  padding: 0 calc(var(--px) * 2);
+}
+.pixel-names strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: inherit;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow-wrap: anywhere;
+}
+.pixel-names span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tone);
+}
+.pixel-names [data-tone='waiting'] { --tone: #ffb84d; }
+.pixel-names [data-tone='busy'] { --tone: #6cc7ff; }
+.pixel-names [data-tone='idle'] { --tone: #7be0a4; }
+.pixel-names[data-tight='true'] .since { display: none; }
+@container (max-aspect-ratio: 9/10) {
+  .pixel-names strong {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .pixel-names :is(.since, .about-model i),
+  .pixel-names .about-model i + b::before { display: none; }
+}

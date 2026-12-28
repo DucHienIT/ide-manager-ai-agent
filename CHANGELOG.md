@@ -4,6 +4,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Decor screen: a full-screen clock for a second monitor or a spare tablet. It also shows the date, the PC's processor and memory use, Claude's usage limits with the time they reset, and each session with its model and how full its context is. Open it with the **Decor** button at the top of the dashboard.
+- Ten themes for it: flip clock, synthwave, CRT terminal, pixel corner, Nixie tubes, hi-fi, tear-off calendar, orbit, cyberpunk and lantern street. They are laid out for wide screens first, strip displays included, and also fit a phone held upright.
+- Sessions can be hidden from the decor screen and shown again, one by one or all together.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
