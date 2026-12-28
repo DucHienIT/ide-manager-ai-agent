@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The app finds new versions by itself. It asks before it updates, then downloads the new version, closes and opens again. The menu of the tray icon has **Check for updates** to look right away, and **Check for updates automatically** to switch this off. Version 0.4.0 cannot do this yet, so install this version by hand once.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added

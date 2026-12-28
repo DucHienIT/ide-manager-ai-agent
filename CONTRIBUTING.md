@@ -52,8 +52,17 @@ After a change there, run `cargo fmt`, `cargo clippy` and `cargo test` in `deskt
 ## Releasing (maintainers)
 
 1. Set the version with `npm version <new version> --no-git-tag-version`, and turn "Unreleased" in `CHANGELOG.md` into the new version.
-2. Commit, then run `npm run build:app` to build `dist/IDE-Manager-Setup.exe` from exactly that commit.
+2. Commit, then run `npm run build:app` to build from exactly that commit. It asks for the password of the signing key, then writes `dist/IDE-Manager-Setup.exe` and `dist/latest.json`.
 3. Try it.
-4. Create a GitHub release with the tag `v<new version>`, and attach the installer, its SHA-256 checksum and the license of the bundled Node.js.
+4. Create a GitHub release with the tag `v<new version>`, and attach the installer, `latest.json`, the installer's SHA-256 checksum and the license of the bundled Node.js.
+
+Installed copies find an update through the `latest.json` of the latest release, so a release without it reaches nobody, and neither does a pre-release. The two files belong together: after building again, attach both again.
 
 Do not commit the installer to the repo.
+
+### The signing key
+
+The app only installs updates signed with the key whose public half is `pubkey` in `desktop/tauri.conf.json`. **Whoever loses the private key or its password can never again update the copies that are already installed**, so keep a backup of both. Whoever gets hold of them can sign updates, so never put them in the repo.
+
+- `npx tauri signer generate -w "$HOME\.tauri\ide-manager.key"` makes the pair. Run it in PowerShell: the Command Prompt does not know `$HOME` and would put the key in the repo. Then put the text of `ide-manager.key.pub` in `pubkey`. This is done once.
+- The build looks for the key in that place, `.tauri` in your user folder, or where `TAURI_SIGNING_PRIVATE_KEY_PATH` says. Without the key or the password it still builds an installer to try out, but no `latest.json`.

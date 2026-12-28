@@ -58,6 +58,6 @@ Create this file in the root of the source tree. With the app, put it in `%LOCAL
 
 The app saves the notification setting, the language and the key that remembers signed-in devices in `settings.json`. That file is in `data/` when running from source, and in `%LOCALAPPDATA%\IDE-Manager` when running the app. If you delete it, every device has to enter the code again.
 
-The app also keeps the place of its windows and whether the widget is always on top in `%APPDATA%\io.github.duchienit.ide-manager`.
+The app also keeps the place of its windows, whether the widget is always on top and whether to check for updates in `%APPDATA%\io.github.duchienit.ide-manager`.
 
 The language has no key in `monitor.config.json`; change it with the button at the top of the page.

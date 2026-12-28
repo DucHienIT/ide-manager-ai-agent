@@ -4,7 +4,8 @@
 use std::io::{self, BufRead, BufReader};
 use std::net::TcpStream;
 use std::os::windows::process::CommandExt;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
+use std::sync::{Mutex, MutexGuard};
 use std::thread;
 use std::time::Duration;
 
@@ -13,6 +14,10 @@ use url::Url;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const RETRY: Duration = Duration::from_secs(5);
+
+/// The server while it runs. Its stdin is in here too: the server ends when that closes, which Windows
+/// also does if the app crashes.
+static RUNNING: Mutex<Option<Child>> = Mutex::new(None);
 
 pub enum Event {
     /// The dashboard is served here.
@@ -41,20 +46,35 @@ pub fn keep_running(on_event: impl Fn(Event) + Send + 'static) {
     });
 }
 
+/// Stops the server and returns once its program is no longer in use. No other is started for as long
+/// as what this returns is kept.
+pub fn stop() -> MutexGuard<'static, Option<Child>> {
+    let mut running = RUNNING.lock().unwrap();
+    if let Some(mut child) = running.take() {
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+    running
+}
+
 /// Starts the server and returns when it is gone, with whether to start it again.
 fn run(on_event: &impl Fn(Event)) -> io::Result<bool> {
-    let mut child = command()?
-        .arg("--desktop")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .creation_flags(CREATE_NO_WINDOW)
-        .spawn()?;
-    // The server ends when this closes, which Windows also does if the app crashes.
-    let _open = child.stdin.take();
+    let stdout = {
+        let mut running = RUNNING.lock().unwrap();
+        let mut child = command()?
+            .arg("--desktop")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()?;
+        let stdout = child.stdout.take().expect("stdout is piped");
+        *running = Some(child);
+        stdout
+    };
     let mut origin = None;
     // Read to the end, not only the first line: a full pipe would bring the server to a halt.
-    for line in BufReader::new(child.stdout.take().expect("stdout is piped")).split(b'\n') {
+    for line in BufReader::new(stdout).split(b'\n') {
         match serde_json::from_slice(&line?) {
             Ok(Message::Origin(url)) if origin.is_none() => {
                 origin = Some(url.clone());
@@ -68,7 +88,11 @@ fn run(on_event: &impl Fn(Event)) -> io::Result<bool> {
             _ => {}
         }
     }
-    let status = child.wait()?;
+    // It has closed its stdout, so it is ending. `stop` waits here too, unless it was what ended it.
+    let status = match RUNNING.lock().unwrap().take() {
+        Some(mut child) => child.wait()?,
+        None => return Ok(true),
+    };
     let Some(origin) = origin else {
         return Err(io::Error::other(format!("server: {status}")));
     };

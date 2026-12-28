@@ -45,12 +45,15 @@ pub fn create(app: &AppHandle, home: &Url) -> tauri::Result<()> {
             set_shown(&app, false);
         }
         // Most likely it has just been moved. Windows may end the app without a chance to save.
-        WindowEvent::Focused(false) => {
-            let _ = app.save_window_state(StateFlags::POSITION | StateFlags::SIZE | StateFlags::MAXIMIZED);
-        }
+        WindowEvent::Focused(false) => save_places(&app),
         _ => {}
     });
     Ok(())
+}
+
+/// Where the windows are, for the next start. Quitting does this by itself.
+pub fn save_places(app: &AppHandle) {
+    let _ = app.save_window_state(StateFlags::POSITION | StateFlags::SIZE | StateFlags::MAXIMIZED);
 }
 
 pub fn set_shown(app: &AppHandle, shown: bool) {

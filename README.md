@@ -51,7 +51,7 @@ A spare monitor, a small strip display or an old tablet can show the time, how b
 | 🪟 **App with the widget** | Everyday use on Windows | [⬇ **Download IDE-Manager-Setup.exe**](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest/download/IDE-Manager-Setup.exe) (about 25 MB) and run it. No administrator rights needed |
 | 💻 **Source** | Reading or changing the code | See below |
 
-Any agent already used on the machine shows up by itself. The app opens the dashboard in its own window; quit it from the tray icon. Run from source, it opens in your browser instead; press `Ctrl+C` to stop. Claude Code also needs the `claude` command on your PATH.
+Any agent already used on the machine shows up by itself. The app opens the dashboard in its own window; quit it from the tray icon. When there is a new version, it asks whether to update. Run from source, it opens in your browser instead; press `Ctrl+C` to stop. Claude Code also needs the `claude` command on your PATH.
 
 > [!NOTE]
 > The installer is not code-signed, so Windows may show "Windows protected your PC". Choose **More info** ▸ **Run anyway**. Only download it from this repo's [Releases](https://github.com/DucHienIT/ide-manager-ai-agent/releases) page.
@@ -81,7 +81,9 @@ Codex and Gemini CLI do not reveal everything about their state, so the app has 
 <details>
 <summary>Is my data sent anywhere?</summary>
 
-No. The app reads session files and calls the `claude` command on your machine, then shows the result on a web page served from your machine. There is no remote server, account or telemetry.
+No. The app reads session files and calls the `claude` command on your machine, then shows the result on a web page served from your machine. There is no account or telemetry.
+
+The only thing the app itself fetches from the internet is its own [updates](docs/usage.md#updates), from this repo's releases on GitHub. You can switch that off, and running from source never does it.
 
 </details>
 

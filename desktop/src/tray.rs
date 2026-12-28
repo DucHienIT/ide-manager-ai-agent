@@ -13,7 +13,7 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{AppHandle, Manager, WebviewWindow, Wry};
 use tauri_plugin_autostart::ManagerExt;
 
-use crate::{dashboard, widget};
+use crate::{dashboard, update, widget};
 
 const ID: &str = "main";
 
@@ -46,25 +46,40 @@ pub enum Language {
     En,
 }
 
+impl Language {
+    /// Every text is written in both languages, side by side.
+    pub fn say<T>(self, vi: T, en: T) -> T {
+        match self {
+            Language::Vi => vi,
+            Language::En => en,
+        }
+    }
+}
+
 struct Items {
+    /// The language of the widget's page.
+    language: Mutex<Language>,
     menu: Menu<Wry>,
     dashboard: MenuItem<Wry>,
     widget: CheckMenuItem<Wry>,
     on_top: CheckMenuItem<Wry>,
     autostart: CheckMenuItem<Wry>,
+    update: MenuItem<Wry>,
+    auto_update: CheckMenuItem<Wry>,
     quit: MenuItem<Wry>,
 }
 
 impl Items {
-    fn write(&self, language: Language) -> tauri::Result<()> {
-        let say = |vi: &'static str, en: &'static str| match language {
-            Language::Vi => vi,
-            Language::En => en,
-        };
+    fn write(&self, stage: &update::Stage) -> tauri::Result<()> {
+        let language = *self.language.lock().unwrap();
+        let say = |vi, en| language.say::<&str>(vi, en);
         self.dashboard.set_text(say("Mở bảng", "Open the dashboard"))?;
         self.widget.set_text(say("Hiện widget", "Show the widget"))?;
         self.on_top.set_text(say("Luôn nổi trên cùng", "Always on top"))?;
         self.autostart.set_text(say("Chạy cùng Windows", "Start with Windows"))?;
+        self.update.set_text(stage.wording(language))?;
+        self.update.set_enabled(!matches!(stage, update::Stage::Downloading(_)))?;
+        self.auto_update.set_text(say("Tự kiểm tra cập nhật", "Check for updates automatically"))?;
         self.quit.set_text(say("Thoát", "Quit"))
     }
 }
@@ -74,11 +89,12 @@ impl Items {
 #[serde(default, rename_all = "camelCase")]
 struct Settings {
     on_top: bool,
+    auto_update: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { on_top: true }
+        Settings { on_top: true, auto_update: true }
     }
 }
 
@@ -100,24 +116,38 @@ pub fn on_top(app: &AppHandle) -> bool {
     app.state::<Mutex<Settings>>().lock().unwrap().on_top
 }
 
+pub fn auto_update(app: &AppHandle) -> bool {
+    app.state::<Mutex<Settings>>().lock().unwrap().auto_update
+}
+
+pub fn language(app: &AppHandle) -> Language {
+    *app.state::<Items>().language.lock().unwrap()
+}
+
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let settings = load(app);
     let check = |id: &str, checked: bool| CheckMenuItem::with_id(app, id, "", true, checked, None::<&str>);
     let items = Items {
+        language: Mutex::new(Language::Vi),
         menu: Menu::new(app)?,
         dashboard: MenuItem::with_id(app, "dashboard", "", true, None::<&str>)?,
         widget: check("widget", false)?,
         on_top: check("on-top", settings.on_top)?,
         autostart: check("autostart", app.autolaunch().is_enabled().unwrap_or(false))?,
+        update: MenuItem::with_id(app, "update", "", true, None::<&str>)?,
+        auto_update: check("auto-update", settings.auto_update)?,
         quit: MenuItem::with_id(app, "quit", "", true, None::<&str>)?,
     };
-    items.write(Language::Vi)?;
+    items.write(&update::Stage::default())?;
     items.menu.append_items(&[
         &items.dashboard,
         &PredefinedMenuItem::separator(app)?,
         &items.widget,
         &items.on_top,
         &items.autostart,
+        &PredefinedMenuItem::separator(app)?,
+        &items.update,
+        &items.auto_update,
         &PredefinedMenuItem::separator(app)?,
         &items.quit,
     ])?;
@@ -143,8 +173,14 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         match event.id().as_ref() {
             "dashboard" => dashboard::open(app, None),
             "widget" => widget::set_shown(app, items.widget.is_checked().unwrap_or(true)),
-            "on-top" => set_on_top(app, items.on_top.is_checked().unwrap_or(true)),
+            "on-top" => {
+                let on_top = items.on_top.is_checked().unwrap_or(true);
+                widget::set_on_top(app, on_top);
+                change(app, |settings| settings.on_top = on_top);
+            }
             "autostart" => set_autostart(app, items.autostart.is_checked().unwrap_or(false)),
+            "update" => update::check(app),
+            "auto-update" => change(app, |settings| settings.auto_update = items.auto_update.is_checked().unwrap_or(true)),
             "quit" => app.exit(0),
             _ => {}
         }
@@ -152,11 +188,11 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-fn set_on_top(app: &AppHandle, on_top: bool) {
-    widget::set_on_top(app, on_top);
-    let settings = Settings { on_top };
-    *app.state::<Mutex<Settings>>().lock().unwrap() = settings;
-    if let Err(err) = save(app, settings) {
+fn change(app: &AppHandle, set: impl FnOnce(&mut Settings)) {
+    let state = app.state::<Mutex<Settings>>();
+    let mut settings = state.lock().unwrap();
+    set(&mut settings);
+    if let Err(err) = save(app, *settings) {
         eprintln!("settings: {err}");
     }
 }
@@ -179,7 +215,16 @@ pub fn report(app: AppHandle, state: State, headline: String, language: Language
         tray.set_icon(Some(state.icon()))?;
         tray.set_tooltip(Some(format!("IDE Manager: {headline}")))?;
     }
-    app.state::<Items>().write(language)
+    *app.state::<Items>().language.lock().unwrap() = language;
+    refresh(&app);
+    Ok(())
+}
+
+/// Writes the menu anew, after the language or the state of an update has changed.
+pub fn refresh(app: &AppHandle) {
+    if let Err(err) = app.state::<Items>().write(&update::stage(app)) {
+        eprintln!("menu: {err}");
+    }
 }
 
 #[tauri::command]

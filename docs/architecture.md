@@ -62,6 +62,7 @@ public/decor/lunar.js    Vietnamese lunar date, for the calendar theme
 public/i18n.js           the page's language and the button that switches it
 scripts/build-exe.ts     packs the server into one exe (Node SEA)
 scripts/build-app.ts     builds the desktop app's installer, with that exe inside
+scripts/sign-app.ts      signs the installer for the app's updater
 desktop/                 the desktop app (Rust, Tauri)
 test/                    unit tests, run with node --test
 ```
@@ -76,10 +77,12 @@ test/                    unit tests, run with node --test
 | `src/widget.rs` | The widget's window: its place, and its height, which the page asks for. |
 | `src/dashboard.rs` | The dashboard's window, and `ide-manager://` links. |
 | `src/tray.rs` | The tray icon and the menu. |
+| `src/update.rs` | Looks for a new version, asks, and installs it. |
 | `capabilities/` | Which commands each page may call. The dashboard's has only one, to make way for the widget. |
 
 - **Finding the server.** With `--desktop` the server writes one line of JSON to its stdout: `{"origin": "http://127.0.0.1:4680"}`, or `{"error": "..."}` in words for the user. If another copy already serves the dashboard, it gives that copy's address and leaves; the app then waits for that copy to go away and starts its own.
 - **Ending together.** The server ends when its stdin closes. Windows closes it with the app, even after a crash.
+- **Updates.** Installed copies read `latest.json` from the latest GitHub release: its version, the address of the installer and the installer's signature. The public key and the address of that file are in `tauri.conf.json`. `requireSignedVersion` makes the signature cover the version too, so that a changed `latest.json` cannot pass an old installer off as a new one. The server is stopped before the installer starts, because Windows does not replace a program that is running. The pages have no part in this.
 - **Links.** A notification opens `ide-manager://open?s=<session key>`, which the installer registers. Any web page can open such a link, so all it can do is name a session.
 
 ## Texts and languages
@@ -91,7 +94,7 @@ There is no dictionary file. Every text of the interface is written with its tra
 | `public/*.html` | `data-en="Settings"` on the element that holds the Vietnamese text, `data-en-label` for an `aria-label` |
 | `public/*.js` | `t('Cài đặt', 'Settings')` from `public/i18n.js` |
 | `src/` | `localized('Tuần này', 'This week')` from `src/language.ts` |
-| `desktop/src/` | `say("Thoát", "Quit")` in `tray.rs` |
+| `desktop/src/` | `language.say("Thoát", "Quit")` from `tray.rs` |
 
 The server sends its texts in both languages and each page picks one, so two devices can use different languages at the same time.
 

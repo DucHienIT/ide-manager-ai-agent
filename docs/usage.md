@@ -23,11 +23,23 @@ A small window that stays on top of the others. The app starts with the dashboar
 | Show it or put it away | Click the tray icon. **✕** also puts it away. |
 | Let other windows cover it | Right-click it ▸ **Always on top** |
 | Start the app when you sign in | Right-click it ▸ **Start with Windows** |
+| Look for a new version | Right-click it ▸ **Check for updates**. See [updates](#updates). |
 
 - **Tray icon.** It has the color of the overall state, also while the widget is hidden. If you do not see it, it is behind the **^** next to the clock; drag it out to keep it in view.
 - **Notifications** open the app's window instead of your browser.
 - **Language and theme** follow the dashboard in the app's window, not the one in your browser.
 - **Together with `npm start`.** If that is already running, the app shows what it serves, and takes over when you stop it. The `IDE-Manager.exe` of versions up to 0.3.1 has no widget, so close it first.
+
+## Updates
+
+The app looks for a new version shortly after it starts and then every 6 hours. When there is one, it asks whether to update:
+
+- **Update** downloads the new version. The app then closes, installs it and opens again. Your AI sessions keep running, and your settings and signed-in devices are kept.
+- **Not now** leaves things as they are. The app asks again the next time it starts. Until then, right-click the tray icon ▸ **Update to ...**.
+
+To look right away, right-click the tray icon ▸ **Check for updates**. To stop the app from looking by itself, untick **Check for updates automatically** there.
+
+Version 0.4.0 and older cannot update themselves. [Download the installer](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest) and run it once. A copy that runs from source is updated with `git pull`.
 
 ## Language
 
@@ -111,6 +123,8 @@ Phones and computers on the same network can open the dashboard at an address li
 ## Troubleshooting
 
 **Windows blocks the download ("Windows protected your PC").** The file is not code-signed. Choose **More info** ▸ **Run anyway**, or run from source.
+
+**An update fails.** Quit the app, then [download the installer](https://github.com/DucHienIT/ide-manager-ai-agent/releases/latest) and run it. Your settings are kept.
 
 **Another device cannot open the dashboard.**
 - On first start, Windows asks whether to allow network access: choose **Allow access**. If you clicked Cancel, open "Allow an app through Windows Firewall" and tick `ide-manager-server.exe` (it may be listed as "Node.js JavaScript Runtime").

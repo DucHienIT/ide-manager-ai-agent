@@ -7,6 +7,7 @@
 mod dashboard;
 mod server;
 mod tray;
+mod update;
 mod widget;
 
 use std::sync::Mutex;
@@ -31,12 +32,14 @@ fn main() {
         .plugin(tauri_plugin_autostart::Builder::new().build())
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(StateFlags::POSITION | StateFlags::SIZE | StateFlags::MAXIMIZED)
                 .build(),
         )
         .manage(Origin::default())
+        .manage(update::Updates::default())
         .invoke_handler(tauri::generate_handler![
             dashboard::open_dashboard,
             dashboard::shrink,
@@ -51,6 +54,10 @@ fn main() {
             tauri_plugin_deep_link::DeepLinkExt::deep_link(app).register_all()?;
             tray::create(app.handle())?;
             let app = app.handle().clone();
+            // A copy run from its source would make way for a release.
+            if !cfg!(debug_assertions) {
+                update::watch(&app);
+            }
             server::keep_running(move |event| on_server(&app, event));
             Ok(())
         })
