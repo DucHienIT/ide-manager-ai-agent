@@ -59,6 +59,7 @@ public/widget.*          the desktop app's widget
 public/decor.*           decor screen: options, and the `view` its themes draw
 public/decor/            a script and a stylesheet per theme
 public/decor/kit.js      what the themes share: frame loop, session list, figures
+public/decor/picture.js  the picture for the photo theme, kept in the browser
 public/decor/lunar.js    Vietnamese lunar date, for the calendar theme
 public/i18n.js           the page's language and the button that switches it
 scripts/build-exe.ts     packs the server into one exe (Node SEA)

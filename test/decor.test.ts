@@ -11,7 +11,7 @@ const bundled = new Set([...`${read('styles.css')}${read('decor.css')}`.matchAll
 
 test('every decor theme is on the page and in the list of choices', () => {
   const page = read('decor.html');
-  assert.equal(themes.length, 10);
+  assert.equal(themes.length, 11);
   for (const theme of themes) {
     assert.ok(page.includes(`href="/decor/${theme}.css"`), `${theme}.css is not linked`);
     assert.ok(page.includes(`value="${theme}"`), `${theme} cannot be chosen`);

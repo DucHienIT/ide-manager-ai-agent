@@ -4,6 +4,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-28
+
+### Added
+
+- An eleventh theme for the decor screen, **Your picture**: any picture from your device as the background, with petals drifting by. Choose it under **Customize**. It stays in that browser and is not sent anywhere.
+
 ## [0.5.1] - 2026-12-28
 
 ### Fixed
@@ -68,7 +74,8 @@ First public release.
 - Opening the dashboard from other devices on the same network with a 6-digit code.
 - Single-file executable for Windows.
 
-[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.3.1...v0.4.0

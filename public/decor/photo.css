@@ -1,0 +1,166 @@
+/* Your picture: see photo.js. */
+.photo {
+  --paper: #e6e2d0;
+  --ink: #14182a;
+  --red: #b3182f;
+  --night: 7, 12, 28;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 27cqw;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'time gauges' '. .' 'sessions sessions';
+  padding: 5cqh 3.4cqw 4.6cqh;
+  background: rgb(var(--night));
+  color: var(--paper);
+  font-family: 'Philosopher', serif;
+  font-size: min(3cqh, 1.75cqw);
+  font-weight: 400;
+  line-height: 1.3;
+  text-shadow: 0 0 0.4em rgba(var(--night), 0.8);
+}
+.photo-art,
+.photo-petals {
+  position: absolute;
+  inset: 0;
+}
+.photo-art {
+  /* Until a picture is picked. */
+  background: radial-gradient(circle at 50% 34%, #dfeaf2 0 11cqh, #7f9fc4 11.4cqh, transparent 42cqh), linear-gradient(#0d1730, #38557c);
+  background-position: 50% 40%;
+  background-size: cover;
+}
+/* Night over the places where the text stands, dark enough for a bright picture too. */
+.photo-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 55%, rgba(var(--night), 0.82) 76%, rgba(var(--night), 0.92)),
+    radial-gradient(50cqw 66cqh at 0 0, rgba(var(--night), 0.8) 50%, transparent),
+    radial-gradient(50cqw 70cqh at 100% 0, rgba(var(--night), 0.8) 55%, transparent);
+}
+.photo > :not(.photo-art, .photo-petals) {
+  position: relative;
+}
+.photo-time {
+  grid-area: time;
+  align-self: start;
+}
+.photo-clock {
+  display: block;
+  font-size: min(22cqh, 12.4cqw);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
+.photo-date {
+  margin-top: 0.5em;
+  font-size: 1.15em;
+}
+.photo-headline {
+  color: #a9c4dc;
+}
+.photo[data-state='waiting'] .photo-headline {
+  color: #ff9aa4;
+  font-weight: 700;
+}
+.photo-gauges {
+  display: grid;
+  grid-area: gauges;
+  align-content: start;
+  gap: 1.3cqh;
+  font-size: 0.88em;
+}
+.photo .g-group h2 {
+  margin-bottom: 0.3em;
+  border-bottom: max(1px, 0.15cqh) solid rgba(230, 226, 208, 0.45);
+  font-weight: 700;
+}
+.photo .g-bar {
+  height: 0.36em;
+  background: rgba(230, 226, 208, 0.24);
+}
+.photo .g-bar i { background: var(--paper); }
+.photo .g-list [data-level='critical'] { color: #ff9aa4; }
+.photo .g-list [data-level='critical'] .g-bar i { background: #f0485c; }
+.photo .s-list {
+  grid-area: sessions;
+  grid-template-columns: repeat(2, auto minmax(0, 1fr));
+  gap: 1.2cqh 0;
+  margin: 0 -0.8em;
+}
+.photo .s-list li {
+  grid-column: span 2;
+  padding: 0.35em 0.8em;
+}
+.photo .s-list .s-line { grid-column: span 2; }
+/* A small square in front, as in the menus of the game. */
+.photo .s-mark {
+  width: 0.72em;
+  height: 0.72em;
+  margin-right: 0.8em;
+  border: max(1px, 0.2cqh) solid currentColor;
+}
+.photo .s-name { font-size: 1.12em; font-weight: 700; }
+.photo :is(.s-about, .s-since) { color: #c3cbd6; }
+.photo [data-tone='busy'] .s-mark { background: #9fd0f5; border-color: #9fd0f5; }
+.photo [data-tone='busy'] .s-state { color: #9fd0f5; }
+.photo .s-about [data-level='critical'] b { color: #ff9aa4; }
+/* The line that is picked in such a menu: dark on paper. */
+.photo .s-list [data-tone='waiting'] {
+  background: var(--paper);
+  color: var(--ink);
+  text-shadow: none;
+}
+.photo [data-tone='waiting'] .s-mark { background: var(--red); border-color: var(--red); }
+.photo [data-tone='waiting'] .s-state { color: var(--red); font-weight: 700; }
+.photo [data-tone='waiting'] :is(.s-about, .s-since) { color: inherit; }
+.photo [data-tone='waiting'] .s-about [data-level='critical'] b { color: var(--red); }
+/* A strip: the picture in the middle, fading into the night where the text stands. */
+@container (min-aspect-ratio: 22/10) {
+  .photo {
+    grid-template-columns: 27cqw 27cqw;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'time sessions' 'gauges sessions';
+    justify-content: space-between;
+    gap: 2cqh 0;
+    padding: 6cqh 2.4cqw;
+    font-size: min(5.4cqh, 1.4cqw);
+  }
+  .photo-art {
+    background-position: 50% 24%;
+    inset: 0 calc(50cqw - min(50cqw, 120cqh));
+  }
+  .photo-art::after {
+    background: linear-gradient(90deg, rgb(var(--night)), rgba(var(--night), 0.55) 22%, transparent 38% 62%, rgba(var(--night), 0.55) 78%, rgb(var(--night)));
+  }
+  .photo-clock { font-size: min(27cqh, 10cqw); }
+  .photo-date { margin-top: 0.3em; }
+  .photo-gauges { align-content: end; gap: 1.4cqh; font-size: 0.76em; }
+  .photo .s-list {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    gap: 2.4cqh 0;
+  }
+}
+/* A phone standing up. */
+@container (max-aspect-ratio: 9/10) {
+  .photo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'time' '.' 'gauges' 'sessions';
+    gap: 1.8cqh;
+    padding: 3.4cqh 5cqw;
+    font-size: min(3.9cqw, 2.1cqh);
+  }
+  .photo-art { background-position: 50% 0; }
+  .photo-art::after {
+    background:
+      linear-gradient(rgba(var(--night), 0.8) 18%, transparent 30%),
+      linear-gradient(transparent 38%, rgba(var(--night), 0.86) 58%, rgba(var(--night), 0.95));
+  }
+  .photo-clock { font-size: min(25cqw, 13cqh); }
+  .photo-gauges { gap: 1.2cqh; font-size: 1em; }
+  .photo .s-list {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.4cqh 0;
+  }
+}

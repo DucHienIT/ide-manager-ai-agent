@@ -26,7 +26,7 @@ Run a few agents at once and it is easy to lose track: which one is done, and wh
 - 🔔 **Windows notifications** when a session finishes or waits for you. Click one to open that session.
 - 📊 **Tokens, context and subscription usage limits**, with a warning when the context is nearly full.
 - 🪟 **A desktop widget** that stays on top of your other windows, with no browser tab to keep open.
-- 🎛️ **A decor screen** for the second monitor of a desk or gaming setup, in ten themes.
+- 🎛️ **A decor screen** for the second monitor of a desk or gaming setup, in eleven themes.
 - 📱 **Open it on your phone** over the same Wi-Fi, protected by a 6-digit code.
 - 🔒 **Read-only.** It never writes to the agents' sessions or settings, and never reads their credential files.
 

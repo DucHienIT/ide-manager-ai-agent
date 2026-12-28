@@ -224,6 +224,23 @@ body.decor[data-controls='on'] {
   left: 56%;
   background: linear-gradient(#6f8ff0 30%, #221d3d 30% 70%, #6f8ff0 70%);
 }
+.picture-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.picture-row p {
+  flex: 1;
+}
+.picture-row small {
+  display: block;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.picture-row .btn {
+  flex: none;
+  color: var(--text);
+}
 .range-row {
   display: flex;
   align-items: center;
@@ -454,3 +471,12 @@ body.decor[data-controls='on'] {
   box-shadow: 0 0 12px #ff7a3d;
 }
 .thumb-lantern i:last-child { background: radial-gradient(#fff0b0, #e59a1f); }
+.thumb-photo { background: radial-gradient(circle at 50% 44%, #dcebf5 0 15px, #6d8fb5 16px, transparent 34px), linear-gradient(#0d1730, #38557c 70%, #c4d6de 78%, #4c6470); }
+.thumb-photo i:first-child {
+  position: absolute;
+  bottom: 8px;
+  width: 13px;
+  height: 30px;
+  border-radius: 7px 7px 2px 2px;
+  background: linear-gradient(#e9edf0 28%, #11131c 28%);
+}

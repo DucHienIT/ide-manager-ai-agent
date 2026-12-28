@@ -8,9 +8,11 @@ import { mountFlip } from './decor/flip.js';
 import { mountHifi } from './decor/hifi.js';
 import { mountHud } from './decor/hud.js';
 import { mountLantern } from './decor/lantern.js';
+import { mountPhoto } from './decor/photo.js';
 import { mountNeon } from './decor/neon.js';
 import { mountNixie } from './decor/nixie.js';
 import { mountOrbit } from './decor/orbit.js';
+import { setPicture, watchPicture } from './decor/picture.js';
 import { mountPixel } from './decor/pixel.js';
 import { mountTerminal } from './decor/terminal.js';
 import { language, localize, t, translateHtml } from './i18n.js';
@@ -19,6 +21,7 @@ import { language, localize, t, translateHtml } from './i18n.js';
 const THEMES = {
   flip: mountFlip, neon: mountNeon, terminal: mountTerminal, pixel: mountPixel, nixie: mountNixie,
   hifi: mountHifi, calendar: mountCalendar, orbit: mountOrbit, hud: mountHud, lantern: mountLantern,
+  photo: mountPhoto,
 };
 
 // ---------- options, remembered by this browser ----------
@@ -146,6 +149,7 @@ function applyTheme() {
   setAttr(stage, 'data-theme', name);
   theme = THEMES[name](stage);
   for (const input of document.querySelectorAll('input[name="decor"]')) input.checked = input.value === name;
+  $('picture-row').hidden = name !== 'photo';
   draw();
 }
 
@@ -211,6 +215,30 @@ $('themes').addEventListener('change', event => pickTheme(event.target.value));
 // Closing the panel without picking is a choice too: the theme behind it.
 $('panel').addEventListener('toggle', event => {
   if (event.newState === 'closed' && !options.theme) pickTheme(stage.dataset.theme);
+});
+
+watchPicture(url => {
+  $('picture-clear').hidden = !url;
+});
+async function changePicture(file) {
+  const outcome = await setPicture(file);
+  const note = {
+    saved: t('Chỉ lưu trong trình duyệt này, không gửi đi đâu', 'Stays in this browser and is not sent anywhere'),
+    unsaved: t('Trình duyệt không lưu được, tải lại trang sẽ mất ảnh', 'The browser could not save this; it is gone after a reload'),
+    unreadable: t('Không mở được ảnh này, hãy thử JPG, PNG hoặc WebP', 'Cannot open this picture; try a JPG, PNG or WebP'),
+  }[outcome];
+  setText($('picture-note'), note);
+}
+$('picture-pick').addEventListener('click', () => $('picture-file').click());
+$('picture-clear').addEventListener('click', () => {
+  $('picture-pick').focus();
+  void changePicture(null);
+});
+$('picture-file').addEventListener('change', event => {
+  const [file] = event.target.files;
+  // Emptied, so that picking the same file again counts as a change.
+  event.target.value = '';
+  if (file) void changePicture(file);
 });
 
 const applyBrightness = () => {
@@ -279,7 +307,7 @@ for (const type of ['pointermove', 'pointerdown', 'focusin']) addEventListener(t
 addEventListener('keydown', event => {
   if (event.ctrlKey || event.altKey || event.metaKey) return;
   const names = Object.keys(THEMES);
-  // 1 to 9, then 0. The arrows go through them all, except where they already have a job.
+  // 1 to 9, then 0, for the first ten. The arrows go through them all, except where they already have a job.
   const picked = /^\d$/.test(event.key) ? names[(Number(event.key) + 9) % 10] : null;
   const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
   if (picked) pickTheme(picked);
