@@ -4,6 +4,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-28
+
 ### Fixed
 
 - A Gemini session that was closed in the middle of a turn stayed on the dashboard as **Running** for up to 30 minutes. It now leaves within seconds of Gemini being closed. If another Gemini that was already open keeps running, it can still take until `geminiQuietMinutes`.
@@ -66,7 +68,8 @@ First public release.
 - Opening the dashboard from other devices on the same network with a 6-digit code.
 - Single-file executable for Windows.
 
-[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.3.0...v0.3.1
