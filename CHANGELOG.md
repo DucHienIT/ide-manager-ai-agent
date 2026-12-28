@@ -4,6 +4,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
 ### Added
 
 - Desktop app for Windows. It opens the dashboard in a window of its own instead of the browser, and can start with Windows. Its icon in the system tray has the color of the overall state.
@@ -54,7 +56,8 @@ First public release.
 - Opening the dashboard from other devices on the same network with a 6-digit code.
 - Single-file executable for Windows.
 
-[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.1.0...v0.2.0
