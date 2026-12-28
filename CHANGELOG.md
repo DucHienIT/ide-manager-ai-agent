@@ -4,6 +4,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- The executable could run a program or a command that someone had placed in its folder, often Downloads: a file named like one the app starts (`claude.cmd`, `powershell.exe`), or a `monitor.config.json` with its own `claudeCommand`. Programs are now started by their full path and never from the current folder.
+- A session name with control characters could change the console window or stop the app. They are now replaced by spaces.
+- A malformed request from another device no longer prints an error trace in the console.
+
+### Changed
+
+- With the executable, `claudeCommand` is only read from `%LOCALAPPDATA%\IDE-Manager\monitor.config.json`. The other keys still work from the file next to the executable. `claudeCommand` must be a command name or a full path; environment variables in it are no longer filled in.
+- `claude` runs without a shell unless it is a `.cmd` file, and the notification script is passed to PowerShell as plain text instead of Base64.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

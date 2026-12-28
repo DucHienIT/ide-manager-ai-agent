@@ -104,3 +104,10 @@ test('nothing is sent while notifications are off, or for other changes', t => {
   advance(5_000);
   assert.deepEqual(sent, []);
 });
+
+test('control characters in names and replies do not reach the console or the notification', t => {
+  const { alerts, sent, world, change } = setup(t);
+  world.current = view('waiting', { name: 'a\u001b]0;b\u0007\u0000\nc\u009b', waitingLabel: localized('x', 'x'), note: 'one\u0000two' });
+  alerts.handle(change('busy', 'waiting', 3_000));
+  assert.deepEqual(sent, [['Cần bạn: a ]0;b   c ', 'Claude · app · x\none two', 'k1']]);
+});

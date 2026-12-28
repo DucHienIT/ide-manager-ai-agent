@@ -5,6 +5,7 @@
 import { spawn } from 'node:child_process';
 import { num, str } from '../json.ts';
 import { errorWording, inLanguage, type Localized, localized, LocalizedError, mapWording, type Wording } from '../language.ts';
+import { findProgram, system32 } from '../programs.ts';
 import type { QuotaLimit, QuotaView } from '../types.ts';
 
 export interface CliSession {
@@ -33,8 +34,8 @@ const SAFE_ARG = /^[\w./:=-]+$/;
 function killTree(pid: number | undefined): void {
   if (pid === undefined) return;
   if (process.platform === 'win32') {
-    // The shell is the direct child; /T takes the CLI it started down with it.
-    spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' }).on('error', () => {});
+    // The direct child may be the shell that runs the .cmd file; /T takes the CLI it started down with it.
+    spawn(system32('taskkill.exe'), ['/pid', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' }).on('error', () => {});
   } else {
     try {
       process.kill(pid, 'SIGKILL');
@@ -45,14 +46,20 @@ function killTree(pid: number | undefined): void {
 }
 
 /**
- * Runs the CLI through a shell, because on Windows `claude` is usually an npm `.cmd` shim that
- * cannot be spawned directly. Arguments are fixed strings from this file, checked anyway.
+ * Runs the CLI without a shell, except where it is a `.cmd` file, as npm installs it on Windows:
+ * only cmd.exe can run those. Its command line is then made of fixed strings from this file,
+ * checked anyway; the path arrives through the environment, so no character in it can be misread.
  */
-export function runClaude(command: string, args: string[], options: { cwd?: string; timeoutMs: number }): Promise<RunResult> {
+export async function runClaude(command: string, args: string[], options: { cwd?: string; timeoutMs: number }): Promise<RunResult> {
   for (const arg of args) if (!SAFE_ARG.test(arg)) throw new Error(`unsafe CLI argument: ${arg}`);
-  const quoted = /\s/.test(command) ? `"${command}"` : command;
+  const file = await findProgram(command);
+  if (!file) throw new LocalizedError(localized(`không tìm thấy lệnh ${command}`, `command not found: ${command}`));
+  const batch = /\.(?:cmd|bat)$/i.test(file);
+  // The second variable keeps the .cmd file itself from starting a program out of the current folder.
+  const env = batch ? { ...process.env, IDEM_COMMAND: file, NoDefaultCurrentDirectoryInExePath: '1' } : process.env;
+  const [program, programArgs] = batch ? [system32('cmd.exe'), ['/d', '/s', '/c', `""%IDEM_COMMAND%" ${args.join(' ')}"`]] : [file, args];
   return new Promise(resolve => {
-    const child = spawn(`${quoted} ${args.join(' ')}`, { shell: true, windowsHide: true, cwd: options.cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(program, programArgs, { windowsVerbatimArguments: batch, windowsHide: true, cwd: options.cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     let timedOut = false;

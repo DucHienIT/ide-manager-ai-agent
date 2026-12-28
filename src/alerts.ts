@@ -28,6 +28,12 @@ function firstLine(text: string | null, max: number): string | null {
   return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
 
+/**
+ * Session names and replies can hold anything. In the console a control character could rewrite
+ * the screen or the clipboard, and a notification cannot carry one at all.
+ */
+const printable = (text: string): string => text.replace(/\p{Cc}/gu, ' ');
+
 /** Which tool, and in which project. */
 const where = (s: SessionView): string => [AGENT_NAMES[s.agent], s.project].filter(Boolean).join(' · ');
 
@@ -53,7 +59,7 @@ export class Alerts {
       if (!s || !this.deps.enabled()) return;
       const reason = this.say(s.waitingLabel ?? waitingLabel(s.waitingFor));
       const note = s.note && this.say(s.note);
-      this.deps.send(`${this.say(localized('Cần bạn', 'Needs you'))}: ${this.say(s.name)}`, `${where(s)} · ${reason}${note ? `\n${note}` : ''}`, t.key);
+      this.send(`${this.say(localized('Cần bạn', 'Needs you'))}: ${this.say(s.name)}`, [`${where(s)} · ${reason}`, note], t.key);
       return;
     }
     if (t.to === 'idle' && t.from === 'busy' && (t.busyForMs === null || t.busyForMs >= this.options.minBusyMs)) {
@@ -70,6 +76,10 @@ export class Alerts {
     this.pendingDone.clear();
   }
 
+  private send(title: string, lines: (string | null)[], key: string): void {
+    this.deps.send(printable(title), lines.flatMap(line => (line ? [printable(line)] : [])).join('\n'), key);
+  }
+
   private say(wording: Wording): string {
     return inLanguage(wording, this.deps.language());
   }
@@ -79,6 +89,6 @@ export class Alerts {
     if (!s || s.status !== 'idle' || !this.deps.enabled()) return;
     const ran = t.busyForMs !== null ? ` · ${this.say(localized('chạy', 'ran for'))} ${durationLabel(t.busyForMs, this.deps.language())}` : '';
     const reply = firstLine(s.lastReply && this.say(s.lastReply), 140);
-    this.deps.send(`${this.say(localized('Xong lượt', 'Done'))}: ${this.say(s.name)}`, `${where(s)}${ran}${reply ? `\n${reply}` : ''}`, t.key);
+    this.send(`${this.say(localized('Xong lượt', 'Done'))}: ${this.say(s.name)}`, [`${where(s)}${ran}`, reply], t.key);
   }
 }

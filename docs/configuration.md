@@ -18,7 +18,7 @@ These work with both `IDE-Manager.exe` and `npm start -- ...`:
 
 ## monitor.config.json
 
-Create this file in the root of the source tree, or next to the executable. Every key is optional; the defaults are shown below. Restart the app after changing it.
+Create this file in the root of the source tree. With the executable, put it in `%LOCALAPPDATA%\IDE-Manager`, or next to the executable; if both exist, the first one wins key by key. Every key is optional; the defaults are shown below. Restart the app after changing it.
 
 ```json
 {
@@ -38,7 +38,7 @@ Create this file in the root of the source tree, or next to the executable. Ever
 | `lan` | Set to `false` so that only this machine can open the dashboard. |
 | `port` | The dashboard's port. |
 | `agents` | Which agents to watch. One that was never used on this machine is skipped anyway, so change this only to hide some. |
-| `claudeCommand` | How to run Claude Code. A full path works too. |
+| `claudeCommand` | How to run Claude Code: a command name or a full path. The executable ignores this key in the file next to it, because any website can drop a file into a downloads folder and this key decides which program runs. Set it in `%LOCALAPPDATA%\IDE-Manager\monitor.config.json`. |
 | `listIntervalMs` | Time between two checks of the session list, at least 500. Most status changes are picked up at once, without waiting for this. |
 | `quotaIntervalSec` | Time between two checks of the usage limits. Set to `0` to check only when you click **Refresh**. |
 | `geminiQuietMinutes` | How long a Gemini session can be silent before it leaves the dashboard. Only Gemini needs this, because it does not say when a session is closed. |

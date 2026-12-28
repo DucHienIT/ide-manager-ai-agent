@@ -13,6 +13,7 @@ The dashboard shows prompts, replies and paths from your sessions, so anyone who
 - **The machine running the app** opens the dashboard at `127.0.0.1` without a code. Every account and program on that machine can do so.
 - **Other devices on the network** must enter a 6-digit code. It changes on every start, and wrong tries lead to a temporary lock of up to 1 hour. A device that has entered the code is remembered for 30 days, or until you click **Open from another device** ▸ **Change the code and sign out all devices**.
 - **Other websites** cannot read the dashboard: the app refuses requests whose `Host` or `Origin` is not its own.
+- **Programs it starts** are `claude`, looked up in PATH, and `cmd`, `powershell` and `taskkill` from the Windows folder. None is taken from the current folder, or from the folder the executable is in unless that folder is in PATH. PowerShell only shows notifications, with the script you can read in [`src/notify.ts`](src/notify.ts).
 - **The agents' data** is only read, never changed. The app does not read their credential files, collects no telemetry and sends no data elsewhere.
 
 ## Out of scope

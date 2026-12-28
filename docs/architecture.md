@@ -42,6 +42,7 @@ src/agent.ts             the interface every agent implements (AgentSource)
 src/monitor.ts           follows the sessions of all sources, detects status changes
 src/alerts.ts            decides when to notify
 src/notify.ts            Windows notifications
+src/programs.ts          full paths of the programs the app starts
 src/pc.ts                processor and memory use for the decor screen
 src/pricing.ts           prices and context window per model
 src/jsonl.ts             incremental reader for a growing JSONL file

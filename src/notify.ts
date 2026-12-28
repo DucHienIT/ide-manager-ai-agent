@@ -4,6 +4,7 @@
 
 import { spawn } from 'node:child_process';
 import { localized, type Wording } from './language.ts';
+import { system32 } from './programs.ts';
 
 export interface ToastResult {
   ok: boolean;
@@ -28,13 +29,13 @@ $appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\power
 [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show($toast)
 `;
 
-const ENCODED_SCRIPT = Buffer.from(SCRIPT, 'utf16le').toString('base64');
+const POWERSHELL = system32('WindowsPowerShell\\v1.0\\powershell.exe');
 
 /** Shows a toast; clicking it opens `url`. Resolves once PowerShell has handed it to Windows. */
 export function showToast(title: string, body: string, url: string): Promise<ToastResult> {
   if (!toastSupported) return Promise.resolve({ ok: false, error: localized('Chỉ hỗ trợ thông báo trên Windows', 'Notifications are only supported on Windows') });
   return new Promise(resolve => {
-    const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', ENCODED_SCRIPT], {
+    const child = spawn(POWERSHELL, ['-NoProfile', '-NonInteractive', '-Command', SCRIPT], {
       windowsHide: true,
       stdio: ['ignore', 'ignore', 'pipe'],
       env: { ...process.env, IDEM_TOAST_TITLE: title, IDEM_TOAST_BODY: body, IDEM_TOAST_URL: url },

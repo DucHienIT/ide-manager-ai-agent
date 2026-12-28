@@ -30,6 +30,7 @@ Node runs the TypeScript files directly, so there is no build step. After a chan
 - Do not add runtime `dependencies`. The app must run right after cloning.
 - Only read the agents' data. Never write to their folders or read their credential files.
 - Session names, prompts and replies are untrusted text: put them on the page with `textContent`, never `innerHTML`.
+- Start other programs by their full path, with `findProgram` or `system32` from `src/programs.ts`, and never splice text into a command line.
 - A bug fix comes with a test that reproduces the bug.
 
 ## Pull requests

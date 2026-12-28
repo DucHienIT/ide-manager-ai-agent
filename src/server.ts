@@ -23,6 +23,7 @@ import { isLoopback, isOwnHost, lanAddresses } from './network.ts';
 import { showToast, toastSupported } from './notify.ts';
 import { isDirectory } from './paths.ts';
 import { PcMeter } from './pc.ts';
+import { system32 } from './programs.ts';
 import type { AgentId, Snapshot } from './types.ts';
 
 const settings = new Settings(dataDir);
@@ -250,7 +251,11 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
     sendJson(res, 403, { error: 'forbidden host' });
     return;
   }
-  const url = new URL(req.url ?? '/', origin);
+  const url = URL.parse(req.url ?? '/', origin);
+  if (!url) {
+    sendJson(res, 400, { error: 'bad request' });
+    return;
+  }
   // This machine opened by its own network address counts as another device: only loopback is
   // certain to be local, since a container or virtual machine here can appear under that address.
   const local = isLoopback(req.socket.remoteAddress);
@@ -367,7 +372,7 @@ server.on('error', (err: NodeJS.ErrnoException) => {
 });
 
 function openBrowser(url: string): void {
-  const launch: [string, string[]] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+  const launch: [string, string[]] = process.platform === 'win32' ? [system32('cmd.exe'), ['/c', 'start', '', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
   spawn(launch[0], launch[1], { windowsHide: true, stdio: 'ignore', detached: true })
     .on('error', () => {})
     .unref();

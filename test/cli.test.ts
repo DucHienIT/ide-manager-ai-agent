@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
 import { parseSessionList, parseUsageStream, runClaude } from '../src/claude/cli.ts';
 import { localized } from '../src/language.ts';
@@ -64,6 +67,19 @@ test('usage: an empty answer is reported as a failure', () => {
   assert.ok(quota.error);
 });
 
-test('arguments that a shell could misread are refused', () => {
-  assert.throws(() => runClaude('claude', ['-p', 'hello; rm -rf x'], { timeoutMs: 1000 }), /unsafe/);
+test('arguments that a shell could misread are refused', async () => {
+  await assert.rejects(runClaude('claude', ['-p', 'hello; rm -rf x'], { timeoutMs: 1000 }), /unsafe/);
+});
+
+test('a command that does not exist is reported, not handed to a shell', async () => {
+  await assert.rejects(runClaude('echo.x&rem', ['agents'], { timeoutMs: 1000 }), /not found/);
+});
+
+test('a .cmd file runs from a folder whose name a shell would misread', { skip: process.platform !== 'win32' }, async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idem & (%OS%) ^ '));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'claude.cmd');
+  fs.writeFileSync(file, '@echo off\r\necho got %*\r\nexit /b 3\r\n');
+  const r = await runClaude(file, ['agents', '--json'], { timeoutMs: 10_000 });
+  assert.deepEqual([r.stdout.trim(), r.code, r.stderr], ['got agents --json', 3, '']);
 });

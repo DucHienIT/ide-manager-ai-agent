@@ -76,9 +76,28 @@ function readJson(file: string, language: Language): Record<string, unknown> {
 
 const positive = (v: unknown, fallback: number, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : fallback);
 
-/** Defaults, overridden by monitor.config.json in the project root, then by PORT / --port / --open / --no-open / --lan / --local. */
+const CONFIG_FILE = 'monitor.config.json';
+
+/**
+ * The packaged app reads its own folder in the user profile too, and takes `claudeCommand` only
+ * from there. The folder the exe sits in is often Downloads, where any website can drop a file
+ * without asking, and that key decides which program gets run.
+ */
+export function readConfigFile(language: Language, besideApp: string, ownFolder: string | null): Record<string, unknown> {
+  const file = path.join(besideApp, CONFIG_FILE);
+  const values = readJson(file, language);
+  if (ownFolder === null) return values;
+  if ('claudeCommand' in values) {
+    delete values.claudeCommand;
+    const allowed = path.join(ownFolder, CONFIG_FILE);
+    console.warn(language === 'vi' ? `Bỏ qua "claudeCommand" trong ${file}: khoá này chỉ được đọc từ ${allowed}` : `Ignoring "claudeCommand" in ${file}: it is only read from ${allowed}`);
+  }
+  return { ...values, ...readJson(path.join(ownFolder, CONFIG_FILE), language) };
+}
+
+/** Defaults, overridden by monitor.config.json, then by PORT / --port / --open / --no-open / --lan / --local. */
 export function loadConfig(language: Language, argv: string[] = process.argv.slice(2), env: NodeJS.ProcessEnv = process.env): Config {
-  const file = readJson(path.join(rootDir, 'monitor.config.json'), language);
+  const file = readConfigFile(language, rootDir, packaged ? dataDir : null);
   const fileNotify = typeof file.notify === 'object' && file.notify !== null ? (file.notify as Record<string, unknown>) : {};
   const config: Config = {
     ...defaults,
