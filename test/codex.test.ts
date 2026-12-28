@@ -214,10 +214,10 @@ test('what the app wraps around a request is taken off', () => {
 test('tool hints', () => {
   assert.equal(codexToolHint('{"command":["pwsh.exe","-Command","git status"]}'), 'git status');
   assert.equal(codexToolHint('text(await tools.exec_command({cmd:"rg \\"Intro\\"\\n  src"}))'), 'rg "Intro" src');
-  assert.equal(codexToolHint("store('sh',`async(cmd)=>{}`)\nawait eval(load('sh'))(`git diff --stat`)"), 'git diff --stat');
+  assert.equal(codexToolHint("store('sh',`async(cmd)=>{}`)\nawait run(load('sh'))(`git diff --stat`)"), 'git diff --stat');
   assert.deepEqual(codexToolHint('*** Begin Patch\n*** Update File: src/app/main.ts\n@@\n*** Add File: b.ts\n'), localized('sửa main.ts và 1 file khác', 'editing main.ts and 1 more file'));
   assert.equal(codexToolHint("const p=load('page');await p.screenshot(Buffer.from('vi'));text(await tools.view_image({path}))"), 'view_image', 'a lone word says nothing');
-  assert.equal(codexToolHint("await eval(load('view'))('images/parts/sleeve.png','first')"), 'images/parts/sleeve.png');
+  assert.equal(codexToolHint("await run(load('view'))('images/parts/sleeve.png','first')"), 'images/parts/sleeve.png');
   assert.equal(codexToolHint('{"cell_id":"g3:43"}'), null);
 });
 
