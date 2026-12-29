@@ -18,7 +18,7 @@ A small window that stays on top of the others. The app starts with the dashboar
 |---|---|
 | Move it | Drag it by its top line. It comes back where you left it. |
 | Go back to the dashboard | Click the arrow in the top line. The widget makes way for it. |
-| See a session's details | Click the session. The dashboard opens at that session. |
+| Go to a session | Click it. See [going to a session](#going-to-a-session). |
 | Change how it looks | Click the sliders in the top line. See [customizing the widget](#customizing-the-widget). |
 | Fold it to one line | Click **⌃**. In the lower half of the screen it folds downwards. |
 | Show it or put it away | Click the tray icon. **✕** also puts it away. |
@@ -30,6 +30,21 @@ A small window that stays on top of the others. The app starts with the dashboar
 - **Notifications** open the app's window instead of your browser.
 - **Language** follows the dashboard in the app's window, not the one in your browser. So does light or dark, in the **Default** theme.
 - **Together with `npm start`.** If that is already running, the app shows what it serves, and takes over when you stop it. The `IDE-Manager.exe` of versions up to 0.3.1 has no widget, so close it first.
+
+### Going to a session
+
+A click on a session in the widget brings up the place where it is open:
+
+| Session | What comes up |
+|---|---|
+| Claude Code or Codex in VS Code, or in an editor made from it (Cursor, Windsurf, Antigravity, VSCodium) | The window of its project, with the session's tab in front |
+| Codex app | The session's thread |
+| Claude Code in a terminal | The window of the terminal |
+| Any other, such as Gemini CLI or Codex in a terminal | The dashboard, with the session's details |
+
+- **The first time**, the editor asks whether the extension may open the link. Tick **Do not ask me again for this extension** and choose **Open**.
+- In a terminal with several tabs you still have to pick the tab yourself.
+- The dashboard also opens when the session's window cannot be found. To see the details of any session, click the arrow in the top line and then the session.
 
 ### Customizing the widget
 
@@ -175,5 +190,6 @@ Phones and computers on the same network can open the dashboard at an address li
 - **Gemini's status** is inferred, because Gemini CLI does not say which sessions are open. A finished turn shows about 8 seconds late, and a running tool looks the same as one waiting for permission. After you close Gemini, its session leaves the dashboard within seconds, unless another Gemini that was already open keeps running: the app cannot tell which of the two was closed, so the session stays until 30 minutes of silence (change this with `geminiQuietMinutes`). The same goes for sessions of the VS Code extension.
 - Only Claude and Codex sessions that are open while the app is running are shown, not ones closed earlier.
 - Notifications and the widget are Windows-only.
+- A session in an editor window that shows a multi-root workspace opens in a new window of its folder when you click it in the widget: editors do not tell which workspace a folder belongs to.
 - The context percentage is based on the model's window, not on Claude Code's auto-compact threshold. For a model the app does not know, only the token count is shown.
 - Replies in the details view are plain text; Markdown is not rendered.

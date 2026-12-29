@@ -85,6 +85,7 @@ test/                    unit tests, run with node --test
 | `src/server.rs` | Starts the server with `--desktop` and starts it again if it dies. |
 | `src/widget.rs` | The widget's window: its place, and its size, which the page asks for. |
 | `src/dashboard.rs` | The dashboard's window, and `ide-manager://` links. |
+| `src/session.rs` | Goes to where a session is open when it is clicked in the widget. |
 | `src/tray.rs` | The tray icon and the menu. |
 | `src/update.rs` | Looks for a new version, asks, and installs it. |
 | `capabilities/` | Which commands each page may call. The dashboard's has only one, to make way for the widget. |
@@ -92,6 +93,7 @@ test/                    unit tests, run with node --test
 - **Finding the server.** With `--desktop` the server writes one line of JSON to its stdout: `{"origin": "http://127.0.0.1:4680"}`, or `{"error": "..."}` in words for the user. If another copy already serves the dashboard, it gives that copy's address and leaves; the app then waits for that copy to go away and starts its own.
 - **Ending together.** The server ends when its stdin closes. Windows closes it with the app, even after a crash.
 - **Updates.** Installed copies read `latest.json` from the latest GitHub release: its version, the address of the installer and the installer's signature. The public key and the address of that file are in `tauri.conf.json`. `requireSignedVersion` makes the signature cover the version too, so that a changed `latest.json` cannot pass an old installer off as a new one. The server is stopped before the installer starts, because Windows does not replace a program that is running. The pages have no part in this.
+- **Going to a session.** The widget's page hands over the session's id, process, folder and `entrypoint`. From the process the app works its way up to the editor or terminal it runs in, and only starts an editor it knows by name, by the full path of the running one. An editor hands a link like `vscode://anthropic.claude-code/open?session=<id>` to whichever of its windows has the focus, so the app first has it open the folder, which brings up the right window, and sends the link once that is in front. The extension then shows the tab that is already there. The app does this and not the server, because Windows lets only the program that was just clicked bring another one to the front.
 - **Links.** A notification opens `ide-manager://open?s=<session key>`, which the installer registers. Any web page can open such a link, so all it can do is name a session.
 
 ## Texts and languages

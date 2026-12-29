@@ -6,6 +6,7 @@
 
 mod dashboard;
 mod server;
+mod session;
 mod tray;
 mod update;
 mod widget;
@@ -44,6 +45,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             dashboard::open_dashboard,
             dashboard::shrink,
+            session::open_session,
             tray::menu,
             tray::report,
             widget::fit,

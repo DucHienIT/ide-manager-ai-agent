@@ -4,6 +4,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-29
+
+### Changed
+
+- A click on a session in the desktop widget now goes to where that session is open: its tab in VS Code, Cursor or another editor made from VS Code, its thread in the Codex app, or the window of its terminal. When the app cannot tell where that is, the dashboard opens with the session's details, as before.
+
 ## [0.6.1] - 2026-12-29
 
 ### Added
@@ -86,7 +92,8 @@ First public release.
 - Opening the dashboard from other devices on the same network with a 6-digit code.
 - Single-file executable for Windows.
 
-[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.1...v0.6.3
 [0.6.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.1...v0.5.2

@@ -25,6 +25,18 @@ function openDashboard(session = null) {
   else window.open(session ? `/#s=${encodeURIComponent(session)}` : '/', 'idem-dashboard');
 }
 
+/** Goes to where the session is open. If the app cannot tell where that is, the dashboard shows its details. */
+function openSession({ key, source }) {
+  if (!invoke) {
+    openDashboard(key);
+    return;
+  }
+  invoke('open_session', { session: source }).catch(reason => {
+    console.warn(reason);
+    openDashboard(key);
+  });
+}
+
 // ---------- how it looks ----------
 
 const LOOK_KEY = 'idem-widget-look';
@@ -126,7 +138,7 @@ function row(s) {
     h('span', { class: 'w-state' }, s.about),
     s.context && h('span', { class: 'w-context', 'data-level': s.context.level }, `ctx ${s.context.percent}%`),
   );
-  button.addEventListener('click', () => openDashboard(s.key));
+  button.addEventListener('click', () => openSession(s));
   return h('li', null, button);
 }
 
@@ -180,6 +192,8 @@ function draw() {
     const { tone, label } = stateOf(s);
     return {
       key: s.key,
+      // As `Session` in desktop/src/session.rs has it.
+      source: { id: s.sessionId, pid: s.pid, folder: s.cwd, from: s.entrypoint },
       name: s.name,
       tone,
       about: [severalAgents && agentOf(s.agent).name, (s.status === 'waiting' && s.waitingLabel) || label].filter(Boolean).join(' · '),
