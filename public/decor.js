@@ -12,12 +12,11 @@ import { mountPhoto } from './decor/photo.js';
 import { mountNeon } from './decor/neon.js';
 import { mountNixie } from './decor/nixie.js';
 import { mountOrbit } from './decor/orbit.js';
-import { setPicture, watchPicture } from './decor/picture.js';
 import { mountPixel } from './decor/pixel.js';
 import { mountTerminal } from './decor/terminal.js';
 import { language, localize, t, translateHtml } from './i18n.js';
 
-/** Each mounts itself into the stage and returns { update(view), destroy() }. In the order of the panel. */
+/** Each mounts itself into the stage and returns { update(view), destroy() }, and one that can be changed by hand edit(onClose) too. In the order of the panel. */
 const THEMES = {
   flip: mountFlip, neon: mountNeon, terminal: mountTerminal, pixel: mountPixel, nixie: mountNixie,
   hifi: mountHifi, calendar: mountCalendar, orbit: mountOrbit, hud: mountHud, lantern: mountLantern,
@@ -149,7 +148,7 @@ function applyTheme() {
   setAttr(stage, 'data-theme', name);
   theme = THEMES[name](stage);
   for (const input of document.querySelectorAll('input[name="decor"]')) input.checked = input.value === name;
-  $('picture-row').hidden = name !== 'photo';
+  $('design').hidden = !theme.edit;
   draw();
 }
 
@@ -217,28 +216,9 @@ $('panel').addEventListener('toggle', event => {
   if (event.newState === 'closed' && !options.theme) pickTheme(stage.dataset.theme);
 });
 
-watchPicture(url => {
-  $('picture-clear').hidden = !url;
-});
-async function changePicture(file) {
-  const outcome = await setPicture(file);
-  const note = {
-    saved: t('Chỉ lưu trong trình duyệt này, không gửi đi đâu', 'Stays in this browser and is not sent anywhere'),
-    unsaved: t('Trình duyệt không lưu được, tải lại trang sẽ mất ảnh', 'The browser could not save this; it is gone after a reload'),
-    unreadable: t('Không mở được ảnh này, hãy thử JPG, PNG hoặc WebP', 'Cannot open this picture; try a JPG, PNG or WebP'),
-  }[outcome];
-  setText($('picture-note'), note);
-}
-$('picture-pick').addEventListener('click', () => $('picture-file').click());
-$('picture-clear').addEventListener('click', () => {
-  $('picture-pick').focus();
-  void changePicture(null);
-});
-$('picture-file').addEventListener('change', event => {
-  const [file] = event.target.files;
-  // Emptied, so that picking the same file again counts as a change.
-  event.target.value = '';
-  if (file) void changePicture(file);
+$('design').addEventListener('click', () => {
+  $('panel').hidePopover();
+  theme.edit(showControls);
 });
 
 const applyBrightness = () => {
@@ -305,7 +285,7 @@ function showControls() {
 for (const type of ['pointermove', 'pointerdown', 'focusin']) addEventListener(type, showControls);
 
 addEventListener('keydown', event => {
-  if (event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.ctrlKey || event.altKey || event.metaKey || document.body.dataset.editing) return;
   const names = Object.keys(THEMES);
   // 1 to 9, then 0, for the first ten. The arrows go through them all, except where they already have a job.
   const picked = /^\d$/.test(event.key) ? names[(Number(event.key) + 9) % 10] : null;

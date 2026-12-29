@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/decor/hud.css">
   <link rel="stylesheet" href="/decor/lantern.css">
   <link rel="stylesheet" href="/decor/photo.css">
+  <link rel="stylesheet" href="/decor-editor.css">
 </head>
 <body class="decor">
   <svg hidden aria-hidden="true">
@@ -63,14 +64,9 @@
       <label><input type="radio" name="decor" value="orbit"><span class="thumb thumb-orbit" aria-hidden="true"><i></i><i></i></span><span data-en="Orbit">Quỹ đạo</span></label>
       <label><input type="radio" name="decor" value="hud"><span class="thumb thumb-hud" aria-hidden="true"><i></i><i></i></span><span>Cyberpunk</span></label>
       <label><input type="radio" name="decor" value="lantern"><span class="thumb thumb-lantern" aria-hidden="true"><i></i><i></i></span><span data-en="Lantern street">Phố đèn lồng</span></label>
-      <label><input type="radio" name="decor" value="photo"><span class="thumb thumb-photo" aria-hidden="true"><i></i><i></i></span><span data-en="Your picture">Ảnh của bạn</span></label>
+      <label><input type="radio" name="decor" value="photo"><span class="thumb thumb-photo" aria-hidden="true"><i></i><i></i></span><span data-en="Your own">Tự thiết kế</span></label>
     </fieldset>
-    <div id="picture-row" class="picture-row" hidden>
-      <p><span data-en="Background picture">Ảnh nền</span><small id="picture-note" role="status" data-en="Stays in this browser and is not sent anywhere">Chỉ lưu trong trình duyệt này, không gửi đi đâu</small></p>
-      <button id="picture-clear" type="button" class="btn" data-en="Remove" hidden>Bỏ ảnh</button>
-      <button id="picture-pick" type="button" class="btn" data-en="Choose a picture…">Chọn ảnh…</button>
-      <input id="picture-file" type="file" accept="image/*" hidden>
-    </div>
+    <button id="design" type="button" class="btn" data-en="Design this theme…" hidden>Thiết kế giao diện này…</button>
     <label class="range-row"><span data-en="Brightness">Độ sáng</span><input id="brightness" type="range" min="20" max="100" step="5"></label>
     <label class="switch-row"><span data-en="PC stats (CPU, RAM)">Thông số máy (CPU, RAM)</span><input id="opt-pc" type="checkbox" role="switch"></label>
     <label class="switch-row"><span><span data-en="Session names">Tên session</span><small data-en="Turn off when filming or streaming your desk">Tắt khi quay phim hoặc livestream góc máy</small></span><input id="opt-names" type="checkbox" role="switch"></label>

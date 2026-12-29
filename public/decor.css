@@ -224,23 +224,6 @@ body.decor[data-controls='on'] {
   left: 56%;
   background: linear-gradient(#6f8ff0 30%, #221d3d 30% 70%, #6f8ff0 70%);
 }
-.picture-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.picture-row p {
-  flex: 1;
-}
-.picture-row small {
-  display: block;
-  color: var(--text-2);
-  font-size: 13px;
-}
-.picture-row .btn {
-  flex: none;
-  color: var(--text);
-}
 .range-row {
   display: flex;
   align-items: center;

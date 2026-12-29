@@ -1,0 +1,209 @@
+/* Arranging your own theme: see decor/editor.js. */
+body.decor[data-editing] {
+  cursor: auto;
+}
+[data-editing] .decor-bar {
+  display: none;
+}
+
+/* ---- on the screen ---- */
+[data-editing] .photo {
+  touch-action: none;
+}
+[data-editing] .photo [data-block] {
+  outline: 1px dashed rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+  cursor: move;
+}
+/* Lines that are seen over a bright picture as well as over a dark one. */
+.arrange-frame {
+  position: absolute;
+  outline: 2px solid var(--busy);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 7px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.arrange-frame span {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--busy);
+  pointer-events: auto;
+}
+/* Larger to the finger than to the eye. */
+.arrange-frame span::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+.arrange-size {
+  right: -13px;
+  bottom: -13px;
+  cursor: nwse-resize;
+}
+.arrange-frame[data-edge='bottom'] .arrange-size {
+  top: -13px;
+  bottom: auto;
+  cursor: nesw-resize;
+}
+.arrange-frame[data-align='right'] .arrange-size {
+  right: auto;
+  left: -13px;
+  cursor: nesw-resize;
+}
+.arrange-frame[data-align='right'][data-edge='bottom'] .arrange-size {
+  cursor: nwse-resize;
+}
+.arrange-width {
+  top: calc(50% - 8px);
+  right: -13px;
+  cursor: ew-resize;
+}
+.arrange-guide {
+  position: absolute;
+  background: #ff5fa2;
+  pointer-events: none;
+}
+
+/* ---- the panel ---- */
+.design {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  transition: opacity 0.15s;
+}
+[data-editing='drag'] .design {
+  opacity: 0.2;
+  pointer-events: none;
+}
+.design-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: move;
+  touch-action: none;
+}
+.design h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.design-fold {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  margin: 0 -16px;
+  padding: 2px 16px;
+  overflow: auto;
+}
+.design[data-folded='true'] .design-fold {
+  display: none;
+}
+.design .btn {
+  min-height: 34px;
+  padding: 0 11px;
+  color: var(--text);
+}
+.design .btn[aria-pressed='true'] {
+  border-color: var(--field-busy);
+  background: var(--field-busy);
+  color: #fff;
+}
+.design-tabs,
+.design-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.design-body {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.design-row {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 10px;
+}
+.design-row > span:first-child {
+  flex: 1;
+}
+.design-row input[type='range'] {
+  flex: none;
+  width: 130px;
+  accent-color: var(--busy);
+}
+.design-row output {
+  width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.design-row select {
+  flex: none;
+  width: 184px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.design-row input[type='color'] {
+  width: 52px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.design-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.design-file p {
+  flex: 1 0 100%;
+}
+.design-file small {
+  display: block;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.design-foot {
+  display: flex;
+  gap: 8px;
+}
+.design .design-done {
+  margin-left: auto;
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--page);
+}
+/* A phone: at the bottom, and never more than half of the screen. */
+@media (max-width: 480px) {
+  .design {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+    width: calc(100vw - 16px);
+    max-height: 52dvh;
+  }
+}

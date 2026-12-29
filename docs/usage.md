@@ -81,7 +81,7 @@ A picture for a second monitor: a large clock with the date, your sessions, and 
 | **Orbit** | Each session is a planet, larger the fuller its context is. The outer ring is a clock. |
 | **Cyberpunk** | CPU and RAM as curves over the last 3 minutes, and a radar on which a session moves to the centre as its context fills up. |
 | **Lantern street** | Each session is a lantern over a street by the river. It swings when it waits for you. |
-| **Your picture** | A picture of your own, with petals drifting by. A session that waits for you is the bright line at the bottom. |
+| **Your own** | A picture of your own with everything else over it, where and how you want it. See [Designing your own theme](#designing-your-own-theme). |
 
 All of them show the same things:
 
@@ -99,12 +99,24 @@ All of them show the same things:
 | Motion | When off, nothing moves except the time, which leaves the graphics card to a game. |
 | Keep the screens on | Stops the monitors from turning off. Windows does this for all monitors together, so it is off at first. |
 
-- **Your own picture.** Pick the theme **Your picture**, then **Customize** ▸ **Choose a picture…**. The picture is kept in that browser only, so choose it once on each device, and once more in the desktop app. A landscape picture with its subject in the middle works best: the text stands in the upper corners and at the bottom.
 - **Hiding sessions.** Click **Sessions** for a list with a **Hide** or **Unhide** button on each, and one button for all of them. A hidden session also no longer makes the screen say that something is waiting for you. It stays on the dashboard and still sends notifications. Sessions you open later do appear.
 - **On a second monitor.** Click **Customize** ▸ **Move to a window of its own**, drag that window to the other monitor, then press **F** for full screen. The dashboard stays open where it was.
 - **On a tablet or phone.** Open `http://<address>:4680/decor` and enter the code once. To bookmark one theme, add `?theme=` and its name: `flip`, `neon`, `terminal`, `pixel`, `nixie`, `hifi`, `calendar`, `orbit`, `hud`, `lantern` or `photo`. Browsers do not let a page keep the screen on over `http`, so turn off auto-lock on the device itself.
 - **Keys.** **1** to **9** and **0** pick one of the first ten themes, **←** and **→** go through them, **F** switches full screen.
 - **OLED screens.** The whole picture shifts by a few pixels every minute to lower the risk of burn-in. It does not remove that risk, so let the screen turn off when you are away. The tear-off calendar is bright all over, which makes it a poor choice for an OLED screen or a dark room.
+
+### Designing your own theme
+
+Pick the theme **Your own**, then **Customize** ▸ **Design this theme…**. The screen now shows everything that can appear, with samples where you have too few sessions, and a panel with the settings. **Done** or **Esc** closes it.
+
+- **Moving.** Drag a block: clock, date, status, PC, limits or sessions. It is pulled to the margins, the middle and the other blocks; hold **Alt** to move it freely. The arrow keys move the picked block a little, with **Shift** more.
+- **Size.** Drag the dot at the corner of a block. The PC, limits and sessions blocks have a second dot for their width.
+- **Each block** can be hidden, and has its own font, bold, color, alignment and shade behind the text. The clock can show seconds; the sessions can have 1 to 8 lines and 1 to 3 columns.
+- **Background.** Choose a picture, zoom in, shift it, darken or blur it. On a 32:9 strip it can fill the whole screen instead of the middle.
+- **General.** The font and colors of everything that has none of its own, and petals, snow or nothing drifting by. Next to the nine fonts of the app you can add a font file of yours (TTF, OTF, WOFF or WOFF2).
+- **Going back.** **Undo** or **Ctrl+Z** takes back one step at a time. The button beside it resets the block, the background or everything; your picture and font stay.
+
+A normal monitor, a 32:9 strip and an upright phone each keep their own arrangement; fonts and colors are the same on all of them. Everything is saved in that browser only and nothing is sent anywhere, so the desktop app and each device have a design of their own.
 
 ## Notifications
 

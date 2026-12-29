@@ -4,6 +4,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
+### Added
+
+- The decor theme **Your picture** is now **Your own**: under **Customize** ▸ **Design this theme…** you can drag every block where you want it, change its size, font, color and alignment, or hide it. The clock can show seconds, the sessions can have more lines and columns, and the background can be zoomed, shifted, darkened and blurred. You can add a font file of your own. The picture you chose in 0.5.2 is kept.
+
 ## [0.5.2] - 2026-12-28
 
 ### Added
@@ -74,7 +80,8 @@ First public release.
 - Opening the dashboard from other devices on the same network with a 6-digit code.
 - Single-file executable for Windows.
 
-[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.4.0...v0.5.0

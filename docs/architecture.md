@@ -59,7 +59,10 @@ public/widget.*          the desktop app's widget
 public/decor.*           decor screen: options, and the `view` its themes draw
 public/decor/            a script and a stylesheet per theme
 public/decor/kit.js      what the themes share: frame loop, session list, figures
-public/decor/picture.js  the picture for the photo theme, kept in the browser
+public/decor/photo.js    the theme people design themselves; layout.js, editor.js and own.js belong to it
+public/decor/layout.js   its design: defaults, what may be changed, where blocks stand (no DOM)
+public/decor/editor.js   arranging it on the screen
+public/decor/own.js      the picture and font for it, kept in the browser
 public/decor/lunar.js    Vietnamese lunar date, for the calendar theme
 public/i18n.js           the page's language and the button that switches it
 scripts/build-exe.ts     packs the server into one exe (Node SEA)
@@ -106,7 +109,7 @@ The server sends its texts in both languages and each page picks one, so two dev
 2. Style it in `public/decor/<theme>.css` in shares of the stage (`cqw`, `cqh`). Start with 16:9 and 32:9, then see that it also fits a phone held upright. Keep every rule under the theme's own class, since all the stylesheets are loaded together.
 3. Add it to `THEMES` in `public/decor.js`. In `public/decor.html`, link its stylesheet and add a choice for it.
 
-Use one font for the whole theme, set once on its outermost element. It has to come with the app, look right as a large clock and as small text, and have all Vietnamese letters. `test/decor.test.ts` checks that a theme names one bundled font and no more.
+Use one font for the whole theme, set once on its outermost element. It has to come with the app, look right as a large clock and as small text, and have all Vietnamese letters. `test/decor.test.ts` checks that a theme names one bundled font and no more. The theme people design themselves is the exception: the fonts it offers are listed in `layout.js`.
 
 A theme stays on all day next to other work. Draw as few frames as it can do with, stop when `view.motion` is off, and never let state be told by color alone.
 
