@@ -36,12 +36,13 @@ export const LIMITS = {
   shade: [0, 100],
 };
 
-const number = (min, max) => value => (typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : undefined);
-const whole = (min, max) => value => number(min, max)(typeof value === 'number' ? Math.round(value) : value);
-const flag = value => (typeof value === 'boolean' ? value : undefined);
-const oneOf = values => value => (values.includes(value) ? value : undefined);
-const color = value => (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : undefined);
-const font = oneOf([...Object.keys(FONTS), OWN_FONT]);
+// What a saved value has to be; anything else comes out as undefined. See `valid`.
+export const number = (min, max) => value => (typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : undefined);
+export const whole = (min, max) => value => number(min, max)(typeof value === 'number' ? Math.round(value) : value);
+export const flag = value => (typeof value === 'boolean' ? value : undefined);
+export const oneOf = values => value => (values.includes(value) ? value : undefined);
+export const color = value => (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : undefined);
+export const font = oneOf([...Object.keys(FONTS), OWN_FONT]);
 const percent = number(0, 100);
 
 const LOOK = { font, color, accent: color, effect: oneOf(EFFECTS), dim: number(...LIMITS.dim), blur: number(...LIMITS.blur) };
@@ -63,7 +64,8 @@ const PICTURE = { x: percent, y: percent, zoom: number(...LIMITS.zoom), full: fl
 const DEFAULT_LOOK = { font: 'Philosopher', color: '#e6e2d0', accent: null, effect: 'petals', dim: 0, blur: 0 };
 const DEFAULT_STYLE = { font: null, color: null, bold: false, shade: 70, seconds: false };
 
-function valid(checks, saved) {
+/** What is right among saved values, whatever these are. */
+export function valid(checks, saved) {
   const result = {};
   for (const [name, check] of Object.entries(checks)) {
     const value = check(saved?.[name]);

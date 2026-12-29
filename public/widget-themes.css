@@ -1,0 +1,545 @@
+/* The looks of the widget, each named after the theme of the decor screen it takes after. A look is
+   a set of colours, a font, a background and a clock; what is where stays the same in all of them.
+   Nothing moves in any of them: see the note on sessions in widget.css.
+
+   `--field-*` are the top line's colours for each overall state, `--on-field` the text on them.
+   What all looks share comes first and weighs no more than one look's own rules. */
+
+.widget:where(:not([data-look='plain'])) {
+  background: var(--back, var(--surface));
+  /* A weight that a font does not have would be made up, and look like a second font. */
+  font-synthesis: none;
+}
+.widget:where(:not([data-look='plain'])) .w-body {
+  background: none;
+}
+/* As on the decor screen, the line of a session that waits for you is filled. */
+.widget:where(:not([data-look='plain'])) .w-row[data-tone='waiting'] {
+  background: var(--waiting);
+  color: var(--on-waiting);
+}
+.widget:where(:not([data-look='plain'])) [data-tone='waiting'] :is(.w-since, .w-state, .w-context) {
+  color: inherit;
+}
+.widget:where(:not([data-look='plain'])) [data-tone='waiting'] .w-mark {
+  background: var(--on-waiting);
+  color: var(--waiting);
+}
+.widget:where(:not([data-look='plain'])) [data-tone='waiting']:focus-visible {
+  outline-color: var(--on-waiting);
+}
+
+/* Fonts of other widths: the columns are as wide as what is in them. */
+.widget:where(:not([data-look='plain'])) .w-limits {
+  grid-template-columns: fit-content(45%) minmax(0, 1fr) auto auto;
+  column-gap: 8px;
+}
+.widget:where(:not([data-look='plain'])) .w-limits > * {
+  grid-column: 1 / -1;
+}
+.widget:where(:not([data-look='plain'])) .w-limit {
+  grid-template-columns: subgrid;
+}
+
+/* The 0 of Handjet has a bar inside, and as small as this it reads as an 8. */
+:is([data-look='pixel'], [data-look='hifi']) :is(.w-since, .w-context, .w-limit strong, .reset-at) {
+  font-family: 'VT323', monospace;
+  font-size: calc(var(--small) * 1.08);
+}
+
+/* ---- flip clock ---- */
+[data-look='flip'] {
+  --type: 1.14;
+  --surface: #0b0b0b;
+  --sunken: #1d1d1d;
+  --text: #ece9e2;
+  --text-2: #a8a59c;
+  --line: #2a2a2a;
+  --line-strong: #4b4b49;
+  --busy: #6ba0ff;
+  --done: #45c48a;
+  --waiting: #ffb52e;
+  --on-waiting: #1f1500;
+  --critical: #ff6a5e;
+  --field-busy: #1743a3;
+  --field-done: #0b5438;
+  --field-waiting: #ffb52e;
+  --field-none: #202020;
+  color-scheme: dark;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 500;
+}
+[data-look='flip'] .w-digits {
+  gap: 3px;
+  font-size: 44px;
+  font-weight: 600;
+}
+[data-look='flip'] .w-digits b {
+  width: 32px;
+  border-radius: 5px;
+  background: linear-gradient(#262626 calc(50% - 1px), #000 calc(50% - 1px) calc(50% + 1px), #1a1a1a calc(50% + 1px));
+  line-height: 48px;
+  text-align: center;
+}
+[data-look='flip'] .w-digits i {
+  margin: -6px 1px 0;
+  color: var(--text-2);
+}
+
+/* ---- synthwave ---- */
+[data-look='neon'] {
+  --surface: #1b0a33;
+  --sunken: rgba(255, 111, 208, 0.14);
+  --back: linear-gradient(#0c0522, #1f0b3d 55%, #451058);
+  --text: #fdeeff;
+  --text-2: #cdb8ea;
+  --line: rgba(255, 111, 208, 0.45);
+  --line-strong: #a24f95;
+  --busy: #4fe3ff;
+  --done: #5affb4;
+  --waiting: #ffb84d;
+  --on-waiting: #1f1000;
+  --critical: #ff7d85;
+  --field-busy: #12507c;
+  --field-done: #0e5c50;
+  --field-waiting: #ffb84d;
+  --field-none: #341457;
+  color-scheme: dark;
+  font-family: 'Tilt Neon', sans-serif;
+}
+[data-look='neon'] .w-head {
+  box-shadow: 0 1px 0 #ff6fd0, 0 0 12px rgba(255, 79, 195, 0.5);
+}
+[data-look='neon'] .w-clock {
+  /* The grid on the ground, under a sun that has half gone down. */
+  background:
+    linear-gradient(#d44cff, #d44cff) 0 calc(100% - 14px) / 100% 1px no-repeat,
+    linear-gradient(rgba(212, 76, 255, 0.7), rgba(212, 76, 255, 0.7)) 0 calc(100% - 8px) / 100% 1px no-repeat,
+    linear-gradient(rgba(212, 76, 255, 0.5), rgba(212, 76, 255, 0.5)) 0 100% / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 23px, rgba(212, 76, 255, 0.5) 23px 24px) 0 100% / 100% 14px no-repeat;
+  padding-bottom: 20px;
+}
+[data-look='neon'] .w-digits {
+  color: #eaffff;
+  font-size: 42px;
+  text-shadow: 0 0 1px #b8fbff, 0 0 4px #29d5ff, 0 0 10px rgba(20, 150, 255, 0.75);
+}
+[data-look='neon'] .w-clock p {
+  text-shadow: 0 0 6px #ff4fc3;
+}
+
+/* ---- terminal ---- */
+[data-look='terminal'] {
+  --type: 1.3;
+  --surface: #06170c;
+  --sunken: #0f3a1e;
+  --back:
+    repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.22) 2px 3px),
+    radial-gradient(120% 90% at 50% 40%, #0c2e17, #04130a 65%, #020a05);
+  --text: #7dffa2;
+  --text-2: #4fc97a;
+  --line: #2f9c55;
+  --line-strong: #2f9c55;
+  --busy: #7dffa2;
+  --done: #7dffa2;
+  --waiting: #ffc35c;
+  --on-waiting: #1c1000;
+  --critical: #ffc35c;
+  --field-busy: #14562b;
+  --field-done: #0d3119;
+  --field-waiting: #ffc35c;
+  --field-none: #0a2612;
+  --on-field: #a9ffc1;
+  color-scheme: dark;
+  font-family: 'VT323', monospace;
+  text-shadow: 0 0 4px rgba(60, 255, 120, 0.35);
+}
+/* The whole tube turns amber, as on the decor screen. */
+[data-look='terminal'][data-state='waiting'] {
+  --surface: #1a0f02;
+  --sunken: #442a06;
+  --back:
+    repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.22) 2px 3px),
+    radial-gradient(120% 90% at 50% 40%, #362104, #170d01 65%, #0a0500);
+  --text: #ffc35c;
+  --text-2: #d39a3f;
+  --line: #b3741a;
+  --line-strong: #b3741a;
+  --busy: #ffc35c;
+  --done: #ffc35c;
+  --field-busy: #7a4c0a;
+  text-shadow: 0 0 4px rgba(255, 150, 20, 0.35);
+}
+[data-look='terminal'] :is(.w-row[data-tone='waiting'], .w-head[data-state='waiting'], .w-look) {
+  text-shadow: none;
+}
+[data-look='terminal'] :is(.w-mark, .meter, .meter > span) {
+  border-radius: 0;
+}
+[data-look='terminal'] .w-digits {
+  font-size: 58px;
+  line-height: 0.75;
+}
+
+/* ---- pixel corner ---- */
+[data-look='pixel'] {
+  --type: 1.24;
+  --surface: #1b1940;
+  --sunken: #2e2a5c;
+  --back: linear-gradient(#12143a 22%, #171845 22% 48%, #1d1d52 48% 76%, #25235c 76%);
+  --text: #f4efe2;
+  --text-2: #c9c6dc;
+  --line: #4a4570;
+  --line-strong: #6d67a0;
+  --busy: #6cc7ff;
+  --done: #7be0a4;
+  --waiting: #ffb84d;
+  --on-waiting: #1b1730;
+  --critical: #ff8a7c;
+  --field-busy: #2c539f;
+  --field-done: #1f6350;
+  --field-waiting: #ffb84d;
+  --field-none: #3b3274;
+  color-scheme: dark;
+  font-family: 'Handjet', monospace;
+  font-weight: 500;
+}
+[data-look='pixel'] :is(.w-mark, .meter, .meter > span) {
+  border-radius: 0;
+}
+[data-look='pixel'] .w-clock {
+  padding-bottom: 26px;
+  /* Houses with a few windows lit, and stars above them, in dots of two pixels. */
+  background:
+    linear-gradient(#ffd787, #ffd787) 34px calc(100% - 7px) / 4px 4px no-repeat,
+    linear-gradient(#ffd787, #ffd787) 118px calc(100% - 12px) / 4px 4px no-repeat,
+    linear-gradient(#ffd787, #ffd787) 176px calc(100% - 5px) / 4px 4px no-repeat,
+    linear-gradient(#9fd8ff, #9fd8ff) 252px calc(100% - 9px) / 4px 4px no-repeat,
+    linear-gradient(#ffd787, #ffd787) 66px calc(100% - 4px) / 4px 4px no-repeat,
+    linear-gradient(90deg, #0c0d26 58px, transparent 58px 104px, #0c0d26 104px 136px, transparent 136px 232px, #0c0d26 232px 272px, transparent 272px) 0 100% / 340px 18px repeat-x,
+    linear-gradient(#0c0d26, #0c0d26) 0 100% / 100% 11px no-repeat,
+    linear-gradient(#fff, #fff) 158px 12px / 2px 2px no-repeat,
+    linear-gradient(#8f8fc4, #8f8fc4) 182px 34px / 2px 2px no-repeat,
+    linear-gradient(#8f8fc4, #8f8fc4) 206px 8px / 2px 2px no-repeat,
+    linear-gradient(#fff, #fff) 148px 46px / 2px 2px no-repeat;
+}
+[data-look='pixel'] .w-digits {
+  color: #fff3d6;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 0.85;
+  text-shadow: 2px 4px 0 rgba(12, 10, 35, 0.75);
+}
+
+/* ---- Nixie tubes ---- */
+[data-look='nixie'] {
+  --surface: #1c0d07;
+  --sunken: #3a1d0f;
+  --back: radial-gradient(110% 60% at 50% 18%, #47200d, #1c0d07 65%, #0f0705);
+  --text: #ffdcb8;
+  --text-2: #d6a67e;
+  --line: rgba(255, 178, 107, 0.28);
+  --line-strong: #8a5330;
+  --busy: #ff9a45;
+  --done: #cf9468;
+  --waiting: #ffb26b;
+  --on-waiting: #2a0f02;
+  --critical: #ff8d70;
+  --field-busy: #7d3611;
+  --field-done: #3f2011;
+  --field-waiting: #ffb26b;
+  --field-none: #2a140a;
+  --on-field: #ffe6cc;
+  color-scheme: dark;
+  font-family: 'Tilt Neon', sans-serif;
+}
+[data-look='nixie'] .w-digits {
+  gap: 4px;
+  color: #ffc58a;
+  text-shadow: 0 0 1px #ff9a45, 0 0 5px #ff6a14, 0 0 13px rgba(255, 90, 10, 0.75);
+}
+[data-look='nixie'] .w-digits b {
+  width: 31px;
+  border-radius: 13px 13px 3px 3px;
+  background:
+    linear-gradient(90deg, rgba(255, 225, 200, 0.22), transparent 14% 84%, rgba(255, 225, 200, 0.14)),
+    linear-gradient(transparent 90%, #0a0605 90%),
+    radial-gradient(60% 44% at 50% 47%, rgba(255, 112, 30, 0.45), rgba(120, 45, 12, 0.28) 70%, rgba(60, 24, 10, 0.35));
+  box-shadow: inset 0 0 0 1px rgba(255, 214, 180, 0.28);
+  line-height: 54px;
+  text-align: center;
+}
+
+/* ---- hi-fi ---- */
+[data-look='hifi'] {
+  --type: 1.24;
+  --surface: #232427;
+  --sunken: #36373b;
+  --back:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px),
+    linear-gradient(#323337, #1d1e20 60%, #141516);
+  --text: #e6e3dc;
+  --text-2: #b3b0a9;
+  --line: rgba(255, 255, 255, 0.16);
+  --line-strong: #67686c;
+  --busy: #7ff5e3;
+  --done: #63c4b5;
+  --waiting: #ff9d5c;
+  --on-waiting: #1f0d02;
+  --critical: #ff8274;
+  --field-busy: #0b4d47;
+  --field-done: #142a29;
+  --field-waiting: #ff9d5c;
+  --field-none: #111314;
+  --on-field: #9ff8ea;
+  color-scheme: dark;
+  font-family: 'Handjet', monospace;
+  font-weight: 500;
+}
+[data-look='hifi'] .w-clock {
+  margin: 10px 12px 6px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.06) 30%, transparent 30.5%), #030908;
+  box-shadow: inset 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #7ff5e3;
+  text-shadow: 0 0 5px rgba(90, 245, 220, 0.5);
+}
+[data-look='hifi'] .w-clock p span {
+  color: inherit;
+}
+[data-look='hifi'] .w-digits {
+  font-size: 46px;
+  line-height: 0.85;
+}
+/* The lamps of a level meter. */
+[data-look='hifi'] .meter {
+  border-radius: 0;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+  mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+}
+[data-look='hifi'] .meter > span {
+  border-radius: 0;
+}
+
+/* ---- tear-off calendar ---- */
+[data-look='calendar'] {
+  --surface: #fbfaf5;
+  --sunken: #ecebe2;
+  --text: #1f2b26;
+  --text-2: #55635c;
+  --line: #cfd3c9;
+  --line-strong: #a9b2aa;
+  --busy: #1b5c8c;
+  --done: #0d5a3e;
+  --waiting: #b3202a;
+  --on-waiting: #ffffff;
+  --critical: #b3202a;
+  --field-busy: #1b5c8c;
+  --field-done: #0d5a3e;
+  --field-waiting: #b3202a;
+  --field-none: #55635c;
+  color-scheme: light;
+  font-family: 'Bitter', serif;
+  font-weight: 500;
+}
+[data-look='calendar'] :is(.w-row strong, .w-clock strong, h1) {
+  font-weight: 700;
+}
+[data-look='calendar'] .w-clock {
+  margin: 0 14px;
+  padding: 10px 0 7px;
+  border-bottom: 2px solid #0d5a3e;
+  color: #0d5a3e;
+}
+[data-look='calendar'] .w-clock p span {
+  color: #b3202a;
+}
+[data-look='calendar'] .w-digits {
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+/* ---- orbit ---- */
+[data-look='orbit'] {
+  --type: 1.17;
+  --surface: #0b1130;
+  --sunken: #1d2753;
+  --back: radial-gradient(130% 70% at 85% 0, #1c2858, #0b1130 60%, #070b1d);
+  --text: #ece3cf;
+  --text-2: #bdb8c8;
+  --line: rgba(216, 184, 120, 0.4);
+  --line-strong: #8f7c57;
+  --busy: #9fd6ff;
+  --done: #a5d8b0;
+  --waiting: #ffc060;
+  --on-waiting: #221503;
+  --critical: #ff9184;
+  --field-busy: #1f4378;
+  --field-done: #1c4a3c;
+  --field-waiting: #ffc060;
+  --field-none: #1b2450;
+  color-scheme: dark;
+  font-family: 'EB Garamond', serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 500;
+}
+[data-look='orbit'] .w-clock {
+  /* The sun, and rings around it. */
+  background:
+    radial-gradient(circle at calc(50% + 14px) 50%, #ffdf9a 0 4px, transparent 5px 15px, rgba(216, 184, 120, 0.75) 15.5px 16px, transparent 17px 29px, rgba(216, 184, 120, 0.55) 29.5px 30px, transparent 31px 45px, rgba(216, 184, 120, 0.35) 45.5px 46px, transparent 47px);
+}
+[data-look='orbit'] .w-digits {
+  font-size: 48px;
+  line-height: 0.9;
+}
+[data-look='orbit'] :is(.w-clock p strong, .w-limits h2) {
+  color: #d8b878;
+}
+[data-look='orbit'] .w-mark {
+  border-radius: 50%;
+}
+
+/* ---- cyberpunk ---- */
+[data-look='hud'] {
+  --surface: #0a0b10;
+  --sunken: #16303a;
+  --back:
+    linear-gradient(rgba(243, 230, 0, 0.05) 1px, transparent 1px) 0 0 / 100% 14px,
+    linear-gradient(90deg, rgba(243, 230, 0, 0.05) 1px, transparent 1px) 0 0 / 14px 100%,
+    #08090d;
+  --text: #e9ecf2;
+  --text-2: #a4aab8;
+  --line: rgba(56, 225, 255, 0.45);
+  --line-strong: #3b7f90;
+  --busy: #38e1ff;
+  --done: #7dffb0;
+  --waiting: #ff4155;
+  --on-waiting: #12020a;
+  --critical: #ff6b7a;
+  --field-busy: #0e4b5c;
+  --field-done: #12402a;
+  --field-waiting: #ff4155;
+  --field-none: #1c1e28;
+  color-scheme: dark;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 500;
+}
+[data-look='hud'] .w-head {
+  border-bottom: 2px solid #f3e600;
+}
+[data-look='hud'] :is(.w-mark, .meter, .meter > span) {
+  border-radius: 0;
+}
+[data-look='hud'] .w-digits {
+  margin-top: 2px;
+  padding: 6px 18px 6px 10px;
+  background: #f3e600;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+  color: #08090d;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+[data-look='hud'] .w-clock p strong {
+  color: #f3e600;
+}
+
+/* ---- lantern street ---- */
+[data-look='lantern'] {
+  --type: 1.07;
+  --surface: #1b1537;
+  --sunken: rgba(255, 207, 138, 0.16);
+  --back: linear-gradient(#0d1030, #221a45 55%, #47244a);
+  --text: #fff1dc;
+  --text-2: #d3c5df;
+  --line: rgba(255, 207, 138, 0.35);
+  --line-strong: #8d6f7f;
+  --busy: #ffcf8a;
+  --done: #a9dfbd;
+  --waiting: #ffc868;
+  --on-waiting: #2b1204;
+  --critical: #ff9b86;
+  --field-busy: #84302c;
+  --field-done: #1d4f49;
+  --field-waiting: #ffc868;
+  --field-none: #33204a;
+  color-scheme: dark;
+  font-family: 'Philosopher', sans-serif;
+}
+[data-look='lantern'] :is(.w-row strong, .w-clock strong, h1) {
+  font-weight: 700;
+}
+[data-look='lantern'] .w-clock {
+  /* A string of three lanterns, each with its glow. */
+  background:
+    radial-gradient(ellipse 9px 8px at 148px 24px, #ffd9a0, #e8402c 95%, transparent),
+    radial-gradient(ellipse 9px 8px at 174px 30px, #fff2b8, #eda420 95%, transparent),
+    radial-gradient(ellipse 9px 8px at 200px 24px, #d5fbe6, #2ea57d 95%, transparent),
+    linear-gradient(#a8743c, #a8743c) 148px 0 / 1px 17px no-repeat,
+    linear-gradient(#a8743c, #a8743c) 174px 0 / 1px 23px no-repeat,
+    linear-gradient(#a8743c, #a8743c) 200px 0 / 1px 17px no-repeat,
+    radial-gradient(circle at 174px 28px, rgba(255, 150, 70, 0.38), transparent 62px);
+}
+[data-look='lantern'] .w-digits {
+  color: #ffe9c4;
+  font-size: 44px;
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(255, 170, 80, 0.45);
+}
+
+/* ---- where a narrow widget has no room for a picture beside the time ---- */
+@container (max-width: 325px) {
+  :is([data-look='orbit'], [data-look='lantern']) .w-clock {
+    background: none;
+  }
+}
+
+/* ---- one's own ----
+   The values come from `paintOwn` in widget.js. */
+[data-look='photo'] {
+  --surface: rgb(var(--own-shade));
+  --back: rgb(var(--own-shade));
+  --text: var(--own-text);
+  --text-2: color-mix(in srgb, var(--own-text) 93%, var(--surface));
+  --line: color-mix(in srgb, var(--own-text) 34%, transparent);
+  --line-strong: color-mix(in srgb, var(--own-text) 48%, var(--surface));
+  --sunken: color-mix(in srgb, var(--own-text) 16%, transparent);
+  --busy: var(--own-accent);
+  --done: var(--own-text);
+  --waiting: var(--own-text);
+  --on-waiting: var(--own-ink);
+  --critical: var(--own-alert);
+  --field-busy: color-mix(in srgb, var(--own-accent) 26%, var(--surface));
+  --field-done: color-mix(in srgb, var(--own-text) 12%, var(--surface));
+  --field-waiting: var(--own-text);
+  --field-none: var(--surface);
+  --on-field: var(--own-text);
+  color-scheme: var(--own-scheme);
+  font-family: var(--own-font), 'Philosopher', serif;
+}
+[data-look='photo'] :is(.w-row strong, .w-clock strong, h1) {
+  font-weight: 700;
+}
+[data-look='photo'] .w-head:not([data-state='waiting']) {
+  background: color-mix(in srgb, var(--field) 90%, transparent);
+}
+[data-look='photo'] .w-body {
+  background: rgba(var(--own-shade), var(--own-veil));
+  text-shadow: 0 0 5px rgba(var(--own-shade), 0.8);
+}
+[data-look='photo'] .w-row[data-tone='waiting'] {
+  text-shadow: none;
+}
+[data-look='photo'] [data-tone='waiting'] .w-state {
+  color: var(--own-ink-alert);
+}
+[data-look='photo'] .w-digits {
+  font-size: 46px;
+  letter-spacing: -0.02em;
+}
+/* The night sky of the decor screen, until there is a picture. */
+.w-art > div {
+  background-color: #38557c;
+  background-image: radial-gradient(circle at 57% 72px, #dfeaf2 0 15px, #7f9fc4 16px, transparent 64px), linear-gradient(#0d1730, #38557c);
+}

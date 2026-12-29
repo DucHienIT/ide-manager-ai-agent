@@ -40,6 +40,7 @@ fn main() {
         )
         .manage(Origin::default())
         .manage(update::Updates::default())
+        .manage(widget::Fitted::default())
         .invoke_handler(tauri::generate_handler![
             dashboard::open_dashboard,
             dashboard::shrink,

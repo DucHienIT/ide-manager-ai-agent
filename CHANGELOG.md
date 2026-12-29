@@ -4,6 +4,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-29
+
+### Added
+
+- The desktop widget can be customized too: click the sliders in its top line. It can take on any of the eleven themes of the decor screen, with a clock in the style of each. With **Your own** it has the picture, font and colors of your decor screen, or others just for the widget. Its size, its width, how many sessions it shows, the clock and the usage limits can be set in every theme.
+
 ## [0.6.0] - 2026-12-29
 
 ### Added
@@ -80,7 +86,8 @@ First public release.
 - Opening the dashboard from other devices on the same network with a 6-digit code.
 - Single-file executable for Windows.
 
-[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.0...v0.5.1

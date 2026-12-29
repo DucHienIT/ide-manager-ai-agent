@@ -56,13 +56,17 @@ src/gemini/              Gemini CLI source: finds and reads chat files, looks fo
 public/                  dashboard (plain HTML, CSS and JavaScript) and fonts
 public/common.js         what the pages share: DOM helpers, states, the live connection
 public/widget.*          the desktop app's widget
+public/widget-look.js    what can be set about its look (no DOM)
+public/widget-panel.js   the panel that sets it
+public/widget-themes.css its looks, one for every theme of the decor screen
 public/decor.*           decor screen: options, and the `view` its themes draw
 public/decor/            a script and a stylesheet per theme
 public/decor/kit.js      what the themes share: frame loop, session list, figures
 public/decor/photo.js    the theme people design themselves; layout.js, editor.js and own.js belong to it
 public/decor/layout.js   its design: defaults, what may be changed, where blocks stand (no DOM)
 public/decor/editor.js   arranging it on the screen
-public/decor/own.js      the picture and font for it, kept in the browser
+public/decor/controls.js sliders, switches and file pickers for that and for the widget's panel
+public/decor/own.js      the picture and font for it and for the widget, kept in the browser
 public/decor/lunar.js    Vietnamese lunar date, for the calendar theme
 public/i18n.js           the page's language and the button that switches it
 scripts/build-exe.ts     packs the server into one exe (Node SEA)
@@ -79,7 +83,7 @@ test/                    unit tests, run with node --test
 | File | What it does |
 |---|---|
 | `src/server.rs` | Starts the server with `--desktop` and starts it again if it dies. |
-| `src/widget.rs` | The widget's window: its place, and its height, which the page asks for. |
+| `src/widget.rs` | The widget's window: its place, and its size, which the page asks for. |
 | `src/dashboard.rs` | The dashboard's window, and `ide-manager://` links. |
 | `src/tray.rs` | The tray icon and the menu. |
 | `src/update.rs` | Looks for a new version, asks, and installs it. |
@@ -108,6 +112,7 @@ The server sends its texts in both languages and each page picks one, so two dev
 1. Write a function in `public/decor/<theme>.js` that puts its elements into the stage it is given and returns `{ update(view), destroy() }`. `update` is called every second and whenever something changes; `viewOf` in `public/decor.js` shows what is in a `view`. `sessionList` and `gaugeGroups` in `public/decor/kit.js` write the lists for you. `public/decor/nixie.js` is a short example.
 2. Style it in `public/decor/<theme>.css` in shares of the stage (`cqw`, `cqh`). Start with 16:9 and 32:9, then see that it also fits a phone held upright. Keep every rule under the theme's own class, since all the stylesheets are loaded together.
 3. Add it to `THEMES` in `public/decor.js`. In `public/decor.html`, link its stylesheet and add a choice for it.
+4. Give the widget a look to go with it: a block of colors, the same font and a clock in `public/widget-themes.css`, its name in `LOOKS` in `public/widget-look.js`, and a choice in `public/widget.html`. `test/widget.test.ts` checks that both screens offer the same themes.
 
 Use one font for the whole theme, set once on its outermost element. It has to come with the app, look right as a large clock and as small text, and have all Vietnamese letters. `test/decor.test.ts` checks that a theme names one bundled font and no more. The theme people design themselves is the exception: the fonts it offers are listed in `layout.js`.
 

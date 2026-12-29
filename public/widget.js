@@ -3,13 +3,14 @@
 // too, as a page that only looks.
 
 import {
-  $, agentOf, byUrgency, contextOf, follow, h, icon, limitGauges, meter, overview, rebuild, roughly, setAttr, setFavicon, setText, stateOf,
+  $, agentOf, byUrgency, contextOf, follow, h, icon, limitGauges, meter, overview, pad, rebuild, roughly, setAttr, setFavicon, setText, stateOf,
 } from './common.js';
 import { fit, moreSessions, resetMark } from './decor/kit.js';
+import { settle as settleDesign } from './decor/layout.js';
+import { OWN_FAMILY, widgetFont, widgetPicture } from './decor/own.js';
 import { language, localize, t, translateHtml } from './i18n.js';
-
-/** With more sessions than this, the last line says how many are left out. */
-const ROOM = 5;
+import { hasClock, ownStyle, settle } from './widget-look.js';
+import { makePanel } from './widget-panel.js';
 
 const invoke = window.__TAURI__?.core.invoke;
 /**
@@ -23,6 +24,92 @@ function openDashboard(session = null) {
   if (invoke) ask('open_dashboard', { session });
   else window.open(session ? `/#s=${encodeURIComponent(session)}` : '/', 'idem-dashboard');
 }
+
+// ---------- how it looks ----------
+
+const LOOK_KEY = 'idem-widget-look';
+/** What was designed for the decor screen: see decor/photo.js. */
+const DESIGN_KEY = 'idem-decor-design';
+
+function saved(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
+}
+let look = settle(saved(LOOK_KEY));
+let design = settleDesign(saved(DESIGN_KEY));
+/** The picture and the font of one's own look, opened. They are only read once that look is picked. */
+const files = { picture: null, font: null };
+let stopFiles = null;
+
+function watchFiles(wanted) {
+  if (wanted === Boolean(stopFiles)) return;
+  if (!wanted) {
+    stopFiles();
+    stopFiles = null;
+    return;
+  }
+  const stops = Object.entries({ picture: widgetPicture, font: widgetFont }).map(([name, file]) =>
+    file.watch(found => {
+      files[name] = found;
+      paintOwn();
+      panel.fill();
+    }),
+  );
+  stopFiles = () => stops.forEach(stop => stop());
+}
+
+/** The look someone designs: its values go to widget-themes.css, the picture behind everything else. */
+function paintOwn() {
+  if (look.look !== 'photo') return;
+  const { family, text, scheme, shade, accent, alert, ink, inkAlert } = ownStyle(look, design);
+  const values = { text, scheme, shade, accent, alert, ink, 'ink-alert': inkAlert, veil: look.veil / 100, font: `'${family ?? OWN_FAMILY}'` };
+  for (const [name, value] of Object.entries(values)) document.body.style.setProperty(`--own-${name}`, String(value));
+  const { style } = $('art').firstElementChild;
+  style.backgroundImage = files.picture ? `url("${files.picture.url}")` : '';
+  style.backgroundPosition = style.transformOrigin = `${look.x}% ${look.y}%`;
+  // A blurred picture fades at its edges, so it is made a little larger than the widget.
+  style.transform = `scale(${look.zoom / 100 + look.blur * 0.002})`;
+  style.filter = look.blur ? `blur(${look.blur * 0.2}px)` : '';
+}
+
+/** The height of the page is not that of the body, which is scaled. */
+const measure = () =>
+  ask('fit', { height: Math.ceil(document.documentElement.getBoundingClientRect().height), width: Math.round((look.width * look.size) / 100) });
+
+/** The app makes the window no higher than this. */
+const MAX_HEIGHT = 1000;
+
+function paint() {
+  const { body } = document;
+  setAttr(body, 'data-look', look.look);
+  const scale = look.size / 100;
+  body.style.zoom = String(scale);
+  // The app's window is as high as the page asks for, so the page has to know where the screen ends.
+  body.style.setProperty('--room', invoke ? `${Math.min(screen.availHeight - 16, MAX_HEIGHT) / scale}px` : `calc(100dvh / ${scale})`);
+  $('art').hidden = look.look !== 'photo';
+  watchFiles(look.look === 'photo');
+  paintOwn();
+  // While its look is being changed, a folded widget shows all of it.
+  $('body').hidden = folded && !panel.isOpen();
+  draw();
+  measure();
+}
+
+const panel = makePanel({
+  chosen: () => look,
+  change(changed) {
+    look = changed;
+    localStorage.setItem(LOOK_KEY, JSON.stringify(look));
+    paint();
+    panel.refresh();
+  },
+  files: () => files,
+  style: () => ownStyle(look, design),
+  onShow: paint,
+});
 
 // ---------- drawing ----------
 
@@ -49,6 +136,20 @@ function limit(gauge) {
   return h('div', { class: 'w-limit' }, h('span', null, gauge.label), bar.node, h('strong', null, `${gauge.percent}%`), resetMark(gauge));
 }
 
+/** Each digit by itself, for the looks where it has a card or a tube of its own. */
+function drawClock(now) {
+  $('clock').hidden = !hasClock(look);
+  if ($('clock').hidden) return;
+  const date = new Date(now);
+  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const locale = language === 'vi' ? 'vi-VN' : 'en-GB';
+  const [weekday, day] = [{ weekday: 'long' }, { day: 'numeric', month: 'long' }].map(part => date.toLocaleDateString(locale, part));
+  rebuild($('clock'), [time, day], () => [
+    h('time', null, h('span', { class: 'sr-only' }, time), h('span', { class: 'w-digits', 'aria-hidden': 'true' }, [...time].map(sign => h(sign === ':' ? 'i' : 'b', null, sign)))),
+    h('p', null, h('strong', null, weekday), h('span', null, day)),
+  ]);
+}
+
 let reported = '';
 /** The tray icon and its menu follow the page. */
 function report(state, headline) {
@@ -59,11 +160,14 @@ function report(state, headline) {
 }
 
 function draw() {
-  if (!snapshot && live) return;
   const now = Date.now();
+  drawClock(now);
+  if (!snapshot && live) return;
   const sessions = byUrgency(snapshot?.sessions ?? []);
   const { state, headline } = live ? overview(sessions) : { state: 'none', headline: t('Mất kết nối, đang thử lại…', 'Connection lost, retrying…') };
   setAttr($('signal'), 'data-state', state);
+  // Some looks change as a whole.
+  setAttr(document.body, 'data-state', state);
   setText($('headline'), headline);
   setAttr($('headline'), 'title', headline);
   setAttr($('body'), 'data-stale', live ? null : 'true');
@@ -71,7 +175,7 @@ function draw() {
   report(state, headline);
 
   const severalAgents = new Set(sessions.map(s => s.agent)).size > 1;
-  const { shown, more } = fit(sessions, ROOM);
+  const { shown, more } = fit(sessions, look.rows);
   const rows = shown.map(s => {
     const { tone, label } = stateOf(s);
     return {
@@ -88,7 +192,7 @@ function draw() {
   if (focused >= 0 && !$('rows').contains(document.activeElement)) $('rows').children[focused]?.querySelector('button')?.focus();
   $('rows').hidden = rows.length === 0;
 
-  const limits = limitGauges(snapshot?.quotas ?? [], now);
+  const limits = look.limits ? limitGauges(snapshot?.quotas ?? [], now) : null;
   $('limits').hidden = !limits;
   rebuild($('limits'), limits, () => (limits ? [h('h2', null, t(`Hạn mức ${limits.title}`, `${limits.title} usage limits`)), ...limits.gauges.map(limit)] : []));
 }
@@ -98,15 +202,13 @@ setInterval(draw, 1000);
 // ---------- the window ----------
 
 const FOLDED_KEY = 'idem-widget-folded';
-function fold(folded) {
-  $('body').hidden = folded;
-  setAttr($('fold'), 'aria-expanded', String(!folded));
-}
-fold(localStorage.getItem(FOLDED_KEY) === 'true');
+let folded = localStorage.getItem(FOLDED_KEY) === 'true';
+setAttr($('fold'), 'aria-expanded', String(!folded));
 $('fold').addEventListener('click', () => {
-  const folded = !$('body').hidden;
+  folded = !folded;
   localStorage.setItem(FOLDED_KEY, String(folded));
-  fold(folded);
+  setAttr($('fold'), 'aria-expanded', String(!folded));
+  paint();
 });
 
 $('open').addEventListener('click', () => openDashboard());
@@ -119,7 +221,7 @@ if (invoke) {
     ask('menu');
   });
   // The window is as tall as what is in it.
-  new ResizeObserver(() => ask('fit', { height: Math.ceil(document.body.getBoundingClientRect().height) })).observe(document.body);
+  new ResizeObserver(measure).observe(document.documentElement);
 }
 
 // ---------- start ----------
@@ -127,10 +229,15 @@ if (invoke) {
 const theme = localStorage.getItem('idem-theme');
 if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
 translateHtml();
-// Both are picked on the dashboard, in another window.
+// These are changed in another window: the first two on the dashboard, the last on the decor screen.
 addEventListener('storage', event => {
   if (event.key === 'idem-lang' || event.key === 'idem-theme') location.reload();
+  if (event.key !== DESIGN_KEY) return;
+  design = settleDesign(saved(DESIGN_KEY));
+  paintOwn();
+  panel.refresh();
 });
+paint();
 
 follow({
   onState: incoming => {

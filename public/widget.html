@@ -6,7 +6,10 @@
   <title>IDE Manager</title>
   <link id="favicon" rel="icon" href="data:,">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/decor.css">
+  <link rel="stylesheet" href="/decor-editor.css">
   <link rel="stylesheet" href="/widget.css">
+  <link rel="stylesheet" href="/widget-themes.css">
 </head>
 <body class="widget">
   <svg hidden aria-hidden="true">
@@ -16,22 +19,51 @@
     <symbol id="i-ended" viewBox="0 0 16 16"><path d="M4 8h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-unknown" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.4 2.4"/></symbol>
     <symbol id="i-reset" viewBox="0 0 16 16"><path d="M13.2 8.6A5.3 5.3 0 1 1 11.6 4.3L13.4 6M13.6 2.4V6.2H9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 16 16"><path d="M1.8 5h7.4m4 0h1M1.8 11h1m4 0h7.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.2" cy="5" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4.8" cy="11" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-dashboard" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.2 2.8L8 8M6.5 3.5H4A1.5 1.5 0 0 0 2.5 5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-fold" viewBox="0 0 16 16"><path d="M3.5 10L8 5.5l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   </svg>
 
+  <div id="art" class="w-art" aria-hidden="true" hidden><div></div></div>
   <!-- The desktop app moves the window by whatever has data-tauri-drag-region. -->
   <header id="signal" class="w-head" data-state="none" data-tauri-drag-region>
     <h1 id="headline" data-tauri-drag-region data-en="Reading sessions…">Đang đọc session…</h1>
+    <button id="customize" type="button" aria-label="Tuỳ chỉnh" data-en-label="Customize" aria-expanded="false" aria-controls="look"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
     <button id="open" type="button" aria-label="Mở bảng" data-en-label="Open the dashboard"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg></button>
     <button id="fold" type="button" aria-label="Thu gọn" data-en-label="Fold" aria-expanded="true" aria-controls="body"><svg class="icon" aria-hidden="true"><use href="#i-fold"/></svg></button>
     <button id="hide" type="button" aria-label="Ẩn xuống khay hệ thống" data-en-label="Hide to the system tray" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
   </header>
   <main id="body" class="w-body">
+    <div id="clock" class="w-clock" data-tauri-drag-region hidden></div>
     <ul id="rows" class="w-rows" aria-label="Danh sách session" data-en-label="Session list"></ul>
     <section id="limits" class="w-limits" hidden></section>
   </main>
+  <section id="look" class="w-look" aria-label="Tuỳ chỉnh widget" data-en-label="Customize the widget" hidden>
+    <div class="w-look-body">
+      <fieldset id="looks" class="themes">
+        <legend class="sr-only" data-en="Theme">Giao diện</legend>
+        <label><input type="radio" name="look" value="plain"><span class="thumb thumb-plain" aria-hidden="true"><i></i><i></i></span><span data-en="Default">Mặc định</span></label>
+        <label><input type="radio" name="look" value="flip"><span class="thumb thumb-flip" aria-hidden="true"><i></i><i></i></span><span data-en="Flip clock">Đồng hồ lật</span></label>
+        <label><input type="radio" name="look" value="neon"><span class="thumb thumb-neon" aria-hidden="true"><i></i><i></i></span><span>Synthwave</span></label>
+        <label><input type="radio" name="look" value="terminal"><span class="thumb thumb-terminal" aria-hidden="true"><i></i><i></i></span><span>Terminal CRT</span></label>
+        <label><input type="radio" name="look" value="pixel"><span class="thumb thumb-pixel" aria-hidden="true"><i></i><i></i></span><span data-en="Pixel corner">Góc pixel</span></label>
+        <label><input type="radio" name="look" value="nixie"><span class="thumb thumb-nixie" aria-hidden="true"><i></i><i></i></span><span data-en="Nixie tubes">Đèn Nixie</span></label>
+        <label><input type="radio" name="look" value="hifi"><span class="thumb thumb-hifi" aria-hidden="true"><i></i><i></i></span><span data-en="Hi-fi">Dàn hi-fi</span></label>
+        <label><input type="radio" name="look" value="calendar"><span class="thumb thumb-calendar" aria-hidden="true"><i></i><i></i></span><span data-en="Tear-off calendar">Lịch bloc</span></label>
+        <label><input type="radio" name="look" value="orbit"><span class="thumb thumb-orbit" aria-hidden="true"><i></i><i></i></span><span data-en="Orbit">Quỹ đạo</span></label>
+        <label><input type="radio" name="look" value="hud"><span class="thumb thumb-hud" aria-hidden="true"><i></i><i></i></span><span>Cyberpunk</span></label>
+        <label><input type="radio" name="look" value="lantern"><span class="thumb thumb-lantern" aria-hidden="true"><i></i><i></i></span><span data-en="Lantern street">Phố đèn lồng</span></label>
+        <label><input type="radio" name="look" value="photo"><span class="thumb thumb-photo" aria-hidden="true"><i></i><i></i></span><span data-en="Your own">Tự thiết kế</span></label>
+      </fieldset>
+      <div id="look-own" class="w-look-part"></div>
+      <div id="look-all" class="w-look-part"></div>
+    </div>
+    <div class="design-foot">
+      <button id="look-reset" type="button" class="btn" data-en="Reset">Đặt lại</button>
+      <button id="look-done" type="button" class="btn design-done" data-en="Done">Xong</button>
+    </div>
+  </section>
   <script type="module" src="/widget.js"></script>
 </body>
 </html>

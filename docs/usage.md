@@ -12,13 +12,14 @@ The console window shows the address and the access code. The app has no console
 
 ## Desktop widget
 
-A small window that stays on top of the others. The app starts with the dashboard; click **Shrink** at the top of it to have the widget in its place. Its top line has the overall state in words and in the same colors as [the dashboard](#what-the-dashboard-shows). Below it are up to five sessions, those that need you first, each with how long it has been that way and how full its context is (`ctx`), and then the usage limits with the time they reset.
+A small window that stays on top of the others. The app starts with the dashboard; click **Shrink** at the top of it to have the widget in its place. Its top line has the overall state in words and in the same colors as [the dashboard](#what-the-dashboard-shows). Below it are your sessions, those that need you first, each with how long it has been that way and how full its context is (`ctx`), and then the usage limits with the time they reset.
 
 | To | Do this |
 |---|---|
 | Move it | Drag it by its top line. It comes back where you left it. |
 | Go back to the dashboard | Click the arrow in the top line. The widget makes way for it. |
 | See a session's details | Click the session. The dashboard opens at that session. |
+| Change how it looks | Click the sliders in the top line. See [customizing the widget](#customizing-the-widget). |
 | Fold it to one line | Click **⌃**. In the lower half of the screen it folds downwards. |
 | Show it or put it away | Click the tray icon. **✕** also puts it away. |
 | Let other windows cover it | Right-click it ▸ **Always on top** |
@@ -27,8 +28,23 @@ A small window that stays on top of the others. The app starts with the dashboar
 
 - **Tray icon.** It has the color of the overall state, also while the widget is hidden. If you do not see it, it is behind the **^** next to the clock; drag it out to keep it in view.
 - **Notifications** open the app's window instead of your browser.
-- **Language and theme** follow the dashboard in the app's window, not the one in your browser.
+- **Language** follows the dashboard in the app's window, not the one in your browser. So does light or dark, in the **Default** theme.
 - **Together with `npm start`.** If that is already running, the app shows what it serves, and takes over when you stop it. The `IDE-Manager.exe` of versions up to 0.3.1 has no widget, so close it first.
+
+### Customizing the widget
+
+Click the sliders in the widget's top line. The settings unfold below it, and every change shows right away. **Done** or **Esc** closes them.
+
+| Setting | Use |
+|---|---|
+| Theme | **Default**, or one of the eleven themes of the [decor screen](#decor-screen). The widget keeps its sessions and limits and takes on the colors, the font and the clock of the theme. Nothing in it moves, so it takes nothing from a game. |
+| Size, Width | From 80 to 160 %, and from 280 to 560 px. A wider widget has room for longer session names. |
+| Sessions | How many lines there are, from 1 to 12. If there are more sessions than that, the last line says how many. |
+| Clock, Usage limits | Shows or hides them. Every theme but **Default** starts with a clock. |
+
+In the theme **Your own**, the widget has the picture, the font and the colors that you picked for the decor screen, and follows them when they change. Pick others here and they apply to the widget alone. You can also zoom the picture, shift it, blur it, and set how strong the shade behind the text is. As on the decor screen, your files stay in that browser and are not sent anywhere.
+
+**Reset** puts everything but the theme and your files back to how it was.
 
 ## Updates
 

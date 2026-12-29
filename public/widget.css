@@ -1,11 +1,18 @@
-/* The widget, a window as wide as `WIDTH` in desktop/src/widget.rs and as tall as its contents.
-   The colours, the font and the meters are the dashboard's: see styles.css. */
+/* The widget, a window as wide as was picked under Customize and as tall as its contents.
+   The colours, the font and the meters are the dashboard's: see styles.css. The other looks, in
+   widget-themes.css, set these anew, and `--type` to even out how large their fonts look. */
 
 html {
   overflow: hidden;
 }
 .widget {
-  font-size: 13px;
+  --small: calc(12px * var(--type, 1));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--room);
+  isolation: isolate;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.4;
   user-select: none;
   cursor: default;
@@ -14,12 +21,13 @@ html {
 /* ---- the state of everything together ---- */
 .w-head {
   --field: var(--field-none);
-  --on: #ffffff;
+  --on: var(--on-field, #ffffff);
   display: flex;
+  flex: none;
   align-items: center;
   gap: 2px;
   height: 40px;
-  padding: 0 6px 0 14px;
+  padding: 0 4px 0 14px;
   background: var(--field);
   color: var(--on);
   transition: background-color 0.4s;
@@ -33,7 +41,7 @@ html {
 .w-head h1 {
   flex: 1;
   overflow: hidden;
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
   letter-spacing: 0;
   line-height: 40px;
   text-overflow: ellipsis;
@@ -42,7 +50,7 @@ html {
 .w-head button {
   display: grid;
   flex: none;
-  width: 28px;
+  width: 26px;
   height: 28px;
   place-items: center;
   padding: 0;
@@ -57,6 +65,9 @@ html {
   outline-color: var(--on);
   outline-offset: -2px;
 }
+#customize[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--on) 24%, transparent);
+}
 #fold[aria-expanded='false'] .icon {
   transform: rotate(180deg);
 }
@@ -64,11 +75,55 @@ html {
 /* The dashboard's <main> is a page-wide grid. */
 .w-body {
   display: block;
+  flex: 0 1 auto;
   padding: 0;
+  overflow: hidden auto;
   background: var(--surface);
+  scrollbar-width: thin;
+  container-type: inline-size;
 }
 .w-body[data-stale='true'] {
   opacity: 0.5;
+}
+
+/* ---- the clock, which only the plain look does without ----
+   The window is moved by it too, which takes the pointer on the strip itself. */
+.w-clock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 6px;
+}
+.w-clock > * {
+  pointer-events: none;
+}
+.w-digits {
+  display: flex;
+  align-items: center;
+  font-size: 38px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.w-digits :is(b, i) {
+  font-style: normal;
+  font-weight: inherit;
+}
+.w-clock p {
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w-clock p strong,
+.w-clock p span {
+  display: block;
+}
+.w-clock p strong {
+  font-weight: 600;
+}
+.w-clock p span {
+  color: var(--text-2);
 }
 
 /* ---- a session: its state, name and time, then the state in words and the context ----
@@ -130,7 +185,7 @@ html {
 .w-context,
 .w-more {
   color: var(--text-2);
-  font-size: 12px;
+  font-size: var(--small);
 }
 .w-since,
 .w-context {
@@ -161,7 +216,7 @@ html {
 }
 .w-limits h2 {
   color: var(--text-2);
-  font-size: 12px;
+  font-size: var(--small);
   font-weight: 500;
 }
 .w-limit {
@@ -187,11 +242,108 @@ html {
   align-items: center;
   gap: 4px;
   color: var(--text-2);
-  font-size: 12px;
+  font-size: var(--small);
   white-space: nowrap;
 }
 .w-limit .reset-at svg {
   flex: none;
   width: 11px;
   height: 11px;
+  margin: 0;
+}
+
+/* ---- customizing ----
+   Below the widget, which stays in sight to show every change. Where the screen is too low for both,
+   the panel gives way first. */
+.w-look {
+  display: flex;
+  flex: 0 100 auto;
+  flex-direction: column;
+  min-height: min(300px, 60%);
+  max-height: 440px;
+  border-top: 1px solid var(--line-strong);
+  background: var(--surface);
+  font: 13px/1.4 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+}
+.w-look-body {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.w-look-part {
+  display: grid;
+  gap: 8px;
+}
+.w-look-part + .w-look-part {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.w-look .themes {
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+}
+.w-look .themes label {
+  gap: 4px;
+  align-content: start;
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+/* These were drawn for a panel with more room. */
+.w-look .thumb {
+  zoom: 0.72;
+}
+.w-look .thumb-flip {
+  color: #ece9e2;
+}
+.thumb-plain {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  background: linear-gradient(#1743a3 18px, #1a1c1e 18px);
+}
+.thumb-plain i {
+  height: 5px;
+  margin: 9px 14px -1px;
+  border-radius: 3px;
+  background: #a2a6ab;
+}
+.thumb-plain i:first-child {
+  margin-top: 27px;
+  background: #ececea;
+}
+.w-look .btn {
+  min-height: 32px;
+  padding: 0 11px;
+  color: var(--text);
+}
+.w-look .design-foot {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.w-look .design-done {
+  margin-left: auto;
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--surface);
+}
+.w-look .design-row {
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.w-look output {
+  width: 48px;
+}
+
+/* ---- the picture of one's own look ---- */
+.w-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+}
+.w-art > div {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
 }
