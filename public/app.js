@@ -401,8 +401,7 @@ function keepSelection(snap) {
     rows.get(linked)?.li.scrollIntoView({ block: 'center' });
     return;
   }
-  const pick = ['waiting', 'busy', 'idle'].map(status => snap.sessions.find(s => s.status === status)).find(Boolean) ?? snap.sessions[0];
-  select(pick?.key ?? null);
+  select(byUrgency(snap.sessions)[0]?.key ?? null);
 }
 
 // ---------- the signal ----------

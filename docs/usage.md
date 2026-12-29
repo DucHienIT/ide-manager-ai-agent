@@ -12,13 +12,14 @@ The console window shows the address and the access code. The app has no console
 
 ## Desktop widget
 
-A small window that stays on top of the others. The app starts with the dashboard; click **Shrink** at the top of it to have the widget in its place. Its top line has the overall state in words and in the same colors as [the dashboard](#what-the-dashboard-shows). Below it are your sessions, those that need you first, each with how long it has been that way and how full its context is (`ctx`), and then the usage limits with the time they reset.
+A small window that stays on top of the others. The app starts with the dashboard; click **Shrink** at the top of it to have the widget in its place. Its top line has the overall state in words and in the same colors as [the dashboard](#what-the-dashboard-shows). Below it are your sessions, those that need you first and the finished ones by how recently they finished, each with how long it has been that way and how full its context is (`ctx`), and then the usage limits with the time they reset.
 
 | To | Do this |
 |---|---|
 | Move it | Drag it by its top line. It comes back where you left it. |
 | Go back to the dashboard | Click the arrow in the top line. The widget makes way for it. |
 | Go to a session | Click it. See [going to a session](#going-to-a-session). |
+| See more sessions | Scroll the list, or drag the bar on its right. When another session needs you, the list goes back to the top once the pointer has left it. |
 | Change how it looks | Click the sliders in the top line. See [customizing the widget](#customizing-the-widget). |
 | Fold it to one line | Click **⌃**. In the lower half of the screen it folds downwards. |
 | Show it or put it away | Click the tray icon. **✕** also puts it away. |
@@ -26,7 +27,7 @@ A small window that stays on top of the others. The app starts with the dashboar
 | Start the app when you sign in | Right-click it ▸ **Start with Windows** |
 | Look for a new version | Right-click it ▸ **Check for updates**. See [updates](#updates). |
 
-- **Tray icon.** It has the color of the overall state, also while the widget is hidden. If you do not see it, it is behind the **^** next to the clock; drag it out to keep it in view.
+- **Tray icon.** It is the app's icon with a dot in the color of the overall state, also while the widget is hidden. Without open sessions there is no dot. If you do not see it, it is behind the **^** next to the clock; drag it out to keep it in view.
 - **Notifications** open the app's window instead of your browser.
 - **Language** follows the dashboard in the app's window, not the one in your browser. So does light or dark, in the **Default** theme.
 - **Together with `npm start`.** If that is already running, the app shows what it serves, and takes over when you stop it. The `IDE-Manager.exe` of versions up to 0.3.1 has no widget, so close it first.
@@ -54,7 +55,7 @@ Click the sliders in the widget's top line. The settings unfold below it, and ev
 |---|---|
 | Theme | **Default**, or one of the eleven themes of the [decor screen](#decor-screen). The widget keeps its sessions and limits and takes on the colors, the font and the clock of the theme. Nothing in it moves, so it takes nothing from a game. |
 | Size, Width | From 80 to 160 %, and from 280 to 560 px. A wider widget has room for longer session names. |
-| Sessions | How many lines there are, from 1 to 12. If there are more sessions than that, the last line says how many. |
+| Sessions | How many are in sight at once, from 1 to 12. Scroll the list or drag its bar to see the others. |
 | Clock, Usage limits | Shows or hides them. Every theme but **Default** starts with a clock. |
 
 In the theme **Your own**, the widget has the picture, the font and the colors that you picked for the decor screen, and follows them when they change. Pick others here and they apply to the widget alone. You can also zoom the picture, shift it, blur it, and set how strong the shade behind the text is. As on the decor screen, your files stay in that browser and are not sent anywhere.
@@ -89,7 +90,7 @@ The colored band on top gives the overall state: **yellow** means a session is w
 | **Usage limits** | How much of each subscription limit is used and when it resets, per agent. Claude's figures update every 3 minutes; Codex's are from its latest reply. Gemini CLI does not record its limits, so it has none here. |
 | Agent label | Claude, Codex or Gemini. The labels and the agent filter only appear when sessions from at least two agents are open. |
 | Status | **Waiting for you** (a permission prompt or a question), **Running**, **Done** (turn finished, ready for more work) or **No task yet**, with how long it has been that way. |
-| Order | Sessions waiting for you come first, then running ones, then the rest. A closed session leaves the dashboard at once, except with Gemini (see [known limits](#known-limits)). |
+| Order | Sessions waiting for you come first, then running ones, then finished ones with the latest on top, and at the end those without a task yet. A closed session leaves the dashboard at once, except with Gemini (see [known limits](#known-limits)). |
 | Text in each row | The latest prompt. Below it, the tool in use (while running) or the first line of the last reply (when finished). |
 | Context | The tokens the model re-reads on every call, compared to the model's window. There is a warning from 70%, and from 90% it counts as nearly full. |
 | **Tokens out** / **Tokens in** | Totals for the whole session, subagents included. Most input tokens are cache reads. |

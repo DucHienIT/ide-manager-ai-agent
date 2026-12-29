@@ -4,6 +4,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-29
+
+### Changed
+
+- The icon in the system tray is now the app's own icon, so that it is easy to find among the others. A dot in its corner has the color of the overall state, which used to fill the whole icon.
+- Finished sessions are now listed with the one that finished last on top, in the widget, on the dashboard and on the decor screen. They used to be in the order they were opened, so the latest one could end up out of sight. Sessions without a task yet come after them.
+- The list of sessions in the desktop widget scrolls, with the wheel or by its bar. It used to end in "+6 more sessions", with no way to see those. **Sessions** under **Customize** now sets how many are in sight at once.
+
 ## [0.6.3] - 2026-12-29
 
 ### Changed
@@ -92,7 +100,8 @@ First public release.
 - Opening the dashboard from other devices on the same network with a 6-digit code.
 - Single-file executable for Windows.
 
-[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.3...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.4...HEAD
+[0.6.4]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.1...v0.6.3
 [0.6.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.5.2...v0.6.0

@@ -5,7 +5,7 @@
 import {
   $, agentOf, byUrgency, contextOf, follow, h, icon, limitGauges, meter, overview, pad, rebuild, roughly, setAttr, setFavicon, setText, stateOf,
 } from './common.js';
-import { fit, moreSessions, resetMark } from './decor/kit.js';
+import { resetMark } from './decor/kit.js';
 import { settle as settleDesign } from './decor/layout.js';
 import { OWN_FAMILY, widgetFont, widgetPicture } from './decor/own.js';
 import { language, localize, t, translateHtml } from './i18n.js';
@@ -139,7 +139,16 @@ function row(s) {
     s.context && h('span', { class: 'w-context', 'data-level': s.context.level }, `ctx ${s.context.percent}%`),
   );
   button.addEventListener('click', () => openSession(s));
-  return h('li', null, button);
+  return h('li', { 'data-key': s.key }, button);
+}
+
+/** The list is as high as the sessions that were asked for; the others are a scroll away. */
+function limitRows() {
+  const list = $('rows');
+  const [first, below] = [list.firstElementChild, list.children[look.rows]];
+  setAttr(list, 'data-scrolls', below ? 'true' : null);
+  // Measured, since every look has a font of its own. A folded widget has no heights.
+  if (first?.offsetHeight !== 0) list.style.maxHeight = below ? `${below.offsetTop - list.offsetTop}px` : '';
 }
 
 function limit(gauge) {
@@ -161,6 +170,9 @@ function drawClock(now) {
     h('p', null, h('strong', null, weekday), h('span', null, day)),
   ]);
 }
+
+/** The session on top of the list and its state, as last drawn. */
+let topmost = '';
 
 let reported = '';
 /** The tray icon and its menu follow the page. */
@@ -187,8 +199,7 @@ function draw() {
   report(state, headline);
 
   const severalAgents = new Set(sessions.map(s => s.agent)).size > 1;
-  const { shown, more } = fit(sessions, look.rows);
-  const rows = shown.map(s => {
+  const rows = sessions.map(s => {
     const { tone, label } = stateOf(s);
     return {
       key: s.key,
@@ -201,10 +212,22 @@ function draw() {
       context: contextOf(s),
     };
   });
-  const focused = [...$('rows').children].findIndex(li => li.contains(document.activeElement));
-  rebuild($('rows'), [rows, more], () => [...rows.map(row), more > 0 && h('li', { class: 'w-more' }, moreSessions(more))]);
-  if (focused >= 0 && !$('rows').contains(document.activeElement)) $('rows').children[focused]?.querySelector('button')?.focus();
-  $('rows').hidden = rows.length === 0;
+  const list = $('rows');
+  const focused = document.activeElement?.closest('#rows li')?.dataset.key;
+  const { scrollTop } = list;
+  rebuild(list, rows, () => rows.map(row));
+  list.hidden = rows.length === 0;
+  limitRows();
+  if (focused && !list.contains(document.activeElement)) {
+    [...list.children].find(li => li.dataset.key === focused)?.querySelector('button').focus({ preventScroll: true });
+  }
+  // A list that was left scrolled down must not hide the next session that needs someone. It waits
+  // for the pointer to leave, though.
+  const top = JSON.stringify([rows[0]?.key, rows[0]?.tone]);
+  const goesUp = top !== topmost && !list.matches(':hover');
+  if (goesUp) topmost = top;
+  const wanted = goesUp ? 0 : scrollTop;
+  if (list.scrollTop !== wanted) list.scrollTop = wanted;
 
   const limits = look.limits ? limitGauges(snapshot?.quotas ?? [], now) : null;
   $('limits').hidden = !limits;

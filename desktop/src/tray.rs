@@ -1,4 +1,4 @@
-//! The icon in the system tray, which has the colour of the overall state, and the menu that it
+//! The icon in the system tray, whose dot has the colour of the overall state, and the menu that it
 //! shares with the widget.
 
 use std::fs;
@@ -28,7 +28,7 @@ pub enum State {
 }
 
 impl State {
-    /// The same pictures as `FAVICON` in public/common.js.
+    /// The app's own icon, with a dot in the colour of the state. Without sessions there is no dot.
     fn icon(self) -> Image<'static> {
         match self {
             State::Waiting => include_image!("icons/tray-waiting.png"),

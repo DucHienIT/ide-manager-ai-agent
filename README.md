@@ -36,7 +36,7 @@ The interface is available in English and Vietnamese. It starts in Vietnamese; c
 
 <img alt="The widget: one session waiting for permission, two running, one done, and the Claude usage limits below" src="docs/images/widget.png" width="340">
 
-The app opens the dashboard in a window of its own and puts an icon in the system tray that is yellow, blue or green like the dashboard. Click **Shrink** to turn it into the widget, a small window that floats over whatever you are working on. Click a session there to go straight to it, in VS Code, the Codex app or its terminal. Fold the widget down to one line, drag it anywhere, dress it in one of the decor themes, or let it start with Windows. The [user guide](docs/usage.md#desktop-widget) has the details.
+The app opens the dashboard in a window of its own and puts its icon in the system tray, with a dot that is yellow, blue or green like the dashboard. Click **Shrink** to turn it into the widget, a small window that floats over whatever you are working on. Click a session there to go straight to it, in VS Code, the Codex app or its terminal. Fold the widget down to one line, drag it anywhere, dress it in one of the decor themes, or let it start with Windows. The [user guide](docs/usage.md#desktop-widget) has the details.
 
 ## 🎛️ Decor screen
 

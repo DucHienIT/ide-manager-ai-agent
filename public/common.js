@@ -120,10 +120,16 @@ export function stateOf(s) {
   }
 }
 
-/** Sessions that need the user, then those at work, then the rest; each group in the order it was opened. */
 const RANK = { waiting: 0, busy: 1 };
-const rankOf = s => RANK[s.status] ?? 2;
-export const byUrgency = sessions => [...sessions].sort((a, b) => rankOf(a) - rankOf(b));
+const DONE = 2;
+const rankOf = s => RANK[s.status] ?? (s.status === 'idle' && !hasWorked(s) ? DONE + 1 : DONE);
+const restingSince = s => s.statusSince ?? s.lastActivityAt ?? 0;
+/**
+ * Sessions that need the user, then those at work, then the finished ones, the latest first, and at
+ * the end those without a task yet. Where nothing else is said, in the order they were opened.
+ */
+export const byUrgency = sessions =>
+  [...sessions].sort((a, b) => rankOf(a) - rankOf(b) || (rankOf(a) === DONE ? restingSince(b) - restingSince(a) : 0));
 
 /** How full the model's window is, or null when either number is unknown. */
 export function contextOf(s) {

@@ -131,7 +131,25 @@ html {
    graphics card awake for as long as a session runs. */
 .w-rows {
   padding: 4px 0;
+  overflow: hidden auto;
   list-style: none;
+}
+/* Wide enough to take hold of, though only half of it is painted. */
+.w-rows::-webkit-scrollbar {
+  width: 12px;
+}
+.w-rows::-webkit-scrollbar-thumb {
+  min-height: 28px;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background: var(--text-2) padding-box;
+}
+.w-rows::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text);
+}
+/* The bar already keeps the times off the edge. */
+.w-rows[data-scrolls] .w-row {
+  padding-right: 7px;
 }
 .w-row {
   display: grid;
@@ -182,8 +200,7 @@ html {
 }
 .w-since,
 .w-state,
-.w-context,
-.w-more {
+.w-context {
   color: var(--text-2);
   font-size: var(--small);
 }
@@ -202,9 +219,6 @@ html {
 }
 .w-context[data-level='critical'] {
   color: var(--critical);
-}
-.w-more {
-  padding: 4px 14px 6px 48px;
 }
 
 /* ---- usage limits ---- */
