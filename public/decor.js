@@ -2,7 +2,7 @@
 // This file turns what the server sends into a small `view` once a second; the themes in decor/
 // draw it, each in its own way.
 
-import { $, agentOf, byUrgency, contextOf, follow, h, limitGauges, overview, pad, rebuild, roughly, setAttr, setFavicon, setText, stateOf } from './common.js';
+import { $, agentOf, byUrgency, contextOf, follow, h, limitGauges, memoryPercent, overview, pad, pcGauges, rebuild, roughly, setAttr, setFavicon, setText, stateOf } from './common.js';
 import { mountCalendar } from './decor/calendar.js';
 import { mountFlip } from './decor/flip.js';
 import { mountHifi } from './decor/hifi.js';
@@ -57,18 +57,6 @@ const trend = { cpu: [], ram: [] };
 const TREND_LENGTH = 90;
 let live = true;
 
-const memoryPercent = ({ memory }) => Math.round((memory.used / memory.total) * 100);
-
-/** The machine's own figures. `percent` is null until it is known. A busy processor is no cause for alarm; a full memory is. */
-function pcGauges() {
-  if (!options.pc) return [];
-  const memory = pc && memoryPercent(pc);
-  return [
-    { id: 'cpu', label: 'CPU', short: 'CPU', percent: pc?.cpuPercent ?? null, level: null },
-    { id: 'ram', label: 'RAM', short: 'RAM', percent: memory, level: memory >= 90 ? 'critical' : null },
-  ];
-}
-
 /** "claude-opus-5-6" as people say it: "Opus 5.6". Other names stay as they are. */
 function modelName(model) {
   const [, family, major, minor] = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2})(?!\d))?/.exec(model ?? '') ?? [];
@@ -110,7 +98,7 @@ function viewOf(now) {
       since: s.statusSince && s.status !== 'unknown' ? roughly(now - s.statusSince) : '',
     })),
     /** CPU and RAM, which a theme draws as one thing; empty when switched off. */
-    pc: pcGauges(),
+    pc: options.pc ? pcGauges(pc) : [],
     trend,
     /** The usage limits, { title, gauges }; null when no agent reports one. */
     limits: limitGauges(snapshot?.quotas ?? [], now),

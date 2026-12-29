@@ -3,9 +3,9 @@
 // too, as a page that only looks.
 
 import {
-  $, agentOf, byUrgency, contextOf, follow, h, icon, limitGauges, meter, overview, pad, rebuild, roughly, setAttr, setFavicon, setText, stateOf,
+  $, agentOf, byUrgency, contextOf, follow, h, icon, limitGauges, meter, overview, pad, pcGauges, rebuild, roughly, setAttr, setFavicon, setText, stateOf,
 } from './common.js';
-import { resetMark } from './decor/kit.js';
+import { percentText, resetMark } from './decor/kit.js';
 import { settle as settleDesign } from './decor/layout.js';
 import { OWN_FAMILY, widgetFont, widgetPicture } from './decor/own.js';
 import { language, localize, t, translateHtml } from './i18n.js';
@@ -106,6 +106,7 @@ function paint() {
   paintOwn();
   // While its look is being changed, a folded widget shows all of it.
   $('body').hidden = folded && !panel.isOpen();
+  connect();
   draw();
   measure();
 }
@@ -126,6 +127,8 @@ const panel = makePanel({
 // ---------- drawing ----------
 
 let snapshot = null;
+/** The machine's figures; null until they are known. */
+let pc = null;
 let live = true;
 
 function row(s) {
@@ -157,6 +160,18 @@ function limit(gauge) {
   return h('div', { class: 'w-limit' }, h('span', null, gauge.label), bar.node, h('strong', null, `${gauge.percent}%`), resetMark(gauge));
 }
 
+function drawPc() {
+  $('pc').hidden = !look.pc;
+  const gauges = pcGauges(pc);
+  rebuild($('pc'), gauges, () =>
+    gauges.map(gauge => {
+      const bar = meter();
+      bar.set(gauge.label, gauge.percent ?? 0, gauge.level);
+      return h('div', null, h('span', null, gauge.label), bar.node, h('strong', null, percentText(gauge)));
+    }),
+  );
+}
+
 /** Each digit by itself, for the looks where it has a card or a tube of its own. */
 function drawClock(now) {
   $('clock').hidden = !hasClock(look);
@@ -186,6 +201,7 @@ function report(state, headline) {
 function draw() {
   const now = Date.now();
   drawClock(now);
+  drawPc();
   if (!snapshot && live) return;
   const sessions = byUrgency(snapshot?.sessions ?? []);
   const { state, headline } = live ? overview(sessions) : { state: 'none', headline: t('Mất kết nối, đang thử lại…', 'Connection lost, retrying…') };
@@ -236,6 +252,34 @@ function draw() {
 
 setInterval(draw, 1000);
 
+// ---------- the connection ----------
+
+let connection = null;
+/** Has the machine measured only while its figures are in sight, which takes a connection of its own kind. */
+function connect() {
+  const withPc = look.pc && !$('body').hidden;
+  if (connection?.withPc === withPc) return;
+  connection?.stop();
+  pc = null;
+  const stop = follow({
+    onState: incoming => {
+      snapshot = localize(incoming);
+      draw();
+    },
+    onConnection: state => {
+      live = state === 'live';
+      draw();
+    },
+    onPc: withPc
+      ? stats => {
+          pc = stats;
+          drawPc();
+        }
+      : null,
+  });
+  connection = { withPc, stop };
+}
+
 // ---------- the window ----------
 
 const FOLDED_KEY = 'idem-widget-folded';
@@ -275,14 +319,3 @@ addEventListener('storage', event => {
   panel.refresh();
 });
 paint();
-
-follow({
-  onState: incoming => {
-    snapshot = localize(incoming);
-    draw();
-  },
-  onConnection: state => {
-    live = state === 'live';
-    draw();
-  },
-});

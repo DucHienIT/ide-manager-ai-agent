@@ -26,9 +26,9 @@ test('a look of the widget has the font of its theme', () => {
   }
 });
 
-test('a widget that nobody has customized looks as it always did', () => {
+test('a widget that nobody has customized has the plain look, with the limits and the figures of the PC', () => {
   const fresh = settle(null);
-  assert.deepEqual([fresh.look, fresh.size, fresh.width, fresh.rows, fresh.limits], ['plain', 100, 340, 5, true]);
+  assert.deepEqual([fresh.look, fresh.size, fresh.width, fresh.rows, fresh.limits, fresh.pc], ['plain', 100, 340, 5, true, true]);
   assert.equal(hasClock(fresh), false);
   assert.equal(hasClock(settle({ look: 'neon' })), true);
   assert.equal(hasClock(settle({ look: 'neon', clock: false })), false);

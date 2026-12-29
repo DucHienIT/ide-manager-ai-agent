@@ -28,7 +28,7 @@ flowchart LR
 | Codex: status, tokens, context, usage limits, questions | `~/.codex/sessions/<year>/<month>/<day>/rollout-*.jsonl` | Internal format, checked with version 0.180. |
 | Gemini: open sessions | The system's process list (`Win32_Process` through PowerShell, `ps` elsewhere) | Read only when a session is new or its process is gone. |
 | Gemini: everything else | `~/.gemini/tmp/<project>/chats/session-*.jsonl` | Internal format, checked with version 0.50. The status is inferred from the file's contents. |
-| How busy the PC is | Node's `os` | Measured every 2 seconds, and only while a decor screen is open. |
+| How busy the PC is | Node's `os` | Measured every 2 seconds, and only while a decor screen or the unfolded widget asks for it. |
 | Context window per model | `src/pricing.ts` | Read on 2026-12-26. This file also converts tokens to API prices, but the dashboard does not show prices. |
 
 ## Code layout
@@ -46,7 +46,7 @@ src/alerts.ts            decides when to notify
 src/notify.ts            Windows notifications
 src/desktop.ts           the server's side of the desktop app
 src/programs.ts          full paths of the programs the app starts
-src/pc.ts                processor and memory use for the decor screen
+src/pc.ts                processor and memory use for the decor screen and the widget
 src/pricing.ts           prices and context window per model
 src/jsonl.ts             incremental reader for a growing JSONL file
 src/usage.ts             adds up tokens, drops duplicate records

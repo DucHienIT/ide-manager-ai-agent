@@ -192,6 +192,19 @@ export function limitGauges(all, now) {
   return { title: agentOf(quota.agent).name, gauges: fullest.sort((a, b) => a.rank - b.rank) };
 }
 
+// ---------- how busy the machine is ----------
+
+export const memoryPercent = ({ memory }) => Math.round((memory.used / memory.total) * 100);
+
+/** The machine's own figures. `percent` is null until it is known. A busy processor is no cause for alarm; a full memory is. */
+export function pcGauges(pc) {
+  const memory = pc && memoryPercent(pc);
+  return [
+    { id: 'cpu', label: 'CPU', short: 'CPU', percent: pc?.cpuPercent ?? null, level: null },
+    { id: 'ram', label: 'RAM', short: 'RAM', percent: memory, level: memory >= 90 ? 'critical' : null },
+  ];
+}
+
 // ---------- the overall state ----------
 
 const FAVICON = {
@@ -229,6 +242,7 @@ export function setFavicon(state) {
  * Follows the server: `onState` gets every snapshot, `onConnection` 'live' or 'lost', and `onPc`,
  * if given, how busy the machine is.
  */
+/** Returns how to stop. The machine's figures are only measured while a page asks for them with `onPc`. */
 export function follow({ onState, onConnection, onPc }) {
   let started = false;
   // First paint from a plain request, so the page fills in even before the event stream is up.
@@ -254,4 +268,5 @@ export function follow({ onState, onConnection, onPc }) {
     const response = await fetch('/api/state').catch(() => null);
     if (response?.status === 401) location.reload();
   };
+  return () => events.close();
 }

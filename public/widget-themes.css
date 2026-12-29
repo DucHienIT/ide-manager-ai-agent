@@ -42,7 +42,7 @@
 }
 
 /* The 0 of Handjet has a bar inside, and as small as this it reads as an 8. */
-:is([data-look='pixel'], [data-look='hifi']) :is(.w-since, .w-context, .w-limit strong, .reset-at) {
+:is([data-look='pixel'], [data-look='hifi']) :is(.w-since, .w-context, .w-pc strong, .w-limit strong, .reset-at) {
   font-family: 'VT323', monospace;
   font-size: calc(var(--small) * 1.08);
 }

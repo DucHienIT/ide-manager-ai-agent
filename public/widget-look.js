@@ -24,6 +24,7 @@ const CHECKS = {
   rows: whole(...LIMITS.rows),
   clock: flag,
   limits: flag,
+  pc: flag,
   font,
   color,
   accent: color,
@@ -39,7 +40,7 @@ const CHECKS = {
  * font and colors are those of the decor screen.
  */
 const DEFAULTS = {
-  look: 'plain', size: 100, width: 340, rows: 5, clock: null, limits: true,
+  look: 'plain', size: 100, width: 340, rows: 5, clock: null, limits: true, pc: true,
   font: null, color: null, accent: null, x: 50, y: 50, zoom: 100, veil: 70, blur: 0,
 };
 

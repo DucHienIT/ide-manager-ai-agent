@@ -42,6 +42,7 @@ export function makePanel({ chosen, change, files, style, onShow }) {
     slider(t('Bề ngang', 'Width'), LIMITS.width, () => chosen().width, width => set({ width }), { unit: ' px', step: 10, onRelease: true }),
     slider(t('Số session', 'Sessions'), LIMITS.rows, () => chosen().rows, rows => set({ rows }), { unit: '' }),
     toggle(t('Đồng hồ', 'Clock'), () => hasClock(chosen()), clock => set({ clock })),
+    toggle('CPU, RAM', () => chosen().pc, pc => set({ pc })),
     toggle(t('Hạn mức', 'Usage limits'), () => chosen().limits, limits => set({ limits })),
   ];
 

@@ -4,6 +4,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-29
+
+### Added
+
+- The desktop widget shows the CPU and RAM use of the PC, above the usage limits. **CPU, RAM** under **Customize** hides it.
+
 ## [0.6.4] - 2026-12-29
 
 ### Changed
@@ -100,7 +106,8 @@ First public release.
 - Opening the dashboard from other devices on the same network with a 6-digit code.
 - Single-file executable for Windows.
 
-[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.4...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.5...HEAD
+[0.6.5]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.1...v0.6.3
 [0.6.1]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.0...v0.6.1

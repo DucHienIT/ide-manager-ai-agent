@@ -12,7 +12,7 @@ The console window shows the address and the access code. The app has no console
 
 ## Desktop widget
 
-A small window that stays on top of the others. The app starts with the dashboard; click **Shrink** at the top of it to have the widget in its place. Its top line has the overall state in words and in the same colors as [the dashboard](#what-the-dashboard-shows). Below it are your sessions, those that need you first and the finished ones by how recently they finished, each with how long it has been that way and how full its context is (`ctx`), and then the usage limits with the time they reset.
+A small window that stays on top of the others. The app starts with the dashboard; click **Shrink** at the top of it to have the widget in its place. Its top line has the overall state in words and in the same colors as [the dashboard](#what-the-dashboard-shows). Below it are your sessions, those that need you first and the finished ones by how recently they finished, each with how long it has been that way and how full its context is (`ctx`), then the CPU and RAM use of the PC, and the usage limits with the time they reset.
 
 | To | Do this |
 |---|---|
@@ -56,7 +56,7 @@ Click the sliders in the widget's top line. The settings unfold below it, and ev
 | Theme | **Default**, or one of the eleven themes of the [decor screen](#decor-screen). The widget keeps its sessions and limits and takes on the colors, the font and the clock of the theme. Nothing in it moves, so it takes nothing from a game. |
 | Size, Width | From 80 to 160 %, and from 280 to 560 px. A wider widget has room for longer session names. |
 | Sessions | How many are in sight at once, from 1 to 12. Scroll the list or drag its bar to see the others. |
-| Clock, Usage limits | Shows or hides them. Every theme but **Default** starts with a clock. |
+| Clock, CPU and RAM, Usage limits | Shows or hides them. Every theme but **Default** starts with a clock. |
 
 In the theme **Your own**, the widget has the picture, the font and the colors that you picked for the decor screen, and follows them when they change. Pick others here and they apply to the widget alone. You can also zoom the picture, shift it, blur it, and set how strong the shade behind the text is. As on the decor screen, your files stay in that browser and are not sent anywhere.
 
