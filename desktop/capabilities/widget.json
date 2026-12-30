@@ -5,5 +5,5 @@
   "local": false,
   "remote": { "urls": ["http://127.0.0.1:*"] },
   "windows": ["widget"],
-  "permissions": ["core:window:allow-start-dragging", "allow-fit", "allow-hide", "allow-menu", "allow-open-dashboard", "allow-open-session", "allow-report"]
+  "permissions": ["core:window:allow-start-dragging", "allow-fit", "allow-hide", "allow-know-sessions", "allow-menu", "allow-open-dashboard", "allow-open-session", "allow-report"]
 }

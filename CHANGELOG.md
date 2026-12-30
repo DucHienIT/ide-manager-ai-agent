@@ -4,6 +4,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-30
+
+### Changed
+
+- With the desktop app, a click on a notification now goes to where the session is open, such as its tab in VS Code, just like a click on it in the widget. The dashboard only opens when the app cannot tell where that is.
+
+### Fixed
+
+- A Claude session was shown as **Done**, with a notification, while subagents or a workflow it had started were still running in the background. It now stays **Running** until they are finished and it has taken up their results, and the notification comes then.
+
 ## [0.6.5] - 2026-12-29
 
 ### Added
@@ -106,7 +116,8 @@ First public release.
 - Opening the dashboard from other devices on the same network with a 6-digit code.
 - Single-file executable for Windows.
 
-[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.5...HEAD
+[Unreleased]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.7...HEAD
+[0.6.7]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.5...v0.6.7
 [0.6.5]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/DucHienIT/ide-manager-ai-agent/compare/v0.6.1...v0.6.3

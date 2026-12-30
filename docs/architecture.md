@@ -22,7 +22,7 @@ flowchart LR
 | Data | Source | Notes |
 |---|---|---|
 | Claude: list, status | `claude agents --json --all` | The way documented by Claude Code. Called every 5 seconds, and at once when the `~/.claude/sessions` folder changes, so a status change shows up after about 0.3 seconds. |
-| Claude: tokens, context, current activity | `~/.claude/projects/<project>/<session>.jsonl` | Internal format of Claude Code; may change between releases. Only newly added lines are read. |
+| Claude: tokens, context, current activity, subagents and workflows in the background | `~/.claude/projects/<project>/<session>.jsonl` | Internal format of Claude Code; may change between releases. Only newly added lines are read. |
 | Claude: usage limits | `claude -p /usage --safe-mode ...` | Spends no model tokens. Runs in `%TEMP%\ide-manager-quota-probe`. |
 | Codex: open sessions | `~/.codex/thread-writer-locks/` | On Windows, Codex keeps a file here locked for as long as a session is open. The app only tries to read it to see whether it is locked. |
 | Codex: status, tokens, context, usage limits, questions | `~/.codex/sessions/<year>/<month>/<day>/rollout-*.jsonl` | Internal format, checked with version 0.180. |
@@ -85,7 +85,7 @@ test/                    unit tests, run with node --test
 | `src/server.rs` | Starts the server with `--desktop` and starts it again if it dies. |
 | `src/widget.rs` | The widget's window: its place, and its size, which the page asks for. |
 | `src/dashboard.rs` | The dashboard's window, and `ide-manager://` links. |
-| `src/session.rs` | Goes to where a session is open when it is clicked in the widget. |
+| `src/session.rs` | Goes to where a session is open when it, or a notification about it, is clicked. |
 | `src/tray.rs` | The tray icon and the menu. |
 | `src/update.rs` | Looks for a new version, asks, and installs it. |
 | `capabilities/` | Which commands each page may call. The dashboard's has only one, to make way for the widget. |
@@ -93,8 +93,8 @@ test/                    unit tests, run with node --test
 - **Finding the server.** With `--desktop` the server writes one line of JSON to its stdout: `{"origin": "http://127.0.0.1:4680"}`, or `{"error": "..."}` in words for the user. If another copy already serves the dashboard, it gives that copy's address and leaves; the app then waits for that copy to go away and starts its own.
 - **Ending together.** The server ends when its stdin closes. Windows closes it with the app, even after a crash.
 - **Updates.** Installed copies read `latest.json` from the latest GitHub release: its version, the address of the installer and the installer's signature. The public key and the address of that file are in `tauri.conf.json`. `requireSignedVersion` makes the signature cover the version too, so that a changed `latest.json` cannot pass an old installer off as a new one. The server is stopped before the installer starts, because Windows does not replace a program that is running. The pages have no part in this.
-- **Going to a session.** The widget's page hands over the session's id, process, folder and `entrypoint`. From the process the app works its way up to the editor or terminal it runs in, and only starts an editor it knows by name, by the full path of the running one. An editor hands a link like `vscode://anthropic.claude-code/open?session=<id>` to whichever of its windows has the focus, so the app first has it open the folder, which brings up the right window, and sends the link once that is in front. The extension then shows the tab that is already there. The app does this and not the server, because Windows lets only the program that was just clicked bring another one to the front.
-- **Links.** A notification opens `ide-manager://open?s=<session key>`, which the installer registers. Any web page can open such a link, so all it can do is name a session.
+- **Going to a session.** The widget's page hands over the session's id, process, folder and `entrypoint`. From the process the app works its way up to the editor or terminal it runs in, and only starts an editor it knows by name, by the full path of the running one. An editor hands a link like `vscode://anthropic.claude-code/open?session=<id>` to whichever of its windows has the focus, so the app first has it open the folder, which brings up the right window, and sends the link once that is in front. It knows that window by the project in its title, because after a click on a notification another window of the editor may be in front. The extension then shows the tab that is already there. The app does this and not the server, because Windows lets only the program that was just clicked bring another one to the front.
+- **Links.** A notification opens `ide-manager://open?s=<session key>`, which the installer registers. Any web page can open such a link, so all it can do is name a session. The app goes to where that session is open. It knows the open sessions from the widget's page, which tells it whenever they change, also while the widget is hidden. If it does not know the session or cannot find its window, the dashboard opens.
 
 ## Texts and languages
 

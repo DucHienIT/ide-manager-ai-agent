@@ -29,7 +29,7 @@ fn origin(app: &AppHandle) -> Option<Url> {
 fn main() {
     tauri::Builder::default()
         // Has to come first: a second copy of the app ends here and hands over what it was opened with.
-        .plugin(tauri_plugin_single_instance::init(|app, args, _| dashboard::open(app, dashboard::session_in(args))))
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| session::follow_link(app, args)))
         .plugin(tauri_plugin_autostart::Builder::new().build())
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_dialog::init())
@@ -40,11 +40,13 @@ fn main() {
                 .build(),
         )
         .manage(Origin::default())
+        .manage(session::Known::default())
         .manage(update::Updates::default())
         .manage(widget::Fitted::default())
         .invoke_handler(tauri::generate_handler![
             dashboard::open_dashboard,
             dashboard::shrink,
+            session::know_sessions,
             session::open_session,
             tray::menu,
             tray::report,

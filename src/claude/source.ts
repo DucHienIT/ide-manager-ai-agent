@@ -32,6 +32,13 @@ export interface ClaudeOptions {
 const TRANSCRIPT_LOOKUP_RETRY_MS = 5_000;
 const SUBAGENT_SCAN_BUSY_MS = 3_000;
 const SUBAGENT_SCAN_QUIET_MS = 15_000;
+/** The end of a background task sets the session to work again. This long it may take to say so. */
+const WAKE_UP_MS = 5_000;
+/**
+ * After this much silence a background task counts as gone, in case its end was never recorded.
+ * Real ones have been seen to write nothing for 12 minutes.
+ */
+const BACKGROUND_SILENCE_MS = 20 * 60_000;
 
 export function normalizeStatus(s: Pick<CliSession, 'status' | 'state'>): SessionStatus {
   if (s.status === 'busy' || s.status === 'idle' || s.status === 'waiting') return s.status;
@@ -60,6 +67,12 @@ class ClaudeSession implements AgentSession {
   status: SessionStatus = 'unknown';
   cli: CliSession;
   private file: SessionFileInfo | null = null;
+  /** When the turn that is going on, or that left work behind in the background, began. */
+  private turnSince: number | null = null;
+  /** The same for a stretch of work that went on in the background; null for a plain turn. */
+  private workSince: number | null = null;
+  /** The conversation rests, but what it started in the background has not come back yet. */
+  private inBackground = false;
   private tail: TranscriptTail | null = null;
   private subagents: SubagentTracker | null = null;
   private nextTranscriptLookupAt = 0;
@@ -72,17 +85,64 @@ class ClaudeSession implements AgentSession {
     this.findTranscript = findTranscript;
   }
 
-  adopt(cli: CliSession, files: Map<number, SessionFileInfo>): void {
+  adopt(cli: CliSession, files: Map<number, SessionFileInfo>, now: number): void {
     this.cli = cli;
-    this.status = normalizeStatus(cli);
     const file = cli.pid !== null ? (files.get(cli.pid) ?? null) : null;
     // A pid can be reused: only trust the file when it describes this same conversation.
     this.file = file && (!cli.sessionId || file.sessionId === cli.sessionId) ? file : null;
+    this.settle(now);
+  }
+
+  get statusSince(): number | null {
+    return this.workSince ?? this.reportedSince;
   }
 
   /** Known only if the session file speaks of this same status. */
-  get statusSince(): number | null {
+  private get reportedSince(): number | null {
     return this.file && this.file.status === this.cli.status ? this.file.statusUpdatedAt : null;
+  }
+
+  /**
+   * Claude Code calls a session idle as soon as its turn ends, even if subagents or a workflow go on
+   * in the background. It takes up their results by itself, so until then the work is not done.
+   */
+  private settle(now: number): void {
+    const reported = normalizeStatus(this.cli);
+    const background = reported === 'idle' ? this.backgroundSince(now) : null;
+    this.inBackground = background !== null;
+    if (reported === 'busy') {
+      this.turnSince = this.reportedSince;
+    } else if (this.inBackground) {
+      this.workSince ??= this.turnSince ?? background;
+    } else {
+      this.turnSince = null;
+      this.workSince = null;
+    }
+    this.status = this.inBackground ? 'busy' : reported;
+  }
+
+  /** When the work in the background began; null when there is none to wait for. */
+  private backgroundSince(now: number): number | null {
+    const tasks = this.tail?.state.background;
+    if (!tasks) return null;
+    const working = this.background(now);
+    const since = [...tasks].filter(([id]) => working.get(id)).map(([, task]) => task.since);
+    if (since.length > 0) return Math.min(...since);
+    const lastEnd = Math.max(0, ...[...tasks.values()].map(task => task.endedAt ?? 0));
+    return this.inBackground && now - lastEnd < WAKE_UP_MS ? this.workSince : null;
+  }
+
+  /** The subagents and workflows that were started in the background, and whether each is still at work. */
+  private background(now: number): Map<string, boolean> {
+    // They end with the process: of what an earlier one left behind, nothing is running any more.
+    const openedAt = this.cli.startedAt ?? 0;
+    const lastSign = this.subagents?.lastActivityAt ?? 0;
+    const working = new Map<string, boolean>();
+    for (const [id, { since, endedAt }] of this.tail?.state.background ?? []) {
+      const silent = now - Math.max(since, lastSign) >= BACKGROUND_SILENCE_MS;
+      working.set(id, endedAt === null && since >= openedAt && !silent && !this.subagents?.finished(id));
+    }
+    return working;
   }
 
   async poll(now: number): Promise<void> {
@@ -102,6 +162,7 @@ class ClaudeSession implements AgentSession {
       await this.subagents.poll();
       this.nextSubagentScanAt = now + (this.status === 'busy' ? SUBAGENT_SCAN_BUSY_MS : SUBAGENT_SCAN_QUIET_MS);
     }
+    this.settle(now);
   }
 
   details(status: SessionStatus, now: number): SessionDetails {
@@ -127,7 +188,7 @@ class ClaudeSession implements AgentSession {
       state: cli.state,
       waitingFor,
       waitingLabel: status === 'waiting' ? waitingLabel(waitingFor) : null,
-      note: null,
+      note: status === 'busy' && this.inBackground ? localized('Đang đợi việc chạy nền', 'Waiting for background work') : null,
       startedAt: cli.startedAt,
       promptedAt: file?.promptedAt ?? null,
       model,
@@ -136,7 +197,7 @@ class ClaudeSession implements AgentSession {
       contextWindow: window !== null && contextTokens <= window ? window : null,
       usage: state ? state.usage.summary : emptyUsage(),
       subagentUsage,
-      subagents: subagents && state ? subagents.views(new Set(state.pendingTools.keys()), now) : [],
+      subagents: subagents && state ? subagents.views(new Set(state.pendingTools.keys()), this.background(now), now) : [],
       prompts: state?.prompts ?? 0,
       toolCalls: state?.toolCalls ?? 0,
       activeTools: status === 'busy' && tail ? tail.activeTools() : [],
@@ -168,7 +229,7 @@ export class ClaudeSource implements AgentSource {
     return this.deps.installed();
   }
 
-  async list(): Promise<AgentSession[]> {
+  async list(now: number): Promise<AgentSession[]> {
     const files = this.deps.readSessionFiles();
     let listed: CliSession[];
     try {
@@ -190,7 +251,7 @@ export class ClaudeSource implements AgentSource {
       const key = sessionKey(cli);
       if (!key) continue;
       const session = this.sessions.get(key) ?? new ClaudeSession(key, cli, this.deps.findTranscript);
-      session.adopt(cli, files);
+      session.adopt(cli, files, now);
       next.set(key, session);
     }
     this.sessions = next;

@@ -185,6 +185,140 @@ test('token figures come from the transcript', async t => {
   assert.equal(view?.transcriptPath, file);
 });
 
+const MINUTE = 60_000;
+const OPENED = Date.parse('2026-12-29T07:00:00.000Z');
+
+/** A session whose turn began when it was opened, with a transcript and a folder for its subagents. */
+function backgroundHarness(t: { after(fn: () => void): void }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idem-background-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const { world, monitor, transitions } = harness();
+  const sessionId = 'ffffffff-0000-0000-0000-000000000006';
+  const transcript = path.join(dir, `${sessionId}.jsonl`);
+  fs.mkdirSync(path.join(dir, sessionId, 'subagents'), { recursive: true });
+  fs.writeFileSync(transcript, '');
+  world.transcripts.set(sessionId, transcript);
+  world.now = OPENED;
+  const timestamp = () => new Date(world.now).toISOString();
+  const write = (record: object) => fs.appendFileSync(transcript, `${JSON.stringify({ timestamp: timestamp(), ...record })}\n`);
+  const result = (toolUseResult: object) => write({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: '' }] }, toolUseResult });
+  return {
+    monitor,
+    transitions,
+    result,
+    launch: (agentId: string) => result({ isAsync: true, status: 'async_launched', agentId }),
+    notify: (id: string, rest: string) => write({ type: 'queue-operation', operation: 'enqueue', content: `<task-notification>\n<task-id>${id}</task-id>\n${rest}\n</task-notification>` }),
+    /** The subagent's own files. */
+    subagent(id: string, meta: object) {
+      const file = path.join(dir, sessionId, 'subagents', `agent-${id}`);
+      fs.appendFileSync(`${file}.jsonl`, `${JSON.stringify({ type: 'user', isSidechain: true, timestamp: timestamp(), message: { content: 'look into it' } })}\n`);
+      fs.writeFileSync(`${file}.meta.json`, JSON.stringify({ requestShape: 'background', ...meta }));
+    },
+    /** Lets time pass and Claude Code report this status. */
+    async report(status: 'busy' | 'idle' | 'waiting', minutes: number, startedAt = OPENED) {
+      world.now = OPENED + minutes * MINUTE;
+      const session = cli({ sessionId, status, startedAt });
+      const before = world.files.get(100);
+      world.listed = [session];
+      world.files.set(100, fileInfo(session, { statusUpdatedAt: before?.status === status ? before.statusUpdatedAt : world.now }));
+      await monitor.refreshNow();
+      const view = monitor.snapshot().sessions[0];
+      assert.ok(view);
+      return view;
+    },
+  };
+}
+
+test('a session is running until its background subagents are done', async t => {
+  const { launch, notify, subagent, report, transitions } = backgroundHarness(t);
+  await report('busy', 0);
+  launch('a1');
+  launch('a2');
+  subagent('a1', {});
+  subagent('a2', {});
+  await report('busy', 1);
+
+  const resting = await report('idle', 2);
+  assert.equal(resting.status, 'busy', 'the turn is over, the subagents are not');
+  assert.equal(resting.statusSince, OPENED, 'still the same stretch of work');
+  assert.deepEqual(resting.note, localized('Đang đợi việc chạy nền', 'Waiting for background work'));
+  const silent = await report('idle', 10);
+  assert.deepEqual([silent.status, silent.subagents.map(a => a.state)], ['busy', ['running', 'running']], 'a subagent can be silent for minutes');
+
+  subagent('a1', { finished: true });
+  notify('a1', '<status>completed</status>');
+  const one = await report('idle', 11);
+  assert.deepEqual([one.status, one.subagents.map(a => a.state)], ['busy', ['running', 'finished']]);
+
+  subagent('a2', { finished: true });
+  notify('a2', '<status>completed</status>');
+  assert.equal((await report('idle', 11)).status, 'busy', 'about to take up the result');
+  const reporting = await report('busy', 11.05);
+  assert.deepEqual([reporting.status, reporting.note], ['busy', null]);
+  assert.deepEqual(transitions, []);
+
+  const done = await report('idle', 12);
+  assert.deepEqual([done.status, done.statusSince], ['idle', OPENED + 12 * MINUTE]);
+  assert.deepEqual(transitions.map(({ from, to, busyForMs }) => [from, to, busyForMs]), [['busy', 'idle', 12 * MINUTE]], 'announced once, for all of the work');
+});
+
+test('a background subagent that is stopped, or set to work again', async t => {
+  const { launch, notify, result, report } = backgroundHarness(t);
+  await report('busy', 0);
+  launch('a1');
+  assert.equal((await report('idle', 1)).status, 'busy');
+  notify('a1', '<status>killed</status>');
+  assert.equal((await report('idle', 1)).status, 'busy', 'the session may be about to go on');
+  assert.equal((await report('idle', 3)).status, 'idle', 'it did not');
+
+  notify('a1', '<summary>Agent "Check" is working again: another agent (a2) sent it a message after it had stopped</summary>');
+  const again = await report('idle', 5);
+  assert.deepEqual([again.status, again.statusSince], ['busy', OPENED + 3 * MINUTE], 'not since the turn before');
+  notify('a1', '<status>completed</status>\n<result>all good</result>');
+  await report('busy', 6);
+  assert.equal((await report('idle', 7)).status, 'idle');
+
+  await report('busy', 40);
+  result({ success: true, message: 'Resuming agent a1', resumedAgentId: 'a1' });
+  assert.equal((await report('idle', 41)).status, 'busy');
+});
+
+test('a workflow in the background counts too, a command or a monitor does not', async t => {
+  const { result, notify, report } = backgroundHarness(t);
+  await report('busy', 0);
+  result({ stdout: '', backgroundTaskId: 'b1' });
+  result({ taskId: 'm1', timeoutMs: 1_800_000, persistent: false });
+  notify('m1', '<event>one more line</event>');
+  assert.equal((await report('idle', 1)).status, 'idle', 'a dev server would run forever');
+
+  await report('busy', 2);
+  result({ status: 'async_launched', taskId: 'w1', taskType: 'local_workflow', runId: 'wf_1' });
+  assert.equal((await report('idle', 3)).status, 'busy');
+  await report('busy', 4);
+  result({ message: 'Successfully stopped task: w1', task_id: 'w1', task_type: 'local_workflow' });
+  assert.equal((await report('idle', 5)).status, 'idle', 'stopping a workflow sends no notification');
+});
+
+test('background work without a recorded end does not keep a session running forever', async t => {
+  const { launch, subagent, report } = backgroundHarness(t);
+  await report('busy', 0);
+  launch('a1');
+  subagent('a1', {});
+  assert.equal((await report('idle', 19)).status, 'busy');
+  assert.equal((await report('idle', 21)).status, 'idle', 'silent for too long');
+
+  subagent('a1', {});
+  assert.equal((await report('idle', 22)).status, 'busy', 'it is there after all');
+  assert.equal((await report('idle', 23, OPENED + 22.5 * MINUTE)).status, 'idle', 'the session was closed and opened again, which ended it');
+});
+
+test('a session that waits for the person says so, whatever runs in the background', async t => {
+  const { launch, report } = backgroundHarness(t);
+  await report('busy', 0);
+  launch('a1');
+  assert.equal((await report('waiting', 1)).status, 'waiting');
+});
+
 test('status normalisation', () => {
   assert.equal(normalizeStatus({ status: 'busy', state: null }), 'busy');
   assert.equal(normalizeStatus({ status: 'waiting', state: 'working' }), 'waiting', 'the live status wins over the background state');

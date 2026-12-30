@@ -3,7 +3,7 @@
 // The entry format is internal to Claude Code and changes between releases, so this reader is
 // deliberately narrow: it understands the few record shapes it needs and ignores everything else.
 
-import { clip, count, isObject, type Json, oneLine, parseObject, parseTime } from '../json.ts';
+import { clip, count, isObject, type Json, oneLine, parseObject, parseTime, str } from '../json.ts';
 import { JsonlTail } from '../jsonl.ts';
 import type { CallUsage } from '../pricing.ts';
 import type { ToolActivity } from '../types.ts';
@@ -78,6 +78,15 @@ export function toolHint(name: string, input: unknown): string | null {
   return hint ? oneLine(hint, 90) : null;
 }
 
+/** A subagent or workflow that goes on by itself while the conversation continues, or rests. */
+export interface BackgroundTask {
+  /** When it was started, or last set to work again. */
+  since: number;
+  endedAt: number | null;
+}
+
+const NOTIFICATION = '<task-notification>';
+
 export interface TranscriptState {
   /** Usage of the conversation this file belongs to. */
   usage: UsageLedger;
@@ -94,6 +103,8 @@ export interface TranscriptState {
   toolCalls: number;
   /** Tool calls that have started and not yet returned, keyed by tool_use id. */
   pendingTools: Map<string, ToolActivity>;
+  /** By the id of the subagent, or of the workflow's task. */
+  background: Map<string, BackgroundTask>;
   unparsedLines: number;
 }
 
@@ -111,6 +122,7 @@ function freshState(): TranscriptState {
     prompts: 0,
     toolCalls: 0,
     pendingTools: new Map(),
+    background: new Map(),
     unparsedLines: 0,
   };
 }
@@ -168,6 +180,11 @@ export class TranscriptTail {
       case 'user':
         this.applyUser(r);
         break;
+      case 'queue-operation':
+        // Written the moment a background task ends, even if the session only hears of it later. The
+        // same text comes again when it leaves the queue, which may be after the task was resumed.
+        if (r.operation === 'enqueue' && typeof r.content === 'string') this.applyNotification(r.content, parseTime(r.timestamp));
+        break;
       case 'last-prompt':
         if (typeof r.lastPrompt === 'string' && r.lastPrompt.trim()) s.lastPrompt = clip(r.lastPrompt, 600);
         break;
@@ -219,9 +236,36 @@ export class TranscriptTail {
     if (message.stop_reason === 'end_turn') s.pendingTools.clear();
   }
 
+  /** What the result of a tool call says about background tasks. */
+  private applyBackground(result: Json, at: number | null): void {
+    const { background } = this.state;
+    const launched = result.status === 'async_launched' ? (str(result.agentId) ?? (result.taskType === 'local_workflow' ? str(result.taskId) : null)) : null;
+    const started = launched ?? str(result.resumedAgentId);
+    if (started) background.set(started, { since: at ?? 0, endedAt: null });
+    // The answer to TaskStop. A workflow that is stopped this way sends no notification.
+    const stopped = background.get(str(result.task_id) ?? '');
+    if (stopped) stopped.endedAt ??= at ?? 0;
+  }
+
+  /** Background commands and monitors send these too; only tasks known from their launch count here. */
+  private applyNotification(text: string, at: number | null): void {
+    if (!text.startsWith(NOTIFICATION)) return;
+    // What follows is the task's own words, which could contain anything.
+    const [head = ''] = text.split('<result>', 1);
+    const task = this.state.background.get(/<task-id>([^<]+)<\/task-id>/.exec(head)?.[1] ?? '');
+    if (!task) return;
+    if (head.includes('<status>')) {
+      task.endedAt ??= at ?? 0;
+    } else if (task.endedAt !== null) {
+      // "… is working again": another agent sent it a message after it had stopped.
+      task.since = at ?? 0;
+      task.endedAt = null;
+    }
+  }
+
   private applyUser(r: Json): void {
     const s = this.state;
-    this.touch(r);
+    const at = this.touch(r);
     const message = r.message;
     if (!isObject(message)) return;
     const content = message.content;
@@ -239,6 +283,8 @@ export class TranscriptTail {
       }
     }
     const inline = r.isSidechain === true && !this.ownsSidechain;
+    if (!inline && isObject(r.toolUseResult)) this.applyBackground(r.toolUseResult, at);
+    if (!inline && text !== null) this.applyNotification(text, at);
     if (inline || hasToolResult || r.isMeta === true || text === null || !text.trim()) return;
     // A message typed by the person (or sent by whatever drives the session) starts a new turn.
     s.prompts++;

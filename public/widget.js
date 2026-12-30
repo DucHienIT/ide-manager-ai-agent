@@ -198,6 +198,18 @@ function report(state, headline) {
   ask('report', { state, headline, language });
 }
 
+/** As `Session` in desktop/src/session.rs has it. */
+const sourceOf = s => ({ id: s.sessionId, pid: s.pid, folder: s.cwd, from: s.entrypoint });
+
+let known = '';
+/** The app goes to a session by itself when a notification is clicked, which only names its key. */
+function tellSessions(sessions) {
+  const now = JSON.stringify(sessions.map(s => [s.key, sourceOf(s)]).sort(([a], [b]) => (a < b ? -1 : 1)));
+  if (now === known) return;
+  known = now;
+  ask('know_sessions', { sessions: Object.fromEntries(JSON.parse(now)) });
+}
+
 function draw() {
   const now = Date.now();
   drawClock(now);
@@ -213,14 +225,14 @@ function draw() {
   setAttr($('body'), 'data-stale', live ? null : 'true');
   setFavicon(state);
   report(state, headline);
+  if (snapshot) tellSessions(snapshot.sessions);
 
   const severalAgents = new Set(sessions.map(s => s.agent)).size > 1;
   const rows = sessions.map(s => {
     const { tone, label } = stateOf(s);
     return {
       key: s.key,
-      // As `Session` in desktop/src/session.rs has it.
-      source: { id: s.sessionId, pid: s.pid, folder: s.cwd, from: s.entrypoint },
+      source: sourceOf(s),
       name: s.name,
       tone,
       about: [severalAgents && agentOf(s.agent).name, (s.status === 'waiting' && s.waitingLabel) || label].filter(Boolean).join(' · '),

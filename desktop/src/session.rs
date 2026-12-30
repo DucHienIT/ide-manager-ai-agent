@@ -7,10 +7,12 @@ use std::ffi::OsStr;
 use std::mem::size_of;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
 use serde::Deserialize;
+use tauri::{AppHandle, Manager, State};
 use windows::Win32::Foundation::{CloseHandle, FILETIME, HANDLE, HWND, LPARAM};
 use windows::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
@@ -24,11 +26,13 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, PWSTR};
 
+use crate::dashboard;
+
 type Outcome<T> = Result<T, Box<dyn Error>>;
 
 /// What the widget's page knows about a session. None of it is trusted with more than naming a
 /// session, a process and a folder: which program is started is for this file to say.
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct Session {
     id: Option<String>,
     /// The agent's process. Codex and Gemini do not tell.
@@ -37,6 +41,10 @@ pub struct Session {
     /// `entrypoint` in ../../src/types.ts.
     from: Option<String>,
 }
+
+/// The open sessions by their keys, as the widget's page last told them. A link only has the key.
+#[derive(Default)]
+pub struct Known(Mutex<HashMap<String, Session>>);
 
 /// An agent's extension for VS Code and the editors made from it.
 struct Extension {
@@ -65,6 +73,29 @@ const EDITORS: [(&str, &str); 6] = [
 
 /// How long an editor may take to bring up a window. One that has to be opened first takes a while.
 const EDITOR_TIMEOUT: Duration = Duration::from_secs(10);
+/// After this long, an editor in front counts as the right window even if its title does not say so.
+const UNNAMED_WINDOW_WAIT: Duration = Duration::from_secs(3);
+
+#[tauri::command]
+pub fn know_sessions(known: State<Known>, sessions: HashMap<String, Session>) {
+    *known.0.lock().unwrap() = sessions;
+}
+
+/// Goes to the session that a link among a program's arguments names, which is what a click on a
+/// notification does. The dashboard opens if there is none, or if it cannot tell where that is.
+pub fn follow_link(app: &AppHandle, args: Vec<String>) {
+    let key = dashboard::session_in(args);
+    let session = key.as_ref().and_then(|key| app.state::<Known>().0.lock().unwrap().get(key).cloned());
+    let Some(session) = session else { return dashboard::open(app, key) };
+    let app = app.clone();
+    // An editor may take a while, and this is called on the thread of the windows.
+    thread::spawn(move || {
+        if let Err(err) = go_to(&session) {
+            eprintln!("session: {err}");
+            dashboard::open(&app, key);
+        }
+    });
+}
 
 /// Refuses when it cannot tell where the session is. The page then shows the session's details.
 #[tauri::command(async)]
@@ -76,7 +107,7 @@ fn go_to(session: &Session) -> Outcome<()> {
     let from = session.from.as_deref().unwrap_or_default();
     if from == "Codex Desktop" {
         let link = format!("codex://threads/{}", safe_id(session)?);
-        // The click was on the widget, so only the widget can let another program come to the front.
+        // The click was on the widget or a notification, so only this app can let another program come to the front.
         let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
         return Ok(tauri_plugin_opener::open_url(link, None::<&str>)?);
     }
@@ -111,8 +142,13 @@ fn open_in_editor(editor: &Path, folder: &str, link: &str) -> Outcome<()> {
     let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
     let until = Instant::now() + EDITOR_TIMEOUT;
     pass_on(editor, [folder])?;
-    // The widget was in front until now, so an editor there can only be the window just asked for.
-    while program_in_front().as_deref() != Some(editor) {
+    // After a click on a notification, another window of the same editor may still be in front.
+    let unnamed_until = Instant::now() + UNNAMED_WINDOW_WAIT;
+    loop {
+        let front = unsafe { GetForegroundWindow() };
+        if program(owner(front)).as_deref() == Some(editor) && (shows(&title(front), folder) || Instant::now() > unnamed_until) {
+            break;
+        }
         if Instant::now() > until {
             return Err("the editor did not come to the front".into());
         }
@@ -239,9 +275,17 @@ fn window_of(line: &[u32], folder: &str) -> Option<HWND> {
 /// Which of an editor's windows a terminal in this folder is likely to be in. Their titles name the
 /// project, which is the folder itself or one above it. If none does, the one used last.
 fn best(titles: &[String], folder: &str) -> usize {
-    let is_named = |title: &String, name: &str| title.split(" - ").any(|part| part.eq_ignore_ascii_case(name));
-    let names = folder.split(['\\', '/']).filter(|name| !name.is_empty());
-    names.rev().find_map(|name| titles.iter().position(|title| is_named(title, name))).unwrap_or(0)
+    let parts = folder.split(['\\', '/']).filter(|name| !name.is_empty());
+    parts.rev().find_map(|name| titles.iter().position(|title| names(title, name))).unwrap_or(0)
+}
+
+/// Whether an editor's title names this very folder as its project.
+fn shows(title: &str, folder: &Path) -> bool {
+    folder.file_name().and_then(OsStr::to_str).is_some_and(|name| names(title, name))
+}
+
+fn names(title: &str, name: &str) -> bool {
+    title.split(" - ").any(|part| part.eq_ignore_ascii_case(name))
 }
 
 /// All top-level windows, those in front first.
@@ -262,10 +306,6 @@ fn bring_forward(window: HWND) -> Outcome<()> {
         }
         if SetForegroundWindow(window).as_bool() { Ok(()) } else { Err("the window did not come to the front".into()) }
     }
-}
-
-fn program_in_front() -> Option<PathBuf> {
-    program(owner(unsafe { GetForegroundWindow() }))
 }
 
 /// The process that a window belongs to. For a console it is the program that runs in it.
@@ -343,6 +383,14 @@ mod tests {
         assert_eq!(line[0], std::process::id());
         assert!(line.len() > 1, "cargo should be above it");
         assert_eq!(program(line[0]).unwrap(), std::env::current_exe().unwrap());
+    }
+
+    #[test]
+    fn another_project_s_window_is_not_the_right_one() {
+        let folder = Path::new(r"d:\work\demo");
+        assert!(shows("Fix it - DEMO - Visual Studio Code", folder));
+        assert!(!shows("demo.ts - shop - Visual Studio Code", folder));
+        assert!(!shows("a.ts - work - Visual Studio Code", folder));
     }
 
     #[test]

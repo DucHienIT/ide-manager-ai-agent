@@ -28,13 +28,13 @@ A small window that stays on top of the others. The app starts with the dashboar
 | Look for a new version | Right-click it ▸ **Check for updates**. See [updates](#updates). |
 
 - **Tray icon.** It is the app's icon with a dot in the color of the overall state, also while the widget is hidden. Without open sessions there is no dot. If you do not see it, it is behind the **^** next to the clock; drag it out to keep it in view.
-- **Notifications** open the app's window instead of your browser.
+- **Notifications** go to the session itself, such as its tab in VS Code. See [going to a session](#going-to-a-session).
 - **Language** follows the dashboard in the app's window, not the one in your browser. So does light or dark, in the **Default** theme.
 - **Together with `npm start`.** If that is already running, the app shows what it serves, and takes over when you stop it. The `IDE-Manager.exe` of versions up to 0.3.1 has no widget, so close it first.
 
 ### Going to a session
 
-A click on a session in the widget brings up the place where it is open:
+A click on a session in the widget, or on a notification, brings up the place where it is open:
 
 | Session | What comes up |
 |---|---|
@@ -89,7 +89,7 @@ The colored band on top gives the overall state: **yellow** means a session is w
 |---|---|
 | **Usage limits** | How much of each subscription limit is used and when it resets, per agent. Claude's figures update every 3 minutes; Codex's are from its latest reply. Gemini CLI does not record its limits, so it has none here. |
 | Agent label | Claude, Codex or Gemini. The labels and the agent filter only appear when sessions from at least two agents are open. |
-| Status | **Waiting for you** (a permission prompt or a question), **Running**, **Done** (turn finished, ready for more work) or **No task yet**, with how long it has been that way. |
+| Status | **Waiting for you** (a permission prompt or a question), **Running**, **Done** (turn finished, ready for more work) or **No task yet**, with how long it has been that way. A Claude session also counts as running while it waits for subagents or a workflow in the background, but not for background commands, since a dev server would run forever. |
 | Order | Sessions waiting for you come first, then running ones, then finished ones with the latest on top, and at the end those without a task yet. A closed session leaves the dashboard at once, except with Gemini (see [known limits](#known-limits)). |
 | Text in each row | The latest prompt. Below it, the tool in use (while running) or the first line of the last reply (when finished). |
 | Context | The tokens the model re-reads on every call, compared to the model's window. There is a warning from 70%, and from 90% it counts as nearly full. |
@@ -152,7 +152,7 @@ A normal monitor, a 32:9 strip and an upright phone each keep their own arrangem
 
 ## Notifications
 
-A Windows notification appears when a session changes to **Waiting for you**, or when a turn that ran for at least 20 seconds ends. Click it to open the dashboard at that session. Under **Settings** you can turn notifications on or off, send a test one, and switch between light and dark themes.
+A Windows notification appears when a session changes to **Waiting for you**, or when a turn that ran for at least 20 seconds ends. Click it to go to that session: with the desktop app [where it is open](#going-to-a-session), otherwise on the dashboard. Under **Settings** you can turn notifications on or off, send a test one, and switch between light and dark themes.
 
 Notifications appear under the name "Windows PowerShell". If **Send a test notification** shows nothing, check Do not disturb and the notification permission for Windows PowerShell in Windows settings.
 
@@ -185,7 +185,8 @@ Phones and computers on the same network can open the dashboard at an address li
 ## Known limits
 
 - You cannot hand out work to sessions yet; that is the next step on the roadmap.
-- Reading the agents' session files relies on their internal formats, which may change with a new release. With Claude Code, only token counts and texts are affected, not the status. With Codex and Gemini, the status is affected too.
+- Reading the agents' session files relies on their internal formats, which may change with a new release. With Claude Code, that affects token counts and texts, and whether a session still waits for subagents in the background, but not the rest of its status. With Codex and Gemini, all of the status is affected.
+- **Claude's background subagents** end with a note in the session's file. Should that note be missing, the session shows as **Running** until nothing has come from its subagents for 20 minutes.
 - Codex and Gemini support has been checked by replaying real session files, but not thoroughly with live sessions. If something looks wrong, please [report it](https://github.com/DucHienIT/ide-manager-ai-agent/issues/new/choose).
 - **Codex permission prompts** are only guessed, because Codex does not write them to disk. When a command that asked for extra permissions has not moved for 5 seconds, its row notes that it may be waiting for your approval. The status stays **Running** and no notification is sent. Questions that Codex asks you do show correctly as **Waiting for you**.
 - **Gemini's status** is inferred, because Gemini CLI does not say which sessions are open. A finished turn shows about 8 seconds late, and a running tool looks the same as one waiting for permission. After you close Gemini, its session leaves the dashboard within seconds, unless another Gemini that was already open keeps running: the app cannot tell which of the two was closed, so the session stays until 30 minutes of silence (change this with `geminiQuietMinutes`). The same goes for sessions of the VS Code extension.
